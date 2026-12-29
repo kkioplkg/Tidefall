@@ -23,7 +23,19 @@ void main(){
     vec2 r=xz-field[i].xy;
     vec2 q=abs(vec2(dot(r,axis[i].xy),dot(r,axis[i].zw)));
     float gap=min(field[i].z-q.x,field[i].w-q.y);
-    if(gap<1.16)continue;
+    // Discard unrelated plots before the headland branch. This also
+    // avoids nesting loop exits on older ANGLE drivers.
+    if(gap< -3.)continue;
+    if(gap<1.16){
+       // Uncut headlands. A patch of seed heads advances past the edge
+       // of the loam, leaving the shallow grass ditches open.
+       float tufts=sin(xz.x*.71+xz.y*.42)+.63*sin(xz.y*1.73-xz.x*.61);
+       float outEdge=-.92-.39*tufts-.46*random;
+       if(gap<outEdge||abs(q.x-field[i].z+.436)<.32&&field[i].w-q.y>2.)continue;
+       H=(.21+.19*random+.074*tufts)*s01(outEdge,.22,gap);
+       species=4.;
+       break;
+    }
     // Same perpendicular and spacing as the clipped furrow mesh.
     float t=dot(r,line[i].xy)/line[i].z;
     s=abs(fract(t+.5)-.5);
@@ -42,7 +54,7 @@ void main(){
  float a=6.283*random+2.3999*j;
  vec2 e=vec2(sin(a),cos(a));
  bool ear=j>1.99;
- float w=(species==1.?.017:.043)*(.7+.6*unit);
+ float w=(species==1.?.017:species==4.?.021:.043)*(.7+.6*unit);
  if(stepSize>.2)w*=4.132*smoothstep(4.,17.,d);
  float h=ear?.998:j<.5?.832:.732;
  vec2 tilt=vec2(.073,.026)*bend*wind;
@@ -52,6 +64,10 @@ void main(){
  vec3 P=vec3(xz.x+offset.x,${road}+.054+H*h*y*scale*b,xz.y+offset.y);
  vec3 leaf=species==1.?vec3(.58,.414,.114):vec3(.176,.307,.064);
  vec3 tip=species==1.?vec3(.918,.664,.252):species==3.?vec3(.529,.374,.59):vec3(.493,.534,.117);
+ if(species==4.){
+    leaf=vec3(.198,.284,.077);
+    tip=random>.914?vec3(.817,.682,.38):vec3(.409,.441,.147);
+ }
  vec3 light=ambient*.305+sunlight*(.154+.187*max(0.,ray.y))+.347*airFlash;
  colour=mix(leaf,tip,ear?smoothstep(.756,1.,y):.193*y)*light*(.48+.58*y)*(.681+.46*random);
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);

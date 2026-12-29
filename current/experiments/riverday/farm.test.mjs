@@ -102,7 +102,32 @@ try{
     walk(-929,-155.73);walk(-947,-155.74);walk(-951.234,-151.083);use('小木牌');
     walk(-947.26,-150.36);walk(-947.19,-147.418);
     walk(-945.312,-145.835);use('门廊');r.stand();
+    walk(-944.659,-146.412);
+    frame(734);check(!farm.porch.visible,'tea too early');
+    frame(1169);check(farm.porch.visible,'porch at dusk');use('茶杯');
+    frame(1378);check(!farm.porch.visible,'porch after closing');
     walk(-947.03,-147.613);walk(-947,-155.876);
+
+    // Turn past the barn, approach from the lane and continue right
+    // through the aisle. The two pickers keep the gap between rows open.
+    walk(-998,-155);walk(-998,-117);walk(-994.6,-119.52);
+    frame(2174);check(farm.pick.root.visible,'no pickers');
+    const {root,pearInHand}=farm.pick;
+    const curl=root.getObjectByName('Olivier_L_Curl');
+    const hand=root.position.clone(),fruit=hand.clone();
+    let reach=0;
+    for(let i=0;i<80;i++){
+       farm.pick.tick(3.1+.025*i);
+       root.updateWorldMatrix(true,true);
+       reach=max(reach,curl.getWorldPosition(hand).distanceTo(pearInHand.getWorldPosition(fruit)))
+    }
+    check(reach<.06,'pear out of reach '+reach);
+    const row=(x,z)=>walk(-1017+x*Math.cos(.131)-z*Math.sin(.131),-112+x*Math.sin(.131)+z*Math.cos(.131));
+    row(22.44,-3.16);row(22.678,-.518);use('梨筐');
+    row(22.46,29.891);row(22.45,31.81);
+    frame(1169);check(!farm.pick.root.visible,'still harvesting after dusk');
+    row(22.45,1.316);row(22.48,-3.46);walk(-998,-117);walk(-998,-155);
+    walk(-947,-155.876);
     journeys.push(route('pier'));
     walk(86.892,-55.985);walk(86.254,-61.322);
     frame(719);
@@ -136,8 +161,19 @@ try{
        check(v.berths.every((o,i)=>o.away===!(i===v.s)),'occupied berth '+m);
        if(!v.moving)check(ground.probe(v.o.position.x,v.o.position.z,'street',3.24)===null,'parked van collision')
     }
-    return {journeys,length,highest,events,shots,pears:farm.pears,beds:farm.beds.length,rows:farm.rows,
-       samples,route:v.path.len,schedule}
+    // Exercise both crop passes. The long, smooth ridge mesh is meant
+    // only for the distance. At eye level there must be separate stalks.
+    frame(1116,aim(-921,4.91,-65,-350,10,-1180,64,.39));
+    const tile=document.createElement('canvas');tile.width=340;tile.height=98;
+    const ctx=tile.getContext('2d');
+    ctx.drawImage(document.getElementById('world'),314,457,340,98,0,0,340,98);
+    const pixels=ctx.getImageData(0,0,340,98).data;
+    let contrast=0;
+    for(let j=4;j<pixels.length;j+=4)contrast+=abs(pixels[j]-pixels[j-4]);
+    contrast*=4/pixels.length;
+    check(contrast>5,'missing grain '+contrast);
+    return {journeys,length,highest,events,shots,contrast,pears:farm.pears,beds:farm.beds.length,rows:farm.rows,
+       samples,reach,route:v.path.len,schedule}
  });
  const {shots,...data}=test;
  for(let {image,...s} of shots){

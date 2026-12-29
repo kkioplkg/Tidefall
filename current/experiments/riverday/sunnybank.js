@@ -1,4 +1,6 @@
 import {Draw,frame,wood,brick,cloth,slate,bronze,plant,porcelain} from './mesh.js';
+import {visitor} from './visiting.js';
+import {session} from './parade.js';
 import {packingHouse} from './farm-glass.js';
 import {road} from './layout.js';
 import {building,part,ink,brass,paper,oak,neighbour} from './streetkit.js';
@@ -17,6 +19,19 @@ const surface=road+.054;
 function homePlot(p){
  const set=building(p,frame(...home,PI),'sunnybank-house','old',surface),q=part(set);
  const {front,rear}=cottage(q,{w:11.38,d:9.52,tone:0,floors:2,num:'17',farm:true,dormers:true});
+ const bench=front.sub(-2.199,.552,.068);
+ const here=t=>t.m>=1050&&t.m<1255&&t.rain<.486;
+ const person=session(p,visitor(p,7),bench.F,{y:front.Y-.01,present:here,offset:5.662,cut:33,light:.142});
+ p.farm.porch=person.root;
+ front.story(-2.453,1.748,'看看长椅边的茶杯',(_,say)=>{
+    say(person.root.visible?'“桌上的梨要留到明天。今天嘛，先把茶喝完。”':'茶杯反扣在碟子上，杯底有一枝梨花。',4660)
+ },1.357);
+ const rest=front.sub(-2.812,.839);
+ rest.post(0,.052,0,.408,.161,oak,wood,8,.189);
+ rest.post(0,.457,0,.046,.222,oak,wood);
+ rest.post(0,.504,0,.018,.108,linen,0,14);
+ rest.post(0,.522,0,.097,.069,green,0,12,.047);
+ rest.post(0,.621,0,.008,.037,linen,0,12);
  q.box(0,-.007,0,17.2,.026,24.3,0x8b9655,28);
  q.box(0,.011,7.11,2.356,.023,4.682,0xb6a079,loam);
  for(let i=0;i<6;i++)q.trim(.073*sin(i*6),.029,6.668+i*.587,1.46,.026,.522,0xb4a28c,slate);

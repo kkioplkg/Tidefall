@@ -1,6 +1,7 @@
 // Garden houses are laid out from the front door. The street, porch,
 // sash pockets and the much smaller rear gardens share one metre frame.
 import {wood,shingle,timber,cloth,brick,slate,bronze,gypsum,linear,rng} from './mesh.js';
+import {quietRoom,eveningRoom} from './garden-rooms.js';
 import {paper,brass,ink} from './streetkit.js';
 import {bench,pot,windowThings} from './belongings.js';
 import {frameGreen,pearMark,linen,rosette} from './tender.js';
@@ -42,12 +43,12 @@ export function roof(q,w,d,y,rise,c,wall,mat=gypsum,over=.32,bar=0xe9d6b0,clad=s
  box(0,Y+.027,0,2*W+.06,.166,.216,c,clad)
 }
 
-function sash(q,w,h,c,hours,seed=0,shutters=false){
+function sash(q,w,h,c,hours,seed=0,shutters=false,room=0){
  const R=rng(seed),D=-.071;
  // Open gaps in the wall terminate in a shallow room. The back board
  // darkens at dusk, then the shade at one side lights up, on its own clock.
- q.box(0,h*.5,-.397,w+.012,h,.047,0x503f32,wood);
- if(hours)q.bulb(0,h*.46,-.359,w*.867,h*.864,.017,hours,0xffb16e,q.shell,.234);
+ if(room)eveningRoom(q,room===1,hours);
+ else quietRoom(q,w,h,hours,seed);
  for(let s of [-1,1]){
     q.box(s*w*.5,h*.5,-.16,.102,h+.148,.434,c,wood);
     q.trim(0,s>0?h:0,-.116,w+.142,.089,.432,c,wood);
@@ -64,7 +65,7 @@ function sash(q,w,h,c,hours,seed=0,shutters=false){
  const shade=(seed%3===1)?0xe9cc98:0xeadbc3;
  const curtain=q.sub(0,-.002,0,-.004);
  for(let s of [-1,1]){
-    const wide=w*(.129+R()*.188);
+    const wide=w*(room?.117+R()*.066:.129+R()*.188);
     for(let i=0;i<5;i++)curtain.trim(s*(w*.458-wide*(i+.5)/5),h*.49,-.231+.028*cos(i*2.45),
        wide*.217,h*.91,.079,i%2?shade:linear(shade,.758),cloth)
  }
@@ -89,7 +90,7 @@ function entry(q,w,c,number){
  q.type(0,1.737,.071,number,.154,.485,{color:linen,metal:true,g:q.tiny})
 }
 
-export function porch(q,w,door,seat='坐到门廊下'){
+export function porch(q,w,door,seat='坐到门廊下',occupied=false){
  const dim=1.572;
  q.box(0,.01,.758,w,.086,dim,0x92633e,wood);
  q.shell.truss(q.pt(0,2.989,-.075),q.pt(0,2.571,1.784),w+.38,.11,0x485659,49);
@@ -106,7 +107,7 @@ export function porch(q,w,door,seat='坐到门廊下'){
  q.trim(0,2.528,.701,.18,.371,.18,ink,49);
  q.bulb(0,2.391,.701,.193,.199,.193,hours,0xffca76);
  q.light(0,2.27,.728,2.21,3.18,0xffbd73,hours,true);
- if(seat)bench(q.sub(-(w*.25+.162),.526,0,.046),{length:1.473,c:door,sit:seat});
+ if(seat)bench(q.sub(-(w*.25+.162),.526,0,.046),{length:1.473,c:door,sit:seat,occupied});
  pot(q,w*.5-.51,.059,.559,.217,terracotta,true)
 }
 
@@ -125,10 +126,10 @@ function openings(q,w,h,items,c,mat){
  infill(u,w/2,0,h);
  for(let s of [-1,1])q.box(s*(w+1.246)*.25,.114,.017,(w-1.246)*.5,.226,.068,0x9e8063,brick)
 }
-function dormer(q,c){
+function dormer(q,c,side){
  const {shell:g,pt}=q;
  for(let s of [-1,1])g.polygon([pt(s,0,-2.364),pt(s,1.39,-2.364),pt(s,1.39,0),pt(s,0,0)],linen,wood);
- openings(q,2,1.448,[[0,1.17,.21,1.25,a=>sash(a,1.17,1.04,frameGreen,[19,21],6)]],linen,timber);
+ openings(q,2,1.448,[[0,1.17,.21,1.25,a=>sash(a,1.17,1.04,frameGreen,side<0?[18.54,20.417]:[21.07,22.5],side<0?6:9)]],linen,gypsum);
  roof(q.sub(0,-1.147,PI*.5),2.33,2,1.448,.614,c,linen,wood,.097)
 }
 export function mailbox(q,colour,id,mark=false){
@@ -165,7 +166,9 @@ export function cottage(q,{w=9,d=9.4,floors=2,tone=0,seed=57,num='08',farm=false
  const {F,p,Y}=q;
  p.blocks.push({x:F.x,z:F.z,a:F.a,w,d,label:farm?'农舍':'花园住宅',floor:Y-.04,height:Y+e+rise});
  const front=q.sub(0,d*.5),rear=q.sub(0,-d*.5,PI);
- q.box(0,H*.5,0,w-.967,H,d-.967,0x8b7e68,wood);
+ // Leave the front two bays hollow for the real kitchen and dining room.
+ const inset=farm?2.095:0;
+ q.box(0,H*.5,-inset*.5,w-.967,H,d-.967-inset,0x8b7e68,wood);
  for(let i=0;i<floors;i++){
     for(let k=0;k<4;k++){
        const length=k%2?d:w;
@@ -182,23 +185,25 @@ export function cottage(q,{w=9,d=9.4,floors=2,tone=0,seed=57,num='08',farm=false
                 A.push([0,1.124,0,2.33,b=>entry(b,1.124,c,num)]);continue
              }
              const l=j===0?1.112:1.564,s=seed+13*i-k+j;
-             A.push([j*w*.313,l,.754,2.459,b=>sash(b,l,1.705,sashC,
-                s%4===2?null:[17.743+(s%3)*.583,21+(s%5)*.49],s,!i&&w>9.58)])
+             const room=farm&&!i&&!k?(j<0?1:2):0;
+             const hours=room===1?[17.25,21.42]:room===2?[18.83,22.25]:
+                s%4===2?null:[17.743+(s%3)*.821,20.47+(s%5)*.49];
+             A.push([j*w*.313,l,.754,2.459,b=>sash(b,l,1.705,sashC,hours,s,!i&&w>9.58,room)])
           }
        }
-       openings(t,length,h,A,i?wall:farm&&k%2?foot:wall,i?timber:farm&&k%2?brick:gypsum);
+       openings(t,length,h,A,i?wall:farm&&k%2?foot:wall,i&&tone===2?timber:!i&&farm&&k%2?brick:gypsum);
        if(i)t.box(0,.034,0,length+.15,.227,.177,linen,wood);
        for(let s of [-1,1])t.trim(s*(length*.5-.113),h*.5,.029,.186,h,.113,sashC,wood)
     }
  }
  q.box(0,H+.088,0,w+.23,.249,d+.19,sashC,wood);
- roof(q,w,d,e,rise,tile,wall,timber,.386);
- if(dormers)for(let s of [-1,1])dormer(q.sub(s*w*.268,d*.5-.643,0,e+rise*1.286/d),tile);
+ roof(q,w,d,e,rise,tile,wall,tone===2?timber:gypsum,.386);
+ if(dormers)for(let s of [-1,1])dormer(q.sub(s*w*.268,d*.5-.643,0,e+rise*1.286/d),tile,s);
  const stack=q.sub(-w*.339,-.937);
  stack.box(0,e+rise-.517,0,.682,2.987,.785,foot,brick);
  stack.trim(0,e+rise+.914,0,.816,.161,.927,weather,slate);
  for(let s of [-1,1])stack.post(0,e+rise+1,s*.216,.376,.132,terracotta,brick,10,.098);
- porch(front,farm?6.686:5.422,c);
+ porch(front,farm?6.686:5.422,c,'坐到门廊下',farm);
  for(let s of [-1,1]){
     const t=rear.sub(s*w*.306,.47);
     t.trim(0,.238,0,1.593,.432,.519,0x8e603e,wood);

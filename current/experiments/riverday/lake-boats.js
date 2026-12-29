@@ -7,7 +7,8 @@ import {makeRowan} from '../../migration/People/Rowan/Rowan.mjs';
 import {localBody} from './parade.js';
 import {launch,moored,shore} from './slipway.js';
 import {clamp} from './weather.js';
-const {PI,abs,cos,sin,sqrt,min,max,hypot}=Math;
+import {reachArm} from './reach-arm.js';
+const {PI,abs,cos,sin,hypot}=Math;
 const slat=0xc18955,ash=0x885838,rim=0xffe0ad,brass=0xbc935b,tar=0x51372b;
 const coats=[0x376a61,0x9c4532,0x496b83,0xb0673a,0x335f56,0x944031];
 export const names=['MINNOW','LARK','TWO TEAS','NORA','FRIDAY','WREN'];
@@ -92,50 +93,14 @@ function oar(){
  g.box(1.493,0,0,.043,.175,.053,coats[0],wood);
  return g
 }
-// The character faces aft. Solve the arms against the moving oarlocks
-// after applying the seated pose. All targets are measured in hull space.
-const V=T.Vector3,Q=T.Quaternion;
-function arm(root,boat,side){
- const id='Rowan_'+(side<0?'R_':'L_');
- const joint=name=>root.getObjectByName(id+name);
- const upper=joint('Shoulder'),elbow=joint('Elbow'),wrist=joint('Wrist');
- const A=new V(),B=new V(),C=new V(),goal=new V(),pole=new V(),fwd=new V(),arm=new V(),hand=new V();
- const a=new Q(),b=new Q(),prev=new Q(),next=new Q(),r=new Q();
- function point(bone,src,before,after){
-    bone.parent.getWorldQuaternion(a).invert();
-    bone.getWorldQuaternion(b);
-    prev.setFromUnitVectors(arm.subVectors(before,src).normalize(),hand.subVectors(after,src).normalize());
-    bone.quaternion.copy(a).multiply(prev).multiply(b);
-    bone.updateWorldMatrix(false,true)
- }
- return (x,y,z)=>{
-    upper.getWorldPosition(A);elbow.getWorldPosition(B);wrist.getWorldPosition(C);
-    const l=A.distanceTo(B),m=B.distanceTo(C);
-    boat.getWorldQuaternion(r);
-    boat.localToWorld(goal.set(x,y+.017,z-.066));
-    fwd.subVectors(goal,A);
-    const d=clamp(fwd.length(),abs(l-m)+.016,l+m-.002);
-    fwd.normalize();goal.copy(A).addScaledVector(fwd,d);
-    const b=(l*l+d*d-m*m)/(2*d);
-    pole.set(side*.821,-1,-.355).applyQuaternion(r);
-    pole.addScaledVector(fwd,-pole.dot(fwd)).normalize();
-    pole.multiplyScalar(sqrt(max(0,l*l-b*b))).addScaledVector(fwd,b).add(A);
-    point(upper,A,B,pole);
-    wrist.getWorldPosition(C);
-    point(elbow,pole,C,goal);
-    // The centre line of the fingers points along the handle.
-    wrist.parent.getWorldQuaternion(next).invert();
-    wrist.quaternion.copy(next).multiply(r);
-    wrist.rotateX(-1.05);
-    wrist.updateWorldMatrix(false,true)
- }
-}
+// The character faces aft. Both contacts follow the moving hull.
+const V=T.Vector3;
 function rower(g,boat){
  const a=makeRowan(T),root=a.root;
  boat.add(root);
  const shade=localBody(g,root,.157);
  const shoulders=root.getObjectByName('Rowan_Ribs'),neck=root.getObjectByName('Rowan_Neck');
- const arms=[arm(root,boat,-1),arm(root,boat,1)];
+ const arms=[reachArm(root,boat,-1,'Rowan'),reachArm(root,boat,1,'Rowan')];
  const body={id:255,hero:true,chair:.397,x:0,y:.119,z:-.08,yaw:0,ground:0};
  return {root,arms,pose(t,q,s){
     a.tick(t,body,false);

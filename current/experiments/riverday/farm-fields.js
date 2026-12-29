@@ -1,4 +1,5 @@
 import {Draw,frame,rng,wood,plant,bronze,linear,mix} from './mesh.js';
+import {picking} from './farm-pick.js';
 import {ripening} from './farm-crops.js';
 import {road,meridian as T} from './layout.js';
 import {loam,plots,paths} from './farm-plan.js';
@@ -28,8 +29,7 @@ export function rows(plot,spacing=1.67){
 }
 
 
-// Overlapping irregular tufts, pruned low so the sky still shows
-// between the trees. The same function grows the tops of the hedges.
+// A dark, clipped interior with fresh growth beyond the hedge shears.
 function tuft(q,g,x,y,z,w,h,d,col,R,n=7){
  const a=R()*PI,lo=[],hi=[],mid=[];
  for(let i=0;i<n;i++){
@@ -73,13 +73,40 @@ const crops=[
  [0x745839,0x4e733e,0x8caa59,0xc1c972,.34,1.58],
  [0x755f3d,0x657443,0x939c65,0xa288aa,.54,1.67]
 ];
+// Sloping green lips with slightly wandering edges for the distant
+// channel. At walking distance the separate stalks grow along the bank.
+function uncut(g,F,w,d,i){
+ const R=rng(7623+i*31);
+ for(let side of [-1,1]){
+    for(let cross of [false,true]){
+       const extent=(cross?w:d)*.5,segments=ceil(2*extent/.842);
+       const axis=(cross?d:w)/2;
+       let last;
+       for(let j=0;j<=segments;j++){
+          const s=j/segments,r=.137*sin(19*s+i)+.106*cos(44*s)+.18*R();
+          const u=(2*s-1)*(extent-(cross?.899:1.175));
+          const at=(v,h)=>cross?F.p(u,road+h,side*(axis+v)):F.p(side*(axis+v),road+h,u);
+          const section=[at(cross?-1.784+r:-.706,.048),at(cross?-.286+r:.146+r*.18,.159+.103*R()),
+             at(.318+r,.123+.118*R()),at(.979+2.8*r,-.004)];
+          if(!cross)section[0]=at(-.078,.102);
+          const c=i%2?0x88964c:0x759452;
+          if(last)for(let k=0;k<3;k++){
+             const p=[last[k],section[k],section[k+1],last[k+1]];
+             g.polygon(cross===(side>0)?p.reverse():p,linear(c,.833+.192*R()),28)
+          }
+          last=section
+       }
+    }
+ }
+}
 function beds(far,plot,id){
  const [x,z,w,d,a,k]=plot;
  const R=rng(31051+id);
  const [earth,green,tip,,H,space]=crops[k];
  const {F,lines}=rows(plot,space);
  const soil=frame(x,z,a);
- soil.box(far,0,road+.021,0,w,.034,d,earth,loam);
+ uncut(far,soil,w,d,id);
+ soil.box(far,0,road+.021,0,w-1.72,.034,d-1.72,earth,loam);
  // The shallow channel runs inside the field edge. Breaks at the
  // headlands leave crossing places for people on the footpaths.
  for(let side of [-1,1]){
@@ -123,7 +150,7 @@ function pathsOnPlain(g){
 
 // Pears trained against wire. Low, alternating boughs draw an aisle, leaving
 // gaps at head height to see the tower through the trees from the lane.
-function orchard(p,far){
+function orchard(p){
  const set=building(p,frame(-1017,-112,-.131),'pears','old',road+.039);
  const q=part(set),R=rng(7088);
  const woodTone=0x64472e;
@@ -132,36 +159,33 @@ function orchard(p,far){
     const x=i*5;
     q.box(x,.003,14,2.274,.012,32,0x778442,28);
     for(let z of [-2,30]){
-       q.post(x,0,z,2.517,.082,0x886744,wood,7);
+       q.post(x,0,z,2.509,.062,0x78563b,0,7,.05);
+       q.post(x,2.509,z,.034,.052,0xbb8b5c,0,7,.049);
+       for(let h of [.76,1.61,2.39])q.post(x,h-.023,z,.046,.065,0x514539,bronze,8);
        q.stop(x,z,.17,.17,'梨架')
     }
     for(let y of [.76,1.61,2.39])q.line([x,y,-2],[x,y,30],.011,0x81745c,bronze,4);
     for(let j=0;j<8;j++){
        let z=j*4;
        const t=q.sub(x+.17*R()-.1,z);
-       const h=2.769+R()*.807,rot=R()*2;
-       t.stop(0,0,.33,.31,'梨树');
-       t.post(0,-.03,0,h,.122,woodTone,wood,6,.032,far);
-       for(let k=0;k<6;k++){
-          const s=k%2?1:-1;
-          const y=.741+k*h*.11+.174*R(),u=s*(.431+R()*.973),v=.76*sin(rot+k*2.3);
-          const b=[v,y+.689,u];
-          t.line([0,y,0],b,.062,woodTone,wood,5,.021,far);
-          const tone=linear(k%3===1?0x70883c:0x597637,.721+.541*R());
-          tuft(t,far,v,y+.749,u,.971,.838,1.02,tone,R,6);
-          for(let m=0;m<3;m++){
-             const a=rot+m*2.094;
-             tuft(t,q.detail,v+cos(a)*.66,y+.816+.326*sin(a*3.62),u+sin(a)*.663,.584,.448,.583,tone,R,5)
-          }
-          for(let l=0;l<12;l++){
-             const a=rot+l*.5212,u0=v+.903*cos(a),v0=u+.892*sin(a);
-             leaf(t,u0,y+.77,v0,a,.375,.121,.17+R()*.131,0x869547,q.detail);
-             if(R()<.249)fruit(t,u0,y+.288+R()*.114,v0,.074,R()<.883?pear:0xcd7732,5,t.tiny,true)
-          }
+       // Use the same wind, shade, branch shadows and distant foliage as
+       // the street trees. The fruit is set on short, trained side spurs.
+       const m=.251+R()*.043;
+       p.elm.add(t.F.x,t.F.z,m,0,t.Y,1.184,i===5&&j===0?.523:.706);
+       if(m<=.27)t.stop(0,0,.337,.31,'梨树');
+       for(let k=0;k<9;k++){
+          const a=2.39996*k+R()*.573,v=.716*cos(a),u=1.033*sin(a);
+          const y=1.286+k*.119+.284*R();
+          t.line([0,y-.369,0],[v*.77,y+.098,u*.77],.029,woodTone,0,5,.009);
+          t.line([v*.77,y+.098,u*.77],[v,y+.013,u],.012,woodTone,0,5,.006,t.tiny);
+          for(let r of [-1,1])leaf(t,v,y+.081,u,a+.78*r,.197,.062,.079,0x74903b);
+          fruit(t,v,y-.063,u,.067,R()<.918?pear:0xd48a39,6,t.tiny,true);
+          if(R()>.66)fruit(t,v+.129,y-.086,u+.043,.059,pear,6,t.tiny,true)
        }
        trees++
     }
  }
+ picking(q);
  set.finish(410);
  return trees
 }
@@ -171,7 +195,7 @@ export function fields(p){
  const plan=p.farm={paths:pathsOnPlain(g)};
  ripening(p,crops);
  plan.rows=plots.map((plot,id)=>beds(g,plot,id));
- plan.pears=orchard(p,g);
+ plan.pears=orchard(p);
  p.add(g,{role:'sunnybank',layer:false,cast:false,cut:2640});
  // The poplars begin well beyond the public path. Leave generous breaks
  // for the road to the shed, the public gate and the view from the field.

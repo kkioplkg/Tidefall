@@ -317,7 +317,7 @@ function shelter(q){
     shelf.trim(s*.927,.372,0,.049,.748,.068,hull,49);
     shelf.line([s*.923,.419,0],[s*.586,.74,0],.018,brass,bronze,5);
     const a=q.sub(2.366+.406*s,-1.611,-.239*s);
-    session(g,visitor(g,s<0?1:6),a.F,{y:K.h+.014,present:daily,offset:s<0?.71:12.382,light:.179})
+    session(g,visitor(g,s<0?8:9),a.F,{y:K.h+.014,present:daily,offset:s<0?.71:12.382,light:.179})
  }
  shelf.stop(0,0,2.171,.328,'长凳茶架');
  member(-25.631,1.564,-.347,'reader',daily);

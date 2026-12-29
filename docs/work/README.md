@@ -62,6 +62,10 @@
 
 ![从麦田望向金塔](WO-10/farm-rows-gold.jpg)
 
+## 17 号的晚上
+
+[门廊、厨房与梨园](WO-10b/notes.md) · [看看麦垄](WO-10b/farm-rows-gold.jpg) · [回到镜湖](WO-10b/skiff-friends-fair.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

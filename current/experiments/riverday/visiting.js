@@ -13,7 +13,10 @@ const looks=[
  [0xa37635,0x977962,1.03,1.04,'glasses'],
  [0x62465c,0x25181a,.94,.95,'waves'],
  [0x75372e,0xaaa697,1.015,.978,'reader'],
- [0x347179,0x814127,.947,.985,'swept']
+ [0x347179,0x814127,.947,.985,'swept'],
+ [0x6b7843,0xccc1a5,1.083,1.016,'reader'],
+ [0xa44532,0x3f2e1e,.937,.973,'waves'],
+ [0x4d5d71,0x9d9a8b,1.089,1.031,'cap']
 ];
 
 function tailored(node,coat,hair){
