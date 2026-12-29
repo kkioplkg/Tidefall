@@ -86,10 +86,10 @@ export function grow(id,tree,green,card,cheap,far){
     const A=[[0,-.217,0],[.091,2.476,-.061],[.131,5.827,.083],[.639,9.462,.118],[.857,12.484,-.312]];
     for(let i=0;i<4;i++){
        // Thin pale bark and interrupted lenticels which taper up the stem.
-       const w=.146-i*.031;
-       if(!far)limb(A[i],A[i+1],w,w-.03,i===0?0xc8bba3:0xebdec4);
+       const w=.201-i*.043;
+       if(!far)limb(A[i],A[i+1],w,w-.043,i===0?0xc8bba3:0xebdec4);
        for(let j=0;!cheap&&j<10;j++){
-          const t=.064+.093*j,a=4.241*j+i,b=w-.03*t;
+          const t=.064+.093*j,a=4.241*j+i,b=w-.043*t;
           const [x,y,z]=step(A[i],A[i+1],t);
           const p=s=>[x+.981*b*cos(a+s),y+s*.011,z+.981*b*sin(a+s)];
           tree.pin(p(-.689),p(.092),.028-.004*i,0x665849,0,4,.016);
@@ -98,16 +98,16 @@ export function grow(id,tree,green,card,cheap,far){
     }
     for(let j=0;j<19;j++){
        const t=j/18,a=2.4*j+.338*R();
-       const range=1.52*(.69+.537*R())*(1-.84*t*t);
+       const range=1.395*(.69+.537*R())*(1-.84*t*t);
        const at=(u,h,b)=>[.119+.644*t+cos(a+b)*u,h,sin(a+b)*u-.189*t];
        const tip=at(range,4.14+8.223*t+.59*R(),.13);
        if(!cheap)limb(at(0,2.898+8.855*t,0),tip,.043,.013,0x918470);
        for(let k=0;k<5;k++){
           const d=k*.269-.49,h=tip[1]+R()*.92-.312;
-          const P=at(range+.662*cos(4.1*d),h,d);
+          const P=at(range+.541*cos(4.1*d),h,d);
           if(far&&k!==2||cheap&&!far&&k%2!==0)continue;
           if(!cheap)limb(tip,[P[0],h-.744,P[2]],.014,.006,0x726147);
-          spray(P,j%3?0x71933d:0x66813e,[3,1,1],[1.869,2.817,4.079][size],.436+.461*t,.63)
+          spray(P,j%3?0x71933d:0x66813e,[3,1,1],[1.426,2.262,3.778][size],.36+.421*t,.49)
        }
     }
  }

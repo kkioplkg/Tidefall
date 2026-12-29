@@ -140,15 +140,24 @@ function party(p){
  for(const role of p.neighbours||[])(role.spot?residents:jobs).push(role);
  return {jobs,residents,pool,nearby}
 }
+// The imported rig shares its source materials. Clone before the first
+// local light is attached, including for actors not drawn from this pool.
+export function walker(person='neighbour'){
+ const actor=makePromenade(T,{person,arrival:4.89});
+ actor.root.traverse(o=>{
+    if(!o.isMesh)return;
+    o.material=o.material.clone();
+    delete o.material.userData.linnFill
+ });
+ return actor
+}
 export function visitors(p){
  const {jobs,residents,pool,nearby}=party(p);
  function newcomer(person){
-    const actor=makePromenade(T,{person,arrival:4.89}),root=actor.root;
+    const actor=walker(person),root=actor.root;
     const bodies=[];root.traverse(k=>{if(k.isMesh)bodies.push(k)});
     const far=farBody(root,person,bodies);
-    // Materials in an asset family are shared. A lightweight per-character
-    // material keeps a lamp in the gallery from illuminating the street.
-    for(let m of bodies){m.material=m.material.clone();m.frustumCulled=false}
+    for(let m of bodies)m.frustumCulled=false;
     const shade=localBody(p,root,.179);
     root.traverse(o=>{if(o.isMesh)o.castShadow=false});
     p.scene.add(root);

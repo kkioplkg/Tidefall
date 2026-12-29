@@ -421,7 +421,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
    get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,update,view,stop,
-   get shield(){return !flight&&(covered(p.place)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='boatshed')?1:0},
+   get shield(){return !flight&&(covered(p.place)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portside'||p.place==='boatshed')?1:0},
    get mode(){return mode},get voyage(){return voyage},get moving(){return walking||paddle.active()||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
 

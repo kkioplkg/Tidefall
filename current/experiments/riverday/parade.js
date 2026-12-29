@@ -45,7 +45,9 @@ export function localBody(p,root,light=.16){
     for(let [m,col]of shades){
        // Apply the tint to reflected light. Adding emission to skin or
        // fabric would also light the dark pupil, hair and shoe soles.
-       if(!m.userData.linnFill){
+       // Shader uniforms are live objects. Three's material clone uses
+       // JSON for userData, so a copied colour may be just a number.
+       if(!m.userData.linnFill?.value?.isColor){
           const u={value:new T.Color()};m.userData.linnFill=u;
           m.onBeforeCompile=shader=>{
              shader.uniforms.linnFill=u;

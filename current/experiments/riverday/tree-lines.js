@@ -1,5 +1,6 @@
 // All avenue stations use the original centre line. The lighting rhythm,
 // pits, crossings and cycle track follow the same curved street in metres.
+import {underLamp,resting} from './elm-rest.js';
 import {frame,plant,bronze,rng} from './mesh.js';
 import {road,banks,link} from './layout.js';
 import {margin,bankHeight,pathLimit,parkLane} from './reserve.js';
@@ -59,7 +60,7 @@ function grate(q,i){
  }
 }
 
-export function treeLines(p,pilot){
+export function treeLines(p){
  const {drive}=p.boulevard;
  const made=p.plantings={elms:[],limes:[],banks:[],birch:[]};
  const clear=(x,z,r)=>{
@@ -96,8 +97,9 @@ export function treeLines(p,pilot){
     if(t>=1138||[712.84,923.5,989,1075].some(n=>abs(t-n)<7.5))continue;
     if(side>0&&abs(t-1017)<19)continue;
     const f=drive.at(t),[x,z]=f.at(0,boulevard.planting*side);
-    if(clear(x,z,1.331))pilot(p,set.shell,set.detail,frame(x,z,f.a+(side>0?PI:0)),false)
+    if(clear(x,z,1.331))underLamp(p,part(set,x,z,f.a+(side>0?PI:0)))
  }
+ resting(p);
  // Use low, hooded lights beside the shop windows where a tall pole
  // would stand in front of the tower. No point lights on the farm path.
  for(let t of [710.13,716.6,917.17,930.61,1019.58,1037.35,1079.61,1131.782]){

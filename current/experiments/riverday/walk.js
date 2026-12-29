@@ -187,6 +187,7 @@ export function street(g){
        else if(inArcade(u,v))kind='eastwalk';
        if(kind)y=road+.074
     }
+    if(!kind&&g.cycleShop?.inside(x,z)){kind='portside';y=road+.062}
     if(!kind&&g.bookshop?.inside(x,z)){kind='books';y=road+.061}
     if(!kind&&x< -184&&z< -768)for(let hall of g.porticoes){
        if(abs(x-hall.F.x)+abs(z-hall.F.z)>38)continue;
@@ -243,6 +244,7 @@ export function neighbourhood(p){
  if(place==='stall')return ['晴棚 · 路边自取摊','SUNNYBANK   /   STALL'];
  if(place==='packing')return ['晴棚 · 一号温室','SUNNYBANK   /   01'];
  if(place==='sunnybank')return ['晴棚农场','SUNNYBANK'];
+ if(place==='portside')return ['白榆大道 · 街坊车铺','PORTSIDE   /   CYCLES'];
  if(place==='oldsteps')return ['旧港石阶','LINN   /   WATER STAIRS'];
  if(place==='quaywalk')return z< -980?['新城渡口 · 眺台','DUNE   /   UPPER']:['柳岸码头','WILLOW   /   QUAY'];
  if(place==='lowbank')return ['新城渡口 · 水边','DUNE   /   BY THE RIVER'];

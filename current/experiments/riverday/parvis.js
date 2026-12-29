@@ -122,7 +122,13 @@ export function plaza(p){
        solid(g,expand(P,.919),Y+.326,Y+.716,0x375636,plant,0x556339);
        if(flower)bouquet(h,x,z,w*.83,floor(w*D*.819),D*.875,Y+.583);
        if(treeH){
-          p.elm.add(x,z,1,pleached,Y+.39,1.086,1,0)
+          p.elm.add(x,z,1,pleached,Y+.39,1.086,1,0);
+          // Let four taller trees grow at the ends of the long beds.
+          // The flowers, stone coping and clear path to the doors stay put.
+          if(u===23.596&&D>=10){
+             const outer=v>110?1:-1;
+             p.elm.add(x,z+outer*3.487,outer>0?1.162:1.228,1,Y+.39,1.038,1.142,s*1.635)
+          }
        }
        p.props.push({x,z,w:w+.12,d:D+.18})
     };

@@ -74,6 +74,10 @@
 
 [旧港的三道石阶与新城的渡口](WO-12b/notes.md) · [第三道石阶的傍晚](WO-12b/steps-spire-blue.jpg) · [坐在木台上](WO-12b/dune-tea-fair.jpg)
 
+## 白榆下的车铺
+
+[街坊的车铺与旧轨](WO-12c/notes.md) · [条纹篷下](WO-12c/portside-front-blue.jpg) · [试车架](WO-12c/portside-rim-fair.jpg) · [在树下歇一会儿](WO-12c/elm-landing-fair.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

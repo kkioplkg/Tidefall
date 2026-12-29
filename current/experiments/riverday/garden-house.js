@@ -105,8 +105,8 @@ export function porch(q,w,door,seat='坐到门廊下',occupied=false){
  }
  const hours=[17.5,23];
  q.trim(0,2.528,.701,.18,.371,.18,ink,49);
- q.bulb(0,2.391,.701,.193,.199,.193,hours,0xffca76);
- q.light(0,2.27,.728,2.21,3.18,0xffbd73,hours,true);
+ q.bulb(0,2.391,.701,.212,.225,.212,hours,0xffb764,q.shell,occupied?1.412:1);
+ q.light(0,2.27,.728,occupied?3.168:2.21,3.366,0xffbb71,hours,true);
  if(seat)bench(q.sub(-(w*.25+.162),.526,0,.046),{length:1.473,c:door,sit:seat,occupied});
  pot(q,w*.5-.51,.059,.559,.217,terracotta,true)
 }
@@ -177,7 +177,15 @@ export function cottage(q,{w=9,d=9.4,floors=2,tone=0,seed=57,num='08',farm=false
        if(k%2){
           for(let j of [-1,1]){
              const s=i*17+k+j+seed;
-             A.push([j*length*.249,1.27,.851,2.392,b=>sash(b,1.27,1.541,sashC,s%2?[18.3,21.83]:null,s)])
+             A.push([j*length*.249,1.27,.851,2.392,b=>{
+                sash(b,1.27,1.541,sashC,s%2?[18.3,21.83]:null,s);
+                // The landing window faces back toward Mirror Lake. Its
+                // shaded light remains in the same place in the far mesh.
+                if(farm&&!i&&k===3&&j===1){
+                   b.bulb(-.052,.936,-.249,.759,.856,.027,[18.3,21.83],0xffb158,b.shell,.469);
+                   b.light(-.052,.937,-.24,1.656,1.794,0xffc571,[18.3,21.83])
+                }
+             }])
           }
        }else{
           for(let j of [-1,0,1]){

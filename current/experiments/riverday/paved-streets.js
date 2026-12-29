@@ -3,8 +3,8 @@
 // material keys consumed by surface.js, not extra texture samplers.
 export const paving={granite:64,herringbone:65,concrete:66,slabs:67,setts:68,cycle:69};
 export const boulevard={start:680,end:1141,half:3.5,planting:4.601,cycle:5.538,width:2.5};
-const {PI,sin,cos,hypot,min,max}=Math;
-const kerb=0xc0ac91,tar=0x545659,ivory=0xe5d7ae,cinder=0x55493f;
+const {PI,sin,cos,hypot,max}=Math;
+const kerb=0xc0ac91,tar=0x998e7f,ivory=0xe5d7ae,cinder=0x55493f;
 
 // Inlaid cycle mark. The rims are 46 cm across, with narrow breaks
 // before crossings. All strokes lie flat, including at road bends.
@@ -46,16 +46,16 @@ export function linnStreet(g,d,path,A,strip){
  const old=[[26.4,2.021],[145.73,2.783],[207.06,2.7],[285,2.836],[358.1,2.34]];
  const mixed=[[440,3.717],[568.173,3.136],[666,5.404]];
  const cut=[[712.84,2.676],[923.5,2.573],[989,5.189],[1030,4.46],[1074,5.197],[1138,5.28]];
- const road=(a,b,w,c)=>strip(g,path,-w,w,A,c,51,a,b);
- road(0,374,V,0x665f59);road(374,start,V,0x646362);
- road(start,end,half,tar);road(end,path.len,V,tar);
- // The disused track is worn down to the level of the tar. Its dark
- // flangeway and polished inner edge disappear at the end of Old Quay.
+ const road=(a,b,w,c)=>strip(g,path,-w,w,A,c,paving.setts,a,b);
+ road(0,374,V,0x998675);road(374,start,V,0x938777);
+ road(start,end,half,tar);road(end,path.len,V,0xa09584);
+ // A disused double seam from the old tramway. Its narrow silver
+ // pair continues under the elms all the way to the civic stonework.
  for(let s of [-1,1]){
     const r=s*.714;
-    strip(g,path,r-.094,r+.094,A+.004,0x453f39,0,6.17,356.84);
-    strip(g,path,r-.051,r+.051,A+.006,0x9c8972,3,6.17,356.84);
-    strip(g,path,r-.018,r+.016,A+.008,0xdac9a8,49,6.17,356.84);
+    strip(g,path,r-.094,r+.094,A+.004,0x453f39,0,6.17,path.len-.972);
+    strip(g,path,r-.051,r+.051,A+.006,0x9c8972,3,6.17,path.len-.972);
+    strip(g,path,r-.018,r+.016,A+.008,0xdac9a8,49,6.17,path.len-.972);
     // Each district has its own footway. It is kept below real sills
     // and thresholds, with a damp dark seam next to the kerb.
     for(let [from,to,gaps,k,c,l]of [
@@ -106,10 +106,7 @@ export function linnStreet(g,d,path,A,strip){
        for(let i=0;i<7;i++)a.box(d,.162*u,A-.007,s*(3.89+i*.151),.31,.031,.067,0xceaa66,4)
     }
  }
- for(let t=381;t<end-5;t+=8.813){
-    if([...mixed,...cut].some(([at,r])=>Math.abs(at-t)<r+2.82))continue;
-    strip(d,path,-.047,.047,A+.004,0xc3b49c,0,t,min(end,t+2.736))
- }
+
 }
 
 // A side road may end on the centre line for route planning. Trim its

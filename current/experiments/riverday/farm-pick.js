@@ -1,7 +1,7 @@
 // The lower limb is trained onto a wire. Olivier lifts the pear a little
 // before twisting it. His free hand still carries the bag from the market.
 import * as T from 'three';
-import {makePromenade} from '../../migration/People/Promenade/Promenade.mjs';
+import {walker} from './visitors.js';
 import {frame,wood,bronze,cloth} from './mesh.js';
 import {neighbour,oak,brass,part,building} from './streetkit.js';
 import {pear,fruit,leaf} from './tender.js';
@@ -61,7 +61,7 @@ function picker(q,present){
  const [u,v,w]=target;
  fruit(k,0,0,0,.059,pear,10,k.tiny,true);
  const rig=T=>{
-    const body=makePromenade(T,{person:'neighbour',arrival:4.89});
+    const body=walker();
     const root=body.root,head=root.getObjectByName('Olivier_Head');
     const grip=reachArm(root,root,1,'Olivier');
     const pearInHand=new T.Mesh(k.tiny.geometry(),p.wall);

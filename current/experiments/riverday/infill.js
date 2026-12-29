@@ -83,6 +83,9 @@ export function middle(p){
     const roofTint=pick(R,[0x63564e,0x696969,0x85786b,0x615957]);
     const fascia=(q,Y,h,t,color=trim,G=f)=>edgeLoop(G,q,Y,h,t,color,tall?49:slate);
     const lane=frame(...P.at(0,d*.5),a);
+    // Surveyed Portside frontage. Keep its roof, neighbours and seeded
+    // layout, but release one actual room and the recessed footway below.
+    const cycleWorks=!tall&&hypot(x+156.1324,z+733.7493)<.17;
     // Stepped blocks cast shadows across the long wall, with an upper
     // setback only where the plan can actually support a usable ledge.
     if(tall){
@@ -118,7 +121,11 @@ export function middle(p){
           g.stick(x,roof+5.63,z,.351,.15,linear(0xff5444,3.62),beacon,6)
        }
     }else{
-       solid(g,Q,y-.13,roof,c,loft,tile,shadow);
+       solid(g,Q,cycleWorks?y+4.078:y-.13,roof,c,loft,tile,shadow);
+       if(cycleWorks){
+          p.cycleLot={F:lane,w,d};
+          P.box(g,0,y+2,-3.5,w,4.224,d-7,ink,25)
+       }
        fascia(Q,roof-.248,.417,.723,trim,g);
        fascia(Q,y+4.226,.343,.491,trim,g);
        const H=roof+2.89+R()*2.351;
@@ -149,35 +156,37 @@ export function middle(p){
     // individual carved letters above those on the principal promenade.
     const pitchW=w-1.842,n=max(2,round(pitchW/3.522)),W=pitchW/n;
     const material=tall?board:ink;
-    lane.box(g,0,y+2.161,.394,pitchW+.247,4.232,.924,material,tall?49:27);
-    lane.box(g,0,y+.381,.451,pitchW+.781,.574,1.113,trim);
-    lane.box(g,0,y+4.141,.647,w-.65,.246,1.679,trim,4);
-    for(let j=0;j<n;j++){
-       let u=-pitchW/2+(j+.5)*W;
-       const H=y+3.244;
-       const P=(x,h)=>lane.p(x,h,.884);
-       const L=u-.457*W,R0=u+.457*W;
-       f.polygon([P(L,y+.53),P(R0,y+.53),P(R0,H),P(L,H)],0xcdb394,32,51.763*id+j,[[0,0],[1,0],[1,1],[0,1]]);
-       lane.box(f,L-.086,y+2.137,.918,.131,3.564,.267,trim,49);
-       lane.box(f,u,y+2.936,.976,W,.136,.137,material,49);
-       lane.box(little,u,y+1.743,.967,.119,2.606,.116,trim,49)
-    }
-    if(near){
-       const title=order[id%order.length];
-       word(little,lane,0,y+3.391,.993,title,.411,{space:15,maxWidth:w*.718,face:glowink,depth:.049});
-       buyers.push(lane.at(-1,2.244))
-    }
-    if(busy)for(let j=0;j<(w>23?3:2);j++){
-       const u=(j/(w>23?2:1)-.5)*pitchW*.837;
-       p.streetLights.push([...lane.p(u,y+3.541,1.42),tall?0xffdb9e:0xffbe73,5.731,3.739,0,.047]);
-       lane.box(f,u,y+3.615,1.496,.811,.116,.33,glowink,glow)
+    if(!cycleWorks){
+       lane.box(g,0,y+2.161,.394,pitchW+.247,4.232,.924,material,tall?49:27);
+       lane.box(g,0,y+.381,.451,pitchW+.781,.574,1.113,trim);
+       lane.box(g,0,y+4.141,.647,w-.65,.246,1.679,trim,4);
+       for(let j=0;j<n;j++){
+          let u=-pitchW/2+(j+.5)*W;
+          const H=y+3.244;
+          const P=(x,h)=>lane.p(x,h,.884);
+          const L=u-.457*W,R0=u+.457*W;
+          f.polygon([P(L,y+.53),P(R0,y+.53),P(R0,H),P(L,H)],0xcdb394,32,51.763*id+j,[[0,0],[1,0],[1,1],[0,1]]);
+          lane.box(f,L-.086,y+2.137,.918,.131,3.564,.267,trim,49);
+          lane.box(f,u,y+2.936,.976,W,.136,.137,material,49);
+          lane.box(little,u,y+1.743,.967,.119,2.606,.116,trim,49)
+       }
+       if(near){
+          const title=order[id%order.length];
+          word(little,lane,0,y+3.391,.993,title,.411,{space:15,maxWidth:w*.718,face:glowink,depth:.049});
+          buyers.push(lane.at(-1,2.244))
+       }
+       if(busy)for(let j=0;j<(w>23?3:2);j++){
+          const u=(j/(w>23?2:1)-.5)*pitchW*.837;
+          p.streetLights.push([...lane.p(u,y+3.541,1.42),tall?0xffdb9e:0xffbe73,5.731,3.739,0,.047]);
+          lane.box(f,u,y+3.615,1.496,.811,.116,.33,glowink,glow)
+       }
     }
     if(R()>.351){
        const [u,v]=lane.at(-w*.413,3.651);p.starts.push([u,v,6.54+R()*2.731])
     }
     P.box(s,0,y-.023,0,w+3.574,.113,d+4.136,0x8a7e70,street);
     const G=frame(...P.at(0,.36),a);
-    place(p,G,-w*.5,w*.5,d*.5+.36,-d*.5-.36,'Riverside block',roof+4.66);
+    place(p,G,-w*.5,w*.5,d*.5+.36-(cycleWorks?7.72:0),-d*.5-.36,'Riverside block',roof+4.66);
     V.book(x,z,w+.613,d+1.663,a,'Riverside block');
     centres.push({x,z,a,w,d,h:roof-y,style});return true
  }
