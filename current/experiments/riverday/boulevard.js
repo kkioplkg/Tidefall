@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {linnStreet,junction} from './paved-streets.js';
 import {road as Y,link,banks,gauge,route,meridian as M} from './layout.js';
 import {Draw,frame,chord,oct,solid,grass,linear,rng,slate,pave,street,wood,bronze,glow,edgeLoop} from './mesh.js';
 import {centre,lineDist,nearWalk} from './fabric.js';
@@ -43,6 +44,7 @@ export function strip(g,path,minW,maxW,y,c,k,span=0,end=path.len){
  let a=at(span),p=span;
  const lay=(b,q)=>{
     const i=[a.p(0,y,minW),a.p(0,y,maxW),b.p(0,y,maxW),b.p(0,y,minW)];
+    if(path.clip)for(let j=0;j<4;j++)path.clip(i[j],j<2?p:q);
     g.polygon(i,c,k,0,[[minW,p],[maxW,p],[maxW,q],[minW,q]]);
     a=b;p=q
  };
@@ -90,11 +92,18 @@ export function avenues(p){
     const A=Y+.067+(links.length%7)*.0051;
     links.push({path,pts:pts,half:h,kind});
     const f=shared?0x868075:old?0x716d67:main?0x484e55:0x5b5d5e;
-    strip(g,path,-h-.194,h+.194,A-.008,0x736b60,4);
-    strip(g,path,-h,h,A,f,old||shared?24:51);
+    const avenue=pts===causeway;
+    // Clipping belongs to the surface only. Keep the network and
+    // vehicle trajectories on their original metric paths.
+    const surface=avenue?path:junction(links[0].path,path,links.length-1);
+    if(avenue)linnStreet(g,d,path,A,strip);
+    else{
+       strip(g,surface,-h-.194,h+.194,A-.008,0x736b60,4);
+       strip(g,surface,-h,h,A,f,old||shared?24:51)
+    }
     for(let s of [-1,1]){
-       for(let [w,k,col]of [[h+.043,.29,0xb39f82],[h-.246,.194,0x5b534c],[h-.693,.088,0xd9caa8]]){
-          strip(g,path,w*s-k*.5,w*s+k*.5,A+.0081,col,4)
+       if(!avenue)for(let [w,k,col]of [[h+.043,.29,0xb39f82],[h-.246,.194,0x5b534c],[h-.693,.088,0xd9caa8]]){
+          strip(g,surface,w*s-k*.5,w*s+k*.5,A+.0081,col,4)
        }
        if(!shared)for(let q=1.413;q<path.len-1.13;q+=11.147){
           const F=path.at(q);
@@ -102,10 +111,10 @@ export function avenues(p){
        }
     }
     if(main||tram){
-       for(let t=2;t<path.len-3;t+=8.82)strip(d,path,-.049,.049,A+.0096,0xddd6c2,0,t,t+2.791)
-    }else if(!shared){
-       strip(g,path,-.629,.629,A+.006,0x8b8174,4);
-       for(let s of [-1,1])strip(g,path,s*.532-.044,s*.532+.044,A+.014,0xddbd8f,3)
+       for(let t=2;t<path.len-3;t+=8.82)strip(d,surface,-.049,.049,A+.0096,0xddd6c2,0,t,t+2.791)
+    }else if(!shared&&!avenue){
+       strip(g,surface,-.629,.629,A+.006,0x8b8174,4);
+       for(let s of [-1,1])strip(g,surface,s*.532-.044,s*.532+.044,A+.014,0xddbd8f,3)
     }
     if(!shared)for(let j=0;j<(opt.cross||[]).length;j++){
        let at=opt.cross[j];if(at<0)at=path.len+at;

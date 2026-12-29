@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {lowWalk,reachEdge,strandZone} from './strand.js';
 import {bankHeight} from './reserve.js';
 import {Draw,grass,street,brick,slate,wood,bronze,C,rect,pave,skin,solid,ring,linear} from './mesh.js';
+import {paving} from './paved-streets.js';
 import {road,gauge,banks,link,span,originWidth} from './layout.js';
 const {sin,cos,abs,min,max,hypot,floor}=Math;
 // On the west bank, replace one strip of the plain with an oxbow
@@ -77,7 +78,7 @@ export function streets(p){
  // continue into the inhabited southern reach behind the viewer.
  const [l,r]=banks(0),w=originWidth,u=l-1.08,v=r+1.53;
  g.box((u+v)*.5,road-.514,w*.5,v-u,1.023,w,0x847262,slate);
- pave(g,rect(u,.01,v,w),road+.003,0xb59d86,street);
+ pave(g,rect(u,.01,v,w),road+.003,0xb59d86,paving.granite);
  for(let side of [0,w]){
     g.beam([u,side],[v,side],road-.111,.223,.524,0xa79580);
     g.beam([u,side],[v,side],road-.736,.436,.267,0x765b4a);

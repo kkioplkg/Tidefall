@@ -287,6 +287,56 @@ void main(){
           a*=.898+.209*n-.074*abs(sin(uv.y*7.+.0442*uv.x+n));
        }
      }
+     if(m>=64.&&m<=69.){
+       // Address each brick in the frame of its street. This keeps the
+       // courses continuous through the bend without stretching a map.
+       bool sett=m==68.;
+       bool old=m==65.;
+       bool red=m==69.;
+       float noise=riverNoise(P.xz*.723);
+       if(red){
+          float grains=stonenoise(P.xz*54.);
+          a*=.796+.39*noise+(.44*grains-.174)*(1.-s01(5.,41.,d));
+       }else{
+          vec2 pitch=sett?vec2(.138,.094):old?vec2(.241,.119):
+                     m==64.?vec2(1.131,.369):m==67.?vec2(.6,1.2):vec2(.532,.436);
+          vec2 cell=uv/pitch;
+          vec2 id=floor(cell),grid=fract(cell),delta=fwidth(uv)/pitch;
+          if(old){
+             vec2 axis=mat2(.7071,.7071,-.7071,.7071)*uv/.119;
+             vec2 key=floor(axis);
+             float r=mod(key.x-key.y,4.);
+             bool along=r<2.;
+             vec2 a0=along?vec2(r,0.):vec2(0.,3.-r);
+             id=key-a0;
+             pitch=along?vec2(.238,.119):vec2(.119,.238);
+             grid=(fract(axis)+a0)*(.119/pitch);
+             delta=fwidth(axis)*(.119/pitch);
+          }else if(m!=67.){
+             cell.x+=.5*mod(floor(cell.y),2.);
+             id=floor(cell);grid=fract(cell);
+          }
+          float grain=h1(id+18.31);
+          float seam=sett?.0057:old?.0034:m==64.?.0081:m==67.?.0038:.0042;
+          vec2 aa=min(.283*vec2(1.),delta*.516+.001);
+          vec2 gap=seam/pitch;
+          float face=innerBox(grid,gap,1.-gap,aa);
+          float cut=1.-innerBox(grid,gap*1.923,1.-gap*1.923,aa);
+          float fade=1.-s01(.29,.948,max(delta.x,delta.y));
+          float speckle=stonenoise(P.xz*48.);
+          float pigment=(grain-.47)*(sett?.384:old?.271:m==67.?.086:.171);
+          a*=1.+.096*(noise-.5)+fade*(pigment+.131*(speckle-.445));
+          if(old)a.r*=1.+fade*.142*(h1(id+16.474)-.518);
+          a*=1.+fade*(.172*(cut+face-1.)-(m==64.?.694:.519)*(1.-face));
+       }
+     }
+     if(m==70.&&d<87.){
+        // Narrow fissures follow the growing axis of the trunk.
+        float bark=stonenoise(P.xz*7.723+P.y*.227);
+        float flake=stonenoise(P.xz*31.73+bark*1.274+P.y*.331);
+        float fissure=stonenoise(P.xz*45.4+bark+P.y*1.949);
+        a*=mix(1.,.648+.366*bark+.48*flake+.29*s01(.726,.921,fissure)-.199*s01(.301,.161,flake),s01(87.,12.,d));
+     }
      if(m==51.){
         float n=riverNoise(P.xz*vec2(.459,.381));
         float specks=stonenoise(uv*24.235);
@@ -481,7 +531,12 @@ void main(){
              vec3 crushed=mix(vec3(.117,.077,.051),vec3(.352,.263,.156),.52*fieldsA+.48*grain0);
              crushed*=.487+.482*tufts+.673*gravel+.068*cos(7.68*x+fieldsA);
              crushed*=1.-.14*s01(.258,.006,abs(abs(x)-.658))-.23*wet;
-             float stem=s01(.18,.028,abs(x+.052*fieldsA))*s01(.5,.8,grain0+.16*tufts);
+             // The broad approach remains at the bridge and the coast.
+             // Between them only a shoe-worn ribbon crosses the grass.
+             float narrow=s01(-2316.,-2490.,P.z)*s01(-3620.,-3436.,P.z);
+             float footfall=abs(x+.068*(tufts-.437));
+             wear=mix(wear,s01(.388,.224,footfall)*distanceMap.g,narrow);
+             float stem=(1.-narrow)*s01(.18,.028,abs(x+.052*fieldsA))*s01(.5,.8,grain0+.16*tufts);
              a=mix(a,crushed,wear*(.912-.463*stem));
           }
        }
@@ -594,7 +649,7 @@ void main(){
      }
   }
   if(m!=2.&&m!=29.&&m!=6.&&m!=20.){
-     float polish=m==61.?.019:m==1.||m==3.||m==13.?.761:m==24.?.033+.511*wet:m==17.?.021:.112;
+     float polish=m==61.?.019:m==1.||m==3.||m==13.?.761:(m==24.||m>=64.&&m<=69.)?.033+.511*wet:m==17.?.021:.112;
      c+=neighbourhood(P,N,V,d,a,polish);
   }
   if(P.y>${(towerDatum.lounge-.86).toFixed(2)}&&P.y<${(towerDatum.roof-.34).toFixed(2)}&&abs(P.x+350.)<32.&&abs(P.z+1180.)<32.&&m!=35.){

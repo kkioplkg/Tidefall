@@ -1,8 +1,9 @@
 // Layered plane trees, hornbeams and narrow black poplars. The distribution
 // of the leaves is grown once, then shared; no image files or fetches.
 import * as T from 'three';
-import {Draw,rng,mix,linear,plant,wood,slate,bronze,oct,solid,edgeLoop,grass,frame} from './mesh.js';
+import {Draw,rng,mix,linear,plant,slate,bronze,oct,solid,edgeLoop,grass,frame} from './mesh.js';
 import {bankHeight,pathLimit} from './reserve.js';
+import {names,bark,heart,grow,whiteElm,pleached} from './street-canopy.js';
 import {road,banks,link} from './layout.js';
 import {atmosphere} from './light.js';
 const {PI,sin,cos,floor,min,max,pow,hypot,sqrt}=Math,TAU=PI*2;
@@ -115,15 +116,16 @@ function stock(mode,cheaper,grove=false){
     const c=(i,j)=>[P[0]+R*(i*u*aspect+j*b*w),P[1]+R*a*j,P[2]+R*(i*w*aspect-j*b*u)];
     const Np=green.n.length;
     green.polygon([c(-1,-1),c(1,-1),c(1,1),c(-1,1)],v,plant,m,[[0,0],[1,0],[1,1],[0,1]]);
-    const q=[P[0]*.736+u*.861,P[1]-6.591*tall+.846+b*.931,P[2]*.74-w*.831];
+    const q=[P[0]*.736+u*.861,P[1]-(heart[mode]||6.591*tall)+.846+b*.931,P[2]*.74-w*.831];
     const n=max(.0001,hypot(...q));
     for(let j=Np;j<green.n.length;j++)green.n[j]=q[(j-Np)%3]/n;
  }
+ if(mode>=whiteElm)return grow(mode,tree,green,card,cheaper,grove);
  if(mode===3){
     // Pollarded willows. Trace the uprights out into low arches, then
     // hang narrow sprays under each tip. The same foliage pass bends and
     // lights them in the wind as the rest of the quay.
-    tree.pin([0,0,0],[.159,2.69,.142],.346,0x594a38,wood,9,.245);
+    tree.pin([0,0,0],[.159,2.69,.142],.346,0x594a38,bark,9,.245);
     for(let i=0;i<21;i++){
        const a=i*2.399+.281*r(),t=i/20;
        const radius=(3.6+.63*r())*(1-.658*t);
@@ -131,14 +133,14 @@ function stock(mode,cheaper,grove=false){
        const base=[.159,2.592,.142],mid=choose(base,radius*.485,1.491+t*2.43,a);
        const tip=[radius*cos(a),H,radius*sin(a)];
        if(!cheaper){
-          tree.pin(base,mid,.127,0x574638,wood,6,.083);
-          tree.pin(mid,tip,.086,0x60523e,wood,5,.034)
+          tree.pin(base,mid,.127,0x574638,bark,6,.083);
+          tree.pin(mid,tip,.086,0x60523e,bark,5,.034)
        }
        for(let j=0;j<7;j++){
           const x=j/6,angle=a+1.74*(j%2?1:-1);
           const fork=mid.map((v,k)=>v+(tip[k]-v)*(.31+.72*x));
           const pos=choose(fork,.367+.777*r(),.513+.799*r(),angle);
-          if(!cheaper)tree.pin(fork,pos,.037,0x665440,wood,5,.008);
+          if(!cheaper)tree.pin(fork,pos,.037,0x665440,bark,5,.008);
           for(let u=0;u<(grove?1:cheaper?2:4);u++){
              if(grove&&j%2===0)continue;
              const size=grove?3.69:cheaper?2.49:1.9;
@@ -161,11 +163,11 @@ function stock(mode,cheaper,grove=false){
  for(let j=0;j<trunk.length-1;j++){
     const pt=i=>[trunk[i][0],trunk[i][1]*tall,trunk[i][2]];
     if(cheaper&&j>3)continue;
-    tree.pin(pt(j),pt(j+1),radius[j],j%3===0?0x604b39:0x574434,wood,cheaper?4:9,radius[j+1])
+    tree.pin(pt(j),pt(j+1),radius[j],j%3===0?0x604b39:0x574434,bark,cheaper?4:9,radius[j+1])
  }
  if(!cheaper)for(let j=0;j<7;j++){
     const v=j*TAU/7;
-    tree.pin(choose([0,0,0],.141,.81,v),choose([0,0,0],.913,-.047,v),.221,0x584735,wood,6,.092)
+    tree.pin(choose([0,0,0],.141,.81,v),choose([0,0,0],.913,-.047,v),.221,0x584735,bark,6,.092)
  }
  for(let j=0;j<(high?18:15);j++){
     const u=j/(high?17:14),a=j*2.399+.37*r(),base=tall*(2.953+(high?5.834:4.913)*u);
@@ -173,14 +175,14 @@ function stock(mode,cheaper,grove=false){
     const mid=choose([0,base,0],width*(.32+.13*r()),1.106+.23*r(),a);
     const tip=choose([0,base,0],width,(1.347+1.446*r()+u*.986)*tall,a+.206*(r()-.5));
     if(!cheaper){
-       tree.pin([0,base,0],mid,.149-.049*u,0x614935,wood,7,.111-.041*u);
-       tree.pin(mid,tip,.111-.041*u,0x715847,wood,6,.024)
+       tree.pin([0,base,0],mid,.149-.049*u,0x614935,bark,7,.111-.041*u);
+       tree.pin(mid,tip,.111-.041*u,0x715847,bark,6,.024)
     }
     for(let i=0;i<5;i++){
        const d=i/5,angle=a+(.47+r()*.647)*(i%2?1:-1);
        const k=mid.map((v,j)=>v+(tip[j]-v)*d);
        const pos=choose(k,(high?.39:.76)+(.18+r()*(high?.6:1.09)),r()*1.683-.014,angle);
-       if(!cheaper)tree.pin(k,pos,.051-.02*d,0x5c4435,wood,5,.013);
+       if(!cheaper)tree.pin(k,pos,.051-.02*d,0x5c4435,bark,5,.013);
        const e=(pos[1]/tall-3.1)/8.;
        if(grove){
            // Far groups keep the gaps between crowns. Vary the tilt so
@@ -240,7 +242,7 @@ function distantStock(id){
  const B=j=>[.327*cos(TAU*j/3),-.04,.327*sin(TAU*j/3)];
  for(let j=0;j<3;j++){
     const a=B(j),b=B(j+1),lift=([x,y,z])=>[x*.468,h*.42,z*.468];
-    g.polygon([a,lift(a),lift(b),b],0x524334,wood)
+    g.polygon([a,lift(a),lift(b),b],0x524334,bark)
  }
  return {tree:g.geometry()}
 }
@@ -257,7 +259,7 @@ function treesInRange(p,data,materials){
        const o=new T.InstancedMesh(stock[type],leaf?materials.lit:p.wall,limit);
        o.instanceMatrix.setUsage(T.DynamicDrawUsage);
        if(color){o.setColorAt(0,tmp);o.instanceColor.setUsage(T.DynamicDrawUsage)}
-       o.name=['Linden','Lombardy','Hornbeam','Willow'][id]+' · '+dial+' '+type;
+       o.name=names[id]+' · '+dial+' '+type;
        o.count=0;o.frustumCulled=false;
        o.castShadow=dial===0;o.receiveShadow=dial<2;
        if(leaf)o.customDepthMaterial=materials.shadow;
@@ -266,10 +268,10 @@ function treesInRange(p,data,materials){
     }
     return {limit,objects}
  }
- for(let id=0;id<4;id++){
+ for(let id=0;id<names.length;id++){
     const group=data.filter(v=>v.id===id),n=group.length;
     if(!n)continue;
-    const levels=[batch(id,0,stock(id,false),min(n,137)),batch(id,1,stock(id,true),min(n,755)),batch(id,2,reachStudy?stock(id,true,true):distantStock(id),n)];
+    const levels=[batch(id,0,stock(id,false),min(n,137)),batch(id,1,stock(id,true),min(n,755)),batch(id,2,reachStudy||id>=whiteElm?stock(id,true,true):distantStock(id),n)];
     units.push({group,levels})
  }
  // Fit both the direct view and its reflection. A loose margin keeps
@@ -331,7 +333,7 @@ import {verge} from './reach/path.js';
 export function arboretum(p){
  const materials=foliage(p),data=[];
  const temp=new T.Object3D(),c=new T.Color();
- function add(x,z,m=1,id=0,y=road,light=1,spread=1){
+ function add(x,z,m=1,id=0,y=road,light=1,spread=1,rotation){
     if(reachStudy&&z<-1827&&p.groundAt){
        const surface=p.groundAt(x,z);
        if(surface==null||surface<.53||surface<2.29&&x>banks(z)[1]&&z< -2227&&x<103)return;
@@ -342,9 +344,10 @@ export function arboretum(p){
        if(pathLimit(x,z))return;
        y=bankHeight(x,z);if(y<1.293)return
     }
-    const a=cos(x+z*.726)*9.13;
+    const a=rotation??cos(x+z*.726)*9.13;
     temp.position.set(x,y,z);temp.rotation.y=a;
-    temp.scale.set(m*spread*(1.+.13*sin(x)),m,m*spread*(1.+.124*cos(z)));
+    const fixed=id===pleached?0:id===whiteElm?.044:null;
+    temp.scale.set(m*spread*(1.+(fixed??.13)*sin(x)),m,m*spread*(1.+(fixed??.124)*cos(z)));
     temp.updateMatrix();
     c.setHex([0xfff7be,0xd1f7ee,0xeffcff,0xf9ffa7,0xe3ffc8,0xccede4,0xeeffe7][Math.abs(floor(x*563))%7]);
     c.multiplyScalar(light*(.81+.39*(.5+.5*sin(x*z))));
@@ -373,8 +376,10 @@ export function promenade(p){
        const point=a-Math.max(width+R()*6+18.72*sweep*sweep,j>=53&&j<190?14.6:0);
        // Break the row where the near bank grazes the line of sight to
        // the bridge. A few low flowering trees mark the start of the bend.
-       if(j<73||j>168&&j%6===0||j>=73&&j<164&&j%10===0)
-          tree(point,z,t,j>108?2:0,road,.71);
+       if(j<73||j>168&&j%6===0||j>=73&&j<164&&j%10===0){
+          const willow=j>=38&&j<=56&&j%6===2;
+          tree(point,z,willow?1.047+.086*cos(j):t,willow?3:j>108?2:0,road,willow?1:.71)
+       }
        if(j%4===0&&j<88||j<61){
           tree(a-width-14-R()*6-18*sweep,z-3.146,(.806+R()*.653)*(1.-.365*sweep)*(j<62?.522:.716),2);
           if(j%6===0)tree(a-width-22-R()*7,z-1.717,.533+.228*R(),1)
@@ -388,7 +393,8 @@ export function promenade(p){
  for(let i=0;i<28;i++){
     const z=-24.6-i*15.038,x=banks(z)[1]+4.459;
     if(![7,8,15,17,19,20,21,23,24,25,26,27].includes(i)){
-       tree(x,z,.503+.376*R(),i%6===1?1:0);
+       const seed=R(),willow=[5,6,9,10].includes(i);
+       tree(x,z,willow?1.028+.176*seed:.503+.376*seed,willow?3:i%6===1?1:0,road,willow?1.033:1,willow?.841:1);
        const h=oct(x,z,4.812,5.234,.628);
        solid(g,h,road,road+.156,0x846d53,slate,0x5a6638);
        edgeLoop(g,h,road+.161,.174,.32,0xb8ab93,slate)

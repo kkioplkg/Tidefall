@@ -2,6 +2,7 @@
 // repeated in the soffit, the colonnade and the fountain, all in metres.
 import * as T from 'three';
 import {Draw,frame,oct,ring,linear,solid,edgeLoop,expand,bronze,slate,wood,glass,glow,plant,grass,street,rng,chord,belt,sides} from './mesh.js';
+import {pleached} from './street-canopy.js';
 import {road as Y,meridian as M} from './layout.js';
 import {word} from '../highline/garden/sign.js';
 import {arc,disk} from '../highline/garden/mould.js';
@@ -121,7 +122,7 @@ export function plaza(p){
        solid(g,expand(P,.919),Y+.326,Y+.716,0x375636,plant,0x556339);
        if(flower)bouquet(h,x,z,w*.83,floor(w*D*.819),D*.875,Y+.583);
        if(treeH){
-          p.elm.add(x,z,treeH,1,Y+.39,1.023)
+          p.elm.add(x,z,1,pleached,Y+.39,1.086,1,0)
        }
        p.props.push({x,z,w:w+.12,d:D+.18})
     };

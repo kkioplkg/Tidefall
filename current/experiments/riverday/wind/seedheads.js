@@ -245,7 +245,11 @@ function field(p,C,bandId,a,b){
     if(reachStudy){
        if(abs(v)>120||abs(u)>164)grazed=1;
        const w=verge(x,z);
-       if(w<5.7)grazed*=ease(.86,2.72,w+.21*fine+.16*airy+.39*ease(-3346,-3791,z));
+       if(w<5.7){
+          const narrow=ease(-2316,-2490,z)*ease(-3620,-3436,z);
+          grazed*=ease(.86-.564*narrow,2.72-1.67*narrow,
+             w+(.21*fine+.16*airy)*(1-.728*narrow)+.39*ease(-3346,-3791,z)*(1-narrow))
+       }
        if(x< -3030){
           const i=x+3992,j=z+4352;
           if(i*i+j*j<73)grazed*=ease(29,61,i*i+j*j);

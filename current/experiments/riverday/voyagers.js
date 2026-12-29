@@ -5,7 +5,7 @@ import * as T from 'three';
 import {makeAster} from '../../migration/Transit/Aster/Aster.mjs';
 import {makeSkylark} from '../../migration/Transit/Skylark/Skylark.mjs';
 import {makeHalcyon} from '../../migration/Transit/Halcyon/Halcyon.mjs';
-import {localBody} from './parade.js';
+import {localBody,peopleBounds} from './parade.js';
 import {Draw,oct,expand,solid,belt,edgeLoop,linear,glow,bronze,wood} from './mesh.js';
 import {banks,gauge} from './layout.js';
 import {thread} from './boulevard.js';
@@ -67,6 +67,7 @@ lakeCourse.arcLengthDivisions=520;
 const lakeLen=lakeCourse.getLength();
 function sailor(p){
  const vessel=makeHalcyon(T),drive=mount(p,vessel,.109,true);
+ peopleBounds(vessel.root);
  p.halcyon=vessel;
  p.ticks.push((q,t)=>{
     const s=loop((t-33.61)*1.89+2.66*sin(t*.107),lakeLen)/lakeLen;

@@ -16,6 +16,17 @@ const {sin,cos,PI,max,min,sqrt,hypot,floor,round,abs}=Math,TAU=2*PI;
 const ink=0x263132,oak=0x82502f,slat=0xae7443,ivory=0xecdbba,antique=0xb08d53,scarlet=0x9f3a2a,green=0x23534a,steel=0x3c5557;
 const field=(F,x,z,t=0)=>frame(...F.at(x,z),F.a+t);
 const palette=[0xb54c34,0xbf7740,0x2c6356,0x92772e,0x436e63,0x466273,0xac523f,0x405565];
+// The migrated skinned characters use metre-local bones. A generous
+// envelope moves with each passenger in all passes, including reflected
+// and shadow cameras. Do not recompute a box for every eyelash each tick.
+export function peopleBounds(root){
+ root.traverse(o=>{
+    if(o.isSkinnedMesh&&!o.frustumCulled){
+       o.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),3.2);
+       o.frustumCulled=true
+    }
+ })
+}
 export function localBody(p,root,light=.16){
  // Warm light from the awning, shop windows or overhead canopy. Use
  // the original skinned material, including its own fabric and normals.

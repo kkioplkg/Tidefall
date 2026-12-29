@@ -9,7 +9,7 @@ import {places} from './forum.js';
 import {thread} from './boulevard.js';
 import {pasture} from './pasture.js';
 import {makeKiteDay} from '../../migration/People/KiteDay/KiteDay.mjs';
-import {localBody} from './parade.js';
+import {localBody,peopleBounds} from './parade.js';
 import {ease,clamp} from './weather.js';
 const {cos,sin,PI,hypot,min,max,floor,round,atan2,ceil,abs,sqrt}=Math,T2=2*PI;
 const iron=0x2c443b,cream=0xf1dcaf,stone=0xb9a784,lead=0x3b6052,fir=0x225745,moss=0x46612b,mint=0x648242,slat=0x9a6237,ash=0x755336,brass=0xb98247;
@@ -24,8 +24,17 @@ function walks(p){
     }
  }
  for(let [i,Q]of trails.entries()){
-    const r=i===0?3.482:i===1?2.669:i===2?2.129:i===9?2.827:1.876;
+    const r=i===0?3.482:i===1?1.25:i===2?2.129:i===9?2.827:1.876;
     const v=thread(Q,true),h=.058+i*.0029;
+    if(i===1){
+       // Shell gravel compacts to a 2.5 m trail around the oxbow.
+       // Retain the original clear reservation for the shy grass margin.
+       trim(v,-r-.125,r+.125,h,0x8d8a54,62);
+       trim(v,-r,r,h+.0044,0xb9a67d,62);
+       T.push(v);
+       p.urban.keep(v.pts,2.669+.234);
+       continue
+    }
     trim(v,-r-.219,r+.219,h,0x837053,slate);
     trim(v,-r,r,h+.0033,i===0?0xb5a583:i===1?0xc2b38a:0xad9a70,24);
     for(let side of [-1,1])trim(v,side*(r-.122),side*(r-.211),h+.009,0xddcdb0,4);
@@ -461,6 +470,7 @@ function orangery(p){
 // A short spool, the long bridle, the diamond and its tails move as a unit.
 function kite(p){
  const x=-366.854,z=-72.937,a=-2.174,body=makeKiteDay(T);
+ peopleBounds(body.root);
  body.root.rotation.y=a;body.root.position.set(x,Y+.02,z);
  p.scene.add(body.root);const shade=localBody(p,body.root,.022);
  const root=p.group('Luna · swallowtail'),k=new Draw('Battened silk');
