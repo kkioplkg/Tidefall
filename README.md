@@ -2,7 +2,9 @@
 
 如果住在那片灯火里，一个寻常的日子会是什么样？
 
-![从旧港桥看见金塔和行星](docs/frames/current-origin-blue.jpg)
+![从旧港桥看见金塔和行星](docs/work/WO-03/bridge-blue.jpg)
+
+**[两岸初灯 · 散步手记与本轮实机图](docs/work/)**　下载本分支后，双击 `docs/work/index.html` 可以直接走到店门前。
 
 [世界观与创作方向](world/README.md) · [两版实机对照](docs/comparison.md) · [迁移评估](docs/migration.md) · [给 Claude 的阅读入口](CLAUDE.md)
 
@@ -10,7 +12,7 @@
 
 | 版本 | 试玩文件 | 独立源码 | 值得先看 |
 | --- | --- | --- | --- |
-| 河口草甸 v13 | [current.html](play/current.html) | [current](current/) | 旧港桥、柳岸公寓、镜湖、金塔 148 层、河口与西岬 |
+| 两岸初灯 · 河口草甸分支 | [current.html](play/current.html) | [current](current/) | 旧港桥、柳岸公寓、镜湖、金塔 148 层、河口与西岬 |
 | 旧港详细版 | [legacy.html](play/legacy.html) | [legacy](legacy/) | 河畔旅店、星见湖、金塔 62 层和 80 层、工坊、茶座和夜班故事 |
 
 解压后双击 [index.html](index.html) 可以并排看 14 组实机图，按地点选取、填写意见，并把手记导出成 Markdown。笔记只留在本地。GitHub 上可直接读[图文版](docs/comparison.md)。

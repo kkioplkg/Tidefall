@@ -1,0 +1,30 @@
+# 两岸初灯
+
+下载这条分支，保留目录结构，双击 [index.html](index.html)。打开后可以左右切换，还能从画面进入游戏。C 键切换同一机位的改动前后，拖动竖线比较。画册和游戏都能断网打开。
+
+## 从河边走回家
+
+[旧港桥的晚霞](WO-04/home-gable-gold.jpg) → [柳岸檐廊](WO-04/willow-tea-blue.jpg) → [FOGLIGHT](WO-04/foglight-entry-blue.jpg) → [临窗阅读桌](WO-04/foglight-room-blue.jpg) → [27 号蓝门](WO-04/willow-step-blue.jpg)
+
+![借阅处里的灯](WO-04/foglight-room-blue.jpg)
+
+## 新城
+
+[雨后的人行道](WO-02/sapphire-wet.jpg) → [街角咖啡馆](WO-02/sapphire-cafe-blue.jpg) → [研究所](WO-02/sapphire-door-blue.jpg) → [金塔前庭](WO-03/plaza-blue.jpg)
+
+![咖啡馆的转角](WO-02/sapphire-cafe-blue.jpg)
+
+## 施工与复核
+
+- [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)
+
+每个目录里的图片对应这一批完成时的试玩文件。后续批次可能继续调整同一处。相机在 [机位表](../../design/cameras.json)，第一轮修改之前的画面在 [原始基线](../../design/evidence/baseline/)。图册的入场链接使用当前游戏文件。试玩保留原有的 28 个地图标记，店门不额外占用地图。
+
+```sh
+npm ci
+npm run build:current
+node current/experiments/riverday/frontage.test.mjs
+npm run test:walk
+```
+
+借阅状态跟随本次散步，河口草甸试玩模式未启用永久存档。查看地图按 M，靠近物件按 E，移动使用 WASD，鼠标拖动环顾。

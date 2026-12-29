@@ -1,0 +1,101 @@
+'use strict';
+const route = [
+ ['river','03/bridge-blue','origin','The old bridge','桥上，刚刚亮灯','风从河口上来。隔着铁栏杆，先看见塔顶那一圈暖光，再看见有人还坐在办公室里。沿右手的桥面走到尽头，拐角就是家。','拖动环顾，WASD 行走。途中的椅子可以坐。'],
+ ['quay','04/home-gable-gold','willow-quay','Willow Quay','沿河走到柳岸','这里的老房子比沿河的树高不了多少。公寓西翼有一家借阅处，廊子在街角转了个弯。二楼还有人没收走窗台上的花。','朝红砖楼走，绕到面向广场的木廊里。'],
+ ['patio','04/willow-tea-blue','willow-tea','Tea by the river','红伞下的四张桌子','沿河的窗后摆着四盏绿罩灯。在伞下坐一会儿，能看见茶铺里有人等朋友，也能等到河邮车从窗外经过。','走近空椅按 E 坐下。再按 E 起身。'],
+ ['books','04/foglight-entry-blue','foglight','Books & letters','门前的天气黑板','门前的小黑板每天都换。今天会不会下雨，傍晚的云会不会散，先看一眼，再决定去河边还是留下来读一会儿。','走近黑板按 E。左侧开着的蓝门通往借阅处。'],
+ ['lantern','04/foglight-room-blue','foglight-room','Inside Foglight','桥下第二个花箱','登记簿上最早的地址只有这几个字。往里走，矮桌上有一本《河上来信》。靠窗的位置留给慢慢读的人。','按 E 翻登记簿、借书或看河邮信口。还书箱在门外。'],
+ ['stairs','04/willow-step-blue','willow-step','Linn Steps  /  27','今晚，从楼下回家','走进蓝门，穿过灯下的拱廊，到尽头转弯上楼。亮着灯的那扇窗在二层。','进门直走，右转上楼，走到楼梯尽头再右转。'],
+ ['city','02/sapphire-wet','city','Sapphire Avenue','阵雨停在新城','大道上还留着一层浅水。沿着轻轨望过去，铜色的塔夹在楼与楼之间。右手的咖啡馆已经把桌子摆回了檐下。','沿右侧人行道向前走，越过咖啡馆就到研究所。'],
+ ['morrow','02/sapphire-cafe-blue','sapphire-cafe','Morrow Coffee','街角最后一桌','Morrow 把灯开到晚上十一点。窗内是木吧台和瓷杯，窗外的树旁有张空桌。','试试在不同时间再来一趟。'],
+ ['sapphire','02/sapphire-door-blue','sapphire','Linn Research','有人刚下班','穿过门厅向上看，左边的会议室已经熄灯，右边的阅览室还开着。研究所旁的四个店面也各有作息。','从中间的双扇门进入，靠近接待台按 E。'],
+ ['linn','02/sapphire-lobby-fair','sapphire-lobby','The institute','走入门廊','从树影里抬头便能认出 SAPPHIRE。进门后看左边的接待台，问问今晚的开放安排。','大厅可以步行进入。这里的两樘电梯暂时只作陈设。'],
+ ['hall','03/plaza-blue','plaza','Meridian','金塔前庭','抬头看，铜肋的亮线在设备层断开。路灯、檐下的筒灯和零星亮着的房间，让人能辨认楼下的入口。','沿正中的步道走进门厅。按 M 可以查看地图。'],
+ ['view','03/south-window-fair','glass','Floor 148','从北岸望回家','换到第二天中午，坐观光梯去环景厅。可以绕着窗子走一圈，望回旧港，再去看北面的草原。','按 M 选北窗、露天星台或镜湖栈桥，继续自由探索。']
+];
+const $=id=>document.getElementById(id);
+const keyMap=Object.fromEntries(captures.map(q=>[q.id,q]));
+const timeNames={fair:'晴午',gold:'晚霞',blue:'蓝调',dawn:'清晨',rain:'阵雨',wet:'雨后','1380':'深夜'};
+const names={bridge:'旧港桥','lake-pier':'镜湖栈桥','south-window':'环景厅南窗','north-window':'环景厅北窗','meadow-back':'草甸回望','sample-quay':'样街 · 老街','sample-city':'样街 · 新城','sample-near':'样街 · 门口',sapphire:'新城大道','sapphire-door':'研究所正门','sapphire-lobby':'接待台','sapphire-cafe':'街角咖啡馆','sapphire-reading':'二楼阅览角',plaza:'金塔前庭',door:'金塔南门',wide:'从空中看金塔','home-gable':'柳岸山墙','willow-back':'回望旧港','willow-tea':'檐廊茶铺','willow-step':'27 号蓝门','foglight-entry':'借阅处入口','foglight-room':'绿灯长桌','foglight-desk':'写信台'};
+const arrivals={bridge:'origin','lake-pier':'park','south-window':'glass','north-window':'north','meadow-back':'cape',sapphire:'city','sapphire-door':'sapphire','sapphire-reading':'sapphire','sapphire-lobby':'sapphire-lobby','sapphire-cafe':'sapphire-cafe',plaza:'plaza',door:'meridian-door',wide:'origin','home-gable':'willow-quay','willow-back':'origin','willow-tea':'willow-tea','willow-step':'willow-step','foglight-entry':'foglight','foglight-room':'foglight-room','foglight-desk':'foglight-room'};
+const pad=n=>String(n).padStart(2,'0');
+const clock=q=>pad(Math.floor((q.minute%1440)/60))+':'+pad(q.minute%60);
+let current=0,active=null;
+function change(id){
+ if(location.hash==='#'+id)refresh();
+ else location.hash=id
+}
+function compare(on){
+ if(!active?.base||!on){$('control').hidden=true;$('toggle').textContent='同机位对比';$('toggle').setAttribute('aria-pressed','false');return}
+ $('old').src=active.base;
+ $('range').value='50';$('picture').style.setProperty('--cut','50%');
+ $('control').hidden=false;$('toggle').textContent='只看改后';$('toggle').setAttribute('aria-pressed','true')
+}
+function display(q,title,heading,copy,hint,arrival){
+ active=q;compare(false);$('toggle').hidden=!q.base;$('now').src=q.url;$('now').alt=heading+' · '+clock(q);
+ $('heading').textContent=heading;$('bodyCopy').textContent=copy;$('hint').textContent=hint;
+ $('kicker').textContent=title;$('page').textContent=current<0?q.name:pad(current+1)+' / '+pad(route.length);
+ $('full').href=q.url;$('read').href=q.name+'/notes.md';
+ $('shotTime').textContent=clock(q)+'　'+(timeNames[q.light]||'')+'　·　'+q.name;
+ $('play').href='../../play/current.html?seed=331&at='+q.minute+'#'+(arrival||'willow-quay');
+ $('play').firstChild.nodeValue=arrival?'进入游戏散步  ':'去柳岸看看  ';
+ $('strip').querySelectorAll('button').forEach((node,i)=>node.setAttribute('aria-current',String(i===current)));
+ const pick=$('strip').children[current];
+ if(pick)$('strip').scrollTo({left:pick.offsetLeft-$('strip').offsetLeft-34,behavior:'instant'});
+}
+function filter(){
+ const rows=captures.filter(q=>(!$('section').value||q.name===$('section').value)&&(!$('weather').value||q.light===$('weather').value));
+ $('count').textContent=rows.length+' / '+captures.length;$('all').replaceChildren();
+ for(const q of rows){
+    const btn=document.createElement('button');btn.innerHTML='<img loading="lazy" alt=""><span class="pack"></span><span class="name"></span><small></small>';
+    btn.querySelector('img').src=q.url;btn.querySelector('.name').textContent=names[q.view]||q.view;
+    btn.querySelector('.pack').textContent=q.name;btn.querySelector('small').textContent=clock(q)+'　'+(timeNames[q.light]||q.light)+'　·　'+q.tris;
+    btn.onclick=()=>change('frame/'+q.id);
+    $('all').append(btn)
+ }
+ if(!rows.length)$('all').textContent='这一批没有该时刻的画面。试试其他时刻。'
+}
+function refresh(){
+ const h=location.hash.slice(1),deck=h==='atlas';
+ $('walkMode').setAttribute('aria-selected',String(!deck));$('albumMode').setAttribute('aria-selected',String(deck));
+ $('album').hidden=!deck;$('walk').hidden=deck;
+ if(deck){filter();return}
+ if(h.startsWith('frame/')&&keyMap[h.slice(6)]){
+    const q=keyMap[h.slice(6)];current=-1;
+    const r=route.find(a=>a[1]===q.id);
+    display(q,q.name+'   /   '+q.view,names[q.view]||q.view,
+      r?.[5]||q.title+'。本张实机取景使用 '+q.draws+' 次绘制调用，三角面数为 '+q.tris+'。',
+      r?.[6]||(q.view.startsWith('sample-')?'独立搭建的比例样街只在验收版中出现。':'入场位置选在附近可以落脚的地点。'),r?.[2]||arrivals[q.view])
+ }else{
+    current=Math.max(0,route.findIndex(a=>a[0]===h));
+    const [,id,arrival,kicker,title,copy,hint]=route[current];display(keyMap[id],kicker,title,copy,hint,arrival)
+ }
+ window.scrollTo(0,0)
+}
+for(const name of new Set(captures.map(q=>q.name))){
+ const title=captures.find(q=>q.name===name).title;
+ $('section').add(new Option(name+' · '+title.split('·')[0].trim().slice(0,22),name))
+}
+for(const m of new Set(captures.map(q=>q.light)))$('weather').add(new Option(timeNames[m]||m,m));
+for(const [id,k,arrival,tag,title] of route){
+ const b=document.createElement('button');
+ b.innerHTML='<img alt=""><small></small><span></span>';
+ b.querySelector('img').src=keyMap[k].url;
+ b.querySelector('small').textContent=clock(keyMap[k])+'　/　'+(timeNames[keyMap[k].light]||'');
+ b.querySelector('span').textContent=title;
+ b.onclick=()=>change(id);$('strip').append(b)
+}
+$('brand').onclick=e=>{e.preventDefault();change('river')};
+$('counter').textContent=route.length+' STOPS';
+$('section').onchange=$('weather').onchange=filter;
+$('range').oninput=e=>$('picture').style.setProperty('--cut',e.target.value+'%');
+$('toggle').onclick=()=>compare($('control').hidden);
+$('albumMode').onclick=()=>change('atlas');$('walkMode').onclick=()=>change(route[Math.max(0,current)][0]);
+function go(delta){change(route[(Math.max(current,0)+delta+route.length)%route.length][0])}
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey||$('walk').hidden)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(e.key==='ArrowLeft'?-1:1)}
+ if(e.key.toLowerCase()==='c')compare($('control').hidden);
+});
+addEventListener('hashchange',refresh);refresh();

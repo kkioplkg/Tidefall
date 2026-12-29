@@ -1,4 +1,5 @@
 import {arrival,blueHour,calendar,area,drift,clock,stamp,label,clamp} from './weather.js';
+import {strolls} from './strolls.js';
 import {rail,aim} from './lens.js';
 import {studio} from './render.js';
 import {resident,marks,commute,stopsById} from './resident.js';
@@ -414,14 +415,20 @@ function begin(){
  Object.assign(debug,{start,travel,wx,map,time,open,close,photo,persist,titles,sound,interact,setQuality});
  setQuality(quality);refresh();close();
  let jump=location.hash.slice(1)||(windStudy?'cape':'');
- if(Object.hasOwn(stopsById,jump)){
+ const visit=Object.hasOwn(strolls,jump)?strolls[jump]:null;
+ if(Object.hasOwn(stopsById,jump)||visit){
     start('resume',false);
     if(windStudy||query.has('seed')){
        const previewMinute=Number(query.get('at'));
        if(query.has('at')&&Number.isFinite(previewMinute)&&previewMinute>=0&&previewMinute<4320)time.jump(previewMinute);
        else if(windStudy||query.has('fair'))time.jump(sundial[0].m)
     }
-    if(travel(jump)&&windStudy&&(p.level==='cape'||reachStudy)){
+    const placed=visit?who.place(visit[1]):travel(jump);
+    if(visit){
+       if(placed){close();notice(visit[0]+'　·　'+stamp(time.t),1820)}
+       else travel('origin')
+    }
+    if(placed&&windStudy&&(p.level==='cape'||reachStudy)){
        const args=(query.get('look')||'').split(',').map(Number);
        if(args.length===4&&args.every(Number.isFinite)){
           const [heading,tilt,focal,shift]=args;
