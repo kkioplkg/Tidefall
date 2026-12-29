@@ -131,7 +131,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        Object.assign(p,flight);flight=outing=null;mode='walk';stop();notice('已回到起飞的位置。');return
     }
     stand();
-    if(p.place==='home'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'||abs(p.x-M.x)<27&&p.z<M.door&&p.z>M.door-26){
+    if(p.place==='home'||p.place==='portico'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'||abs(p.x-M.x)<27&&p.z<M.door&&p.z>M.door-26){
        notice('走到室外，再放出飞行相机。');return
     }
     flight={...p};mode='air';stop();

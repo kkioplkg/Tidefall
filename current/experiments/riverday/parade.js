@@ -47,7 +47,7 @@ export function localBody(p,root,light=.16){
  }
 }
 export function session(p,factory,F,options={}){
- const {y=Y+.046,cut=61,offset=0,light=.205}=options;
+ const {y=Y+.046,cut=61,offset=0,light=.205,present}=options;
  const actor=factory(T),root=actor.root;
  root.position.set(F.x,y,F.z);root.rotation.y=F.a;p.scene.add(root);
  const shade=localBody(p,root,light);
@@ -55,14 +55,14 @@ export function session(p,factory,F,options={}){
  root.visible=false;
  p.ticks.push((q,t)=>{
     const d=p.camera.position.distanceToSquared(root.position);
-    root.visible=d<cut*cut;
+    root.visible=d<cut*cut&&(!present||present(q));
     if(!root.visible)return;
     if(abs(t-last)<(d>1225?.087:d>316?.049:.01))return;
     shade(q);actor.tick(t+offset);last=t
  });
  return actor
 }
-function seat(g,d,F,upholstery,rad=.222){
+export function seat(g,d,F,upholstery,rad=.222){
  const v=(i,h,j)=>F.p(i,Y+h,j);
  for(let a of [1,-1]){
     for(let b of [-1,1]){
@@ -82,7 +82,7 @@ function seat(g,d,F,upholstery,rad=.222){
     F.box(g,x,Y+.811+.041*cos(x*9),-.218+.052*(x/.19)**2,.04,.156,.042,upholstery,wood,0)
  }
 }
-function umbrella(g,d,x,z,R,tint,high=2.343){
+export function umbrella(g,d,x,z,R,tint,high=2.343){
  const m=Y+high,at=(i,r,h)=>[x+r*sin(i*PI/6),m+h,z+r*cos(i*PI/6)];
  g.stick(x,Y+.09,z,high+.532,.033,oak,wood,7);
  for(let j=0;j<12;j++){

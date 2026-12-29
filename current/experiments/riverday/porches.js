@@ -16,8 +16,8 @@ export function opening(x,z,w,d,a,name){
  const museum=name==='Dune',music=name==='Pale Quay';
  const v=w*.5605,span=d*.5605-w*.07959;
  const base=frame(x,z,a-PI*.5),F=frame(...base.at(0,v),base.a);
- const r=min(span-1.518,museum?13.689:music?10.166:13.2),l=museum?9.251:music?6.619:3.737;
- const h=museum?7.867:music?5.863:6.283;
+ const r=min(span-1.518,museum?13.689:music?10.166:13.2),l=name==='Sapphire'?6.34:museum?9.251:music?6.619:3.737;
+ const h=name==='Sapphire'?9.684:museum?7.867:music?5.863:6.283;
  const {u,w:t}=F;
  function local(i,j){const x=i-F.x,z=j-F.z;return [u*x-t*z,t*x+u*z]}
  const open=(i,j,pad)=>{

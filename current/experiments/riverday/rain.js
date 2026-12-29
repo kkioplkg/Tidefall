@@ -76,7 +76,7 @@ export function showers(g){
     if(hall){
        const {F,r:width,l,h}=hall;
        const [c,d]=F.at(0,(2.48-l)*.5);
-       r.set(c,d,width+.25,(l+2.48)*.5);
+       r.set(c,d,hall.name==='Sapphire'?hall.span:width+.25,(l+2.48)*.5);
        uniforms.bearing.value.set(cos(F.a),sin(F.a));uniforms.grade.value=road+h
     }
     else if(hypot(x-O.x,z-O.z)<57){r.set(O.x,O.z,23.5,11);uniforms.grade.value=17.12;uniforms.bearing.value.set(cos(O.a),sin(O.a))}

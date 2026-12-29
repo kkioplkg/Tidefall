@@ -52,7 +52,16 @@ vec3 neighbourhood(vec3 x,vec3 n,vec3 v,float d,vec3 base,float shine){
    float spec=pow(sat(dot(reflect(-l,n),v)),mix(23.,70.,shine));
    vec3 c=watts.rgb*sq(u)/(.836+len2);
    float intensity=r.w<0.?(.26+.73*lamps):(.009+.991*lamps);
-   if(watts.w>1.)intensity*=openShop(watts.w);
+   if(watts.w>1.){
+       intensity*=openShop(watts.w);
+       // Wide shop windows reflect at grazing angles even on a bright
+       // wet afternoon. Keep their rough reflection local to the pavers.
+       if(n.y>.91&&wet>.01&&shine>.02){
+          float grazing=1.-sat(dot(v,n));
+          float streak=pow(sat(dot(reflect(-l,n),v)),32.);
+          sum+=c*intensity*wet*grazing*(.033+streak*(2.24+6.82*halfDay));
+       }
+    }
     sum+=intensity*c*(base*(light+.18)+shine*spec*(.68+wet*1.91));
  }
  return sum*(1.-s01(500.,843.,d));

@@ -11,11 +11,13 @@ const brass=0xb9854d,tt=0xc6aa86,linen=0xede2ca,chalk=0xcebda5,old=0x9c764b;
 const wall=0x827566,oak=0x85472c,steel=0x333d42,dark=0x2d3737,teal=0x264d51,silver=0x8da4a8,concrete=0x978c83;
 const honey=linear(0xffc481,1.842),milk=linear(0xffdfaf,1.677);
 import {entries} from './porches.js';
+import {sapphire} from './sapphire.js';
 export function openGallery(p){
  const rooms=p.solids.filter(q=>q.opening);
  p.porticoes=rooms.map(q=>q.opening);
  for(let {P,opening:o} of rooms){
     const {name,F,r,l,h,span,open,museum,music}=o;
+    if(name==='Sapphire'){sapphire(p,o,P);continue}
     const [title,subtitle,stone,metal]=entries[name];
     const g=new Draw(name+' · colonnade'),d=new Draw(name+' · reliefs'),window=new Draw(name+' · lites');
     const ox=Y+.052,pt=(x,y,z)=>F.p(x,ox+y,z),box=(g,u,y,v,w,h,b,c,k)=>F.box(g,u,ox+y,v,w,h,b,c,k);
