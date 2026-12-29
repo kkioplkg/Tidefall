@@ -1,8 +1,8 @@
 // Garden houses are laid out from the front door. The street, porch,
 // sash pockets and the much smaller rear gardens share one metre frame.
-import {wood,shingle,timber,cloth,brick,slate,bronze,gypsum,linear,rng} from './mesh.js';
+import {Draw,wood,shingle,timber,cloth,brick,slate,bronze,gypsum,linear,rng} from './mesh.js';
 import {quietRoom,eveningRoom} from './garden-rooms.js';
-import {paper,brass,ink} from './streetkit.js';
+import {part,paper,brass,ink} from './streetkit.js';
 import {bench,pot,windowThings} from './belongings.js';
 import {frameGreen,pearMark,linen,rosette} from './tender.js';
 const {PI,cos,sin}=Math;
@@ -43,12 +43,12 @@ export function roof(q,w,d,y,rise,c,wall,mat=gypsum,over=.32,bar=0xe9d6b0,clad=s
  box(0,Y+.027,0,2*W+.06,.166,.216,c,clad)
 }
 
-function sash(q,w,h,c,hours,seed=0,shutters=false,room=0){
+export function sash(q,w,h,c,hours,seed=0,shutters=false,room=0){
  const R=rng(seed),D=-.071;
  // Open gaps in the wall terminate in a shallow room. The back board
  // darkens at dusk, then the shade at one side lights up, on its own clock.
- if(room)eveningRoom(q,room===1,hours);
- else quietRoom(q,w,h,hours,seed);
+ if(room===1||room===2)eveningRoom(q,room===1,hours);
+ else if(!room)quietRoom(q,w,h,hours,seed);
  for(let s of [-1,1]){
     q.box(s*w*.5,h*.5,-.16,.102,h+.148,.434,c,wood);
     q.trim(0,s>0?h:0,-.116,w+.142,.089,.432,c,wood);
@@ -74,7 +74,7 @@ function sash(q,w,h,c,hours,seed=0,shutters=false,room=0){
  if(seed%8===0)windowThings(q.sub(-.172,.132,0,.004),'cat',1.15,h,0x79513b)
 }
 
-function entry(q,w,c,number){
+export function entry(q,w,c,number){
  q.box(0,1.155,-.088,w,2.31,.155,c,wood);
  for(let s of [-1,1]){
     q.trim(s*(w*.5+.036),1.17,.014,.12,2.412,.131,linen,wood);
@@ -113,7 +113,7 @@ export function porch(q,w,door,seat='坐到门廊下',occupied=false){
 
 // Fragments between doors and windows, ordered from left to right.
 // The rear wall and all four reveals have independent thickness.
-function openings(q,w,h,items,c,mat){
+export function openings(q,w,h,items,c,mat){
  let u=-w/2;
  const infill=(x,X,l,H)=>{
     if(X-x>.001&&H-l>.001)q.box((x+X)*.5,(l+H)*.5,-.169,X-x,H-l,.338,c,mat)
@@ -124,7 +124,14 @@ function openings(q,w,h,items,c,mat){
     f(q.sub(x,0,0,lo));u=x+b*.5
  }
  infill(u,w/2,0,h);
- for(let s of [-1,1])q.box(s*(w+1.246)*.25,.114,.017,(w-1.246)*.5,.226,.068,0x9e8063,brick)
+ const door=items.find(([x,b,y])=>y===0&&Math.abs(x)>.01);
+ if(door){
+    const [x,b]=door;
+    for(let s of [-1,1]){
+       const end=s*w/2,v=x+s*b/2;
+       q.box((v+end)/2,.114,.017,Math.abs(end-v),.226,.068,0x9e8063,brick)
+    }
+ }else for(let s of [-1,1])q.box(s*(w+1.246)*.25,.114,.017,(w-1.246)*.5,.226,.068,0x9e8063,brick)
 }
 function dormer(q,c,side){
  const {shell:g,pt}=q;
@@ -141,7 +148,9 @@ export function mailbox(q,colour,id,mark=false){
  q.type(0,.994,.183,id,.113,.348,{color:linen,metal:true,g:q.tiny});
  if(mark)pearMark(q.sub(.219,.012,PI*.5),0,1.101,.003,.172,paper,q.tiny)
 }
-export function clothesline(q,len=4.8,palette=0xa16b49){
+export const washingOut=c=>c.rain<.056&&c.m>440&&c.m<1183;
+export function clothesline(q,len=4.8,palette=0xa16b49,reserve=false){
+ const dry=new Draw('Linen in the garden'),towel=part({...q,detail:dry,tiny:dry});
  const p=(s,t)=>[len*(s-.5),2.127-.124*sin(s*PI),t];
  for(let s of [-1,1]){
     const x=s*len/2;
@@ -153,22 +162,38 @@ export function clothesline(q,len=4.8,palette=0xa16b49){
     for(let i=0;i<10;i++)q.line(p(i*.1,t),p((i+1)*.1,t),.009,0xe9daba,cloth,4);
     for(let j=0;j<4;j++){
        let u=.158+j*.226,[x,h,z]=p(u,t);
-       if(t>0&&j%2)continue;
+       if(t>0&&j%2||reserve&&(t<0&&j===1||j===0))continue;
        const c=[palette,0xeedfc7,0x75898c,0xffecd8][j],w=j%2?.86:.613,l=j%2?1.29:.731;
-       for(let k=0;k<6;k++)q.trim(x+w*((k+.5)/6-.5),h-l*.5,z+.026*cos(k*3.09),w/6+.017,l,.056,c,cloth);
+       for(let k=0;k<9;k++){
+          const X=x+w*((k+.5)/9-.5),Z=z+.022*cos(k*1.89);
+          const L=l+.017*sin(k*1.6+j);
+          towel.trim(X,h-L*.5,Z,w/9+.014,L,.035,c,cloth);
+          if(!j||j===2)towel.trim(X,h-L+.083,Z,w/9+.014,.018,.038,0xeadbc0,cloth)
+       }
        for(let s of [-1,1])q.bit(x+s*w*.378,h,z+.017,.029,.133,.078,0xbe8949,wood)
     }
  }
+ const mesh=q.p.add(dry,{cut:108,role:'garden-linen',layer:false});
+ q.p.ticks.push(c=>{mesh.visible=mesh.visible&&washingOut(c)})
 }
-export function cottage(q,{w=9,d=9.4,floors=2,tone=0,seed=57,num='08',farm=false,dormers=false}={}){
+export function cottage(q,{w=9,d=9.4,floors=2,tone=0,seed=57,num='08',farm=false,dormers=false,open=false}={}){
  const [wall,tile,sashC,c,foot]=paintBox[tone];
  const h=3.078,H=floors*h,e=H+.194,rise=farm?2.769:2.367;
  const {F,p,Y}=q;
- p.blocks.push({x:F.x,z:F.z,a:F.a,w,d,label:farm?'农舍':'花园住宅',floor:Y-.04,height:Y+e+rise});
+ if(!open)p.blocks.push({x:F.x,z:F.z,a:F.a,w,d,label:farm?'农舍':'花园住宅',floor:Y-.04,height:Y+e+rise});
  const front=q.sub(0,d*.5),rear=q.sub(0,-d*.5,PI);
  // Leave the front two bays hollow for the real kitchen and dining room.
  const inset=farm?2.095:0;
- q.box(0,H*.5,-inset*.5,w-.967,H,d-.967-inset,0x8b7e68,wood);
+ if(!open)q.box(0,H*.5,-inset*.5,w-.967,H,d-.967-inset,0x8b7e68,wood);
+ else{
+    if(floors>1)q.box(0,h+(H-h)*.5,0,w-.967,H-h,d-.967,0x8b7e68,wood);
+    for(let s of [-1,1]){
+       const span=w/2-2.04;
+       const x=s*(2.04+span/2);
+       q.stop(x,0,span,d,'厨房外墙');
+       q.box(x,.5*h,0,span-.831,h,d-.974,foot,wood)
+    }
+ }
  for(let i=0;i<floors;i++){
     for(let k=0;k<4;k++){
        const length=k%2?d:w;
@@ -189,6 +214,14 @@ export function cottage(q,{w=9,d=9.4,floors=2,tone=0,seed=57,num='08',farm=false
           }
        }else{
           for(let j of [-1,0,1]){
+             if(open&&!i&&!j){
+                if(!k){
+                   A.push([0,1.462,0,2.421,()=>{}])
+                }else{
+                   A.push([-1.339,1.21,0,2.421,()=>{}],[.685,2.268,.915,2.566,b=>sash(b,2.268,1.651,sashC,null,14,false,3)])
+                }
+                continue
+             }
              if(!i&&!j){
                 A.push([0,1.124,0,2.33,b=>entry(b,1.124,c,num)]);continue
              }

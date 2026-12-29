@@ -61,7 +61,8 @@ function sheet(g){
 }
 const ids=[
  ['lantern',141,-128,'西岬航标'],['wester',-225,205,'长风岬'],['strand',-227,-366,'浅滩'],['cape',233,-186],['inland',-233,313],
- ['bend',288,-16],['braids',-260,-131],['lyre',261,-88],['glass',-697,133,'金塔'],['park',-290,-79,'镜湖'],
+ ['bend',288,-16],['braids',-260,-131],['lyre',-279,181],['glass',-697,133,'金塔'],['park',-290,-79,'镜湖'],
+ ['school',-328,166,'学校街'],['seam',173,234,'花园路'],['halt',-247,-378,'北缝小站'],
  ['farm',-340,256,'晴棚'],['origin',135,303,'旧港'],['bridge',191,-166,'白榆桥']
 ];
 const title=(x,y,f,s=84)=>'<text x="'+x+'" y="'+y+'" class="minor" style="font-size:'+s+'px">'+f+'</text>';
@@ -74,6 +75,9 @@ export function regionSheet(g,markers){
  const north=[...g.riverwalk.pts,...fromCity,...westwalk];
  for(let q of [...trails,beachwalk,inlandwalk])b+=pen(q,'#b1cdb2',12);
  for(let q of [route,north,beyond,[[-72,9],[99,9]],[[-393,-101],[-394,-121]]])b+=pen(q,'#173030',34)+pen(q,'#f1be72',17);
+ if(g.seam){
+    for(let pts of g.seam.paths.slice(0,5))b+=pen(pts,'#163535',27)+pen(pts,'#e5cd98',13)
+ }
  b+=pen(voyage.pts,'#8fdee3',11,'stroke-dasharray="31 36"');
  b+='<polyline id="previewLine" stroke="#fff8ce" pointer-events="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="32" fill="none" stroke-dasharray="49 49"/>';
  for(let [id,u,v,txt] of ids){

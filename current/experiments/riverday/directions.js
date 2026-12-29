@@ -112,7 +112,8 @@ function make(g,G,level){
     line([shore(launch.u,.323),shore(launch.u,21.441)],2.701);
     ribbon(g.riverwalk,1.046);
     if(reachStudy){
-       for(const path of travelLines)line(path,spacing,.973)
+       for(const path of travelLines)line(path,spacing,.973);
+       if(g.seam)for(const path of g.seam.paths)line(path,6.311,.949)
     }
     for(let {F,name} of g.porticoes){
        const n=name==='Dune'?28:name==='Pale Quay'?18:26;

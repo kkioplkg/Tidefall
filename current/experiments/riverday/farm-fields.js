@@ -99,7 +99,7 @@ function uncut(g,F,w,d,i){
     }
  }
 }
-function beds(far,plot,id){
+export function beds(far,plot,id){
  const [x,z,w,d,a,k]=plot;
  const R=rng(31051+id);
  const [earth,green,tip,,H,space]=crops[k];

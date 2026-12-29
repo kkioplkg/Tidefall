@@ -7,11 +7,13 @@ const {max,min,hypot,floor,ceil}=Math;
 // fragment program looks up at most twelve lamps, independent of city size.
 // The outer headland is 3.5 km from the city. Pack its small rectangular
 // lighting grid into the next 12 columns, without allocating for the plain.
-// Five 12 x 64 strips of farmland fit below it, in the same texture.
+// Five 12 x 64 strips of farmland, then five 12 x 48 strips of the new
+// northern lane, fit below it in the same texture. Six rows remain spare.
 const oldW=448,coastW=12,coastH=26,W=oldW+coastW,H=592,TILE=4,K=12;
 const urban={x:-896,z:-1896,w:oldW,h:H,i:0};
 const shore={x:lookout.x-24,z:lookout.z-24,w:coastW,h:coastH,i:oldW};
-const farm={x:-1136,z:-296,w:60,h:64,i:oldW};
+const farm={x:-1136,z:-296,w:60,h:64,i:oldW,row:coastH};
+const seam={x:-332,z:-2088,w:60,h:48,i:oldW,row:coastH+5*farm.h};
 export const streetIllumination=`
 uniform sampler2D places;
 uniform sampler2D bulbs;
@@ -31,15 +33,16 @@ vec3 neighbourhood(vec3 x,vec3 n,vec3 v,float d,vec3 base,float shine){
  bool cape=x.z<-3000.;
  if(!cape&&x.y>43.)return vec3(0.);
  bool orchard=!cape&&x.x<${urban.x}.;
- vec2 origin=cape?vec2(${shore.x}.,${shore.z}.):orchard?vec2(${farm.x}.,${farm.z}.):vec2(${urban.x}.,${urban.z}.);
+ bool north=!cape&&!orchard&&x.z<${urban.z}.;
+ vec2 origin=north?vec2(${seam.x}.,${seam.z}.):cape?vec2(${shore.x}.,${shore.z}.):orchard?vec2(${farm.x}.,${farm.z}.):vec2(${urban.x}.,${urban.z}.);
  ivec2 grid=ivec2(floor((x.xz-origin)/${TILE}.));
- if(grid.x<0||grid.x>=(cape?${coastW}:orchard?${farm.w}:${oldW})||
-    grid.y<0||grid.y>=(cape?${coastH}:orchard?${farm.h}:${H}))return vec3(0.);
- if(orchard){
-    grid.y+=${coastH}+grid.x/${coastW}*${farm.h};
+ if(grid.x<0||grid.x>=(north?${seam.w}:cape?${coastW}:orchard?${farm.w}:${oldW})||
+    grid.y<0||grid.y>=(north?${seam.h}:cape?${coastH}:orchard?${farm.h}:${H}))return vec3(0.);
+ if(orchard||north){
+    grid.y+=(north?${seam.row}:${farm.row})+grid.x/${coastW}*(north?${seam.h}:${farm.h});
     grid.x=grid.x%${coastW};
  }
- if(cape||orchard)grid.x+=${oldW};
+ if(cape||orchard||north)grid.x+=${oldW};
  int ix=grid.x*3;
  int idx=-1;
  vec3 sum=vec3(0.);
@@ -138,22 +141,28 @@ export function lampsOn(p){
  for(let i=0;i<count;i++){
     const [x,y,z,color,radius,power,mode=0]=lights[i];
     const rad=radius*1.568;
-    const zone=z<-3000?shore:x<urban.x?farm:urban;
-    const {x:lowerX,z:lowerZ,w,h,i:start}=zone;
     const light=linear(color,(power||4.68)*(radius/4.35)**2);
-    const left=max(0,floor((x-lowerX-rad)/TILE)),right=min(w-1,floor((x-lowerX+rad)/TILE));
-    const top=max(0,floor((z-lowerZ-rad)/TILE)),bottom=min(h-1,floor((z-lowerZ+rad)/TILE));
     body.set([x,y,z,(mode?-1:1)/(rad*rad),...light,lights[i][8]??1],i*8);
-    for(let u=left;u<=right;u++)for(let v=top;v<=bottom;v++){
-       const base=zone===farm?((coastH+v+floor(u/coastW)*h)*W+u%coastW+start)*K:(v*W+u+start)*K;
-       const a=hypot((u+.5)*TILE+lowerX-x,(v+.5)*TILE+lowerZ-z);
-       let weight=light[0]/(1+a*a)*max(.013,1.-a/rad);
-       let value=i+1;
-       for(let j=base;j<base+K&&value;j++){
-          if(weight>ranks[j]){
-             let v=bins[j],r=ranks[j];
-             bins[j]=value;ranks[j]=weight;
-             value=v;weight=r
+    // A pool centred on the last city row can still light the first
+    // country row, and vice versa. Bin its two halves independently.
+    const zone=z<-3000?shore:x<urban.x?farm:urban;
+    add(zone);
+    if(zone===urban&&z-rad<urban.z)add(seam);
+    function add(zone){
+       const {x:lowerX,z:lowerZ,w,h,i:start}=zone;
+       const left=max(0,floor((x-lowerX-rad)/TILE)),right=min(w-1,floor((x-lowerX+rad)/TILE));
+       const top=max(0,floor((z-lowerZ-rad)/TILE)),bottom=min(h-1,floor((z-lowerZ+rad)/TILE));
+       for(let u=left;u<=right;u++)for(let v=top;v<=bottom;v++){
+          const base=zone.row?((zone.row+v+floor(u/coastW)*h)*W+u%coastW+start)*K:(v*W+u+start)*K;
+          const a=hypot((u+.5)*TILE+lowerX-x,(v+.5)*TILE+lowerZ-z);
+          let weight=light[0]/(1+a*a)*max(.013,1.-a/rad);
+          let value=i+1;
+          for(let j=base;j<base+K&&value;j++){
+             if(weight>ranks[j]){
+                let v=bins[j],r=ranks[j];
+                bins[j]=value;ranks[j]=weight;
+                value=v;weight=r
+             }
           }
        }
     }

@@ -18,6 +18,7 @@ export const pools=[
 ].map(([x,z,w,d,a])=>({x,z,w,d,c:cos(a),s:sin(a),limit:max(w,d)*1.446}));
 const haze=(x,z)=>.418*sin(x*1.389+z*.589)+.311*cos(x*.744-z*1.007)+.271*sin(x*.627+sin(z*2.207));
 import {reachStudy} from './wind/edition.js';
+import {gradeSeam} from './seam-plan.js';
 import {northernLand,riverbed} from './reach/earth.js';
 export function upland(x,z){
  const U=abs(x);
@@ -44,7 +45,7 @@ export function upland(x,z){
     h+=(-12.77-h)*(1.-ease(.731,1.282,r))
  }
  const y=tidalHeight(x,z,h,gap);
- return reachStudy?northernLand(x,z,y):y
+ return reachStudy?gradeSeam(x,z,northernLand(x,z,y)):y
 }
 import {distantFields} from './distant-fields.js';
 export function prairie(p){

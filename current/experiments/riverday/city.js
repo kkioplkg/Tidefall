@@ -1,6 +1,7 @@
 import {Draw,linear,frame,oct,edgeLoop,solid,sides,expand,chord,rng,mix,ring,oval,belt,bronze,wood,slate,brick,plant,glass,glow,grass,street,loft,lime,rect,pave} from './mesh.js';
 import {road,banks,gauge,link,route,meridian as M,span} from './layout.js';
 import {centre,crossStreet,fabric} from './fabric.js';
+import {seamTop} from './seam-plan.js';
 import {place} from './row.js';
 import {hull,rail,chimney,panel,floorplate} from './spirekit.js';
 const {PI,cos,sin,floor,round,abs,min,max,hypot,sqrt}=Math;
@@ -77,13 +78,17 @@ export function district(p){
  }
  function building(x,z,w,d,H,a,k,high,modern,far=false){
     const {g,f}=zone(x,z),base=frame(x,z,a);
+    // Use the unstepped height for the seeded design choices so that
+    // shortening these streets cannot re-roll the business district.
+    const planned=H;
+    H=seamTop(z,H);
     const height=Y+H;
     const near=!far&&hypot(x+207,z+677)<973;
     if(modern){
        const body=oct(x,z,w,d,min(w,d)*(.041+.079*R()),a);
        const c=choose(metals,R);
        const q=R(),s=R()*511;
-       const cut=H>56&&q>.185;
+       const cut=planned>56&&q>.185;
        const mid=Y+H*(cut?.621+.26*R():1);
        solid(g,body,Y-.124,mid,c,high?41:43,0x6b6865,s);
        let P=body;
@@ -188,6 +193,7 @@ export function district(p){
        const k=floor(R()*12);
        if(!inner&&city>693&&R()<.117){greenery.push([x,z,13]);continue}
        building(x,z,w,d,h,ang,k,h>48,!oldHome,city>1232);
+       h=seamTop(z,h);
        const F=frame(x,z,ang);
        F.box(plot,0,Y-.021,0,w+5.761,.104,d+5.779,oldHome?0x96887d:0x828386,street);
        if(!oldHome&&h>40){

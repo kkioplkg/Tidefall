@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {hall} from './seam-plan.js';
 import {timber} from './slipway.js';
 import {pavilion as O} from './reserve.js';
 import {road,home as H,meridian as M,iris as I,link,banks} from './layout.js';
@@ -12,6 +13,8 @@ uniform vec4 canopy;
 uniform vec2 bearing;
 uniform float breeze;
 uniform float grade;
+uniform vec4 lots[14];
+uniform vec4 eaves[14];
 attribute vec4 offset;
 varying float strength;
 #include <common>
@@ -50,6 +53,20 @@ void main(){
     if(d.x> -982.&&d.x< -952.&&abs(d.z+220.)<4.&&d.y<7.532-.4*abs(d.z+220.))f=1.;
     if(abs(d.x+916.44)<2.79&&abs(d.z+163.49)<1.79&&d.y<6.67-.48*abs(d.z+163.49))f=1.;
     if(abs(d.x+947.)<3.4&&d.z> -146.56&&d.z< -144.56&&d.y<5.84)f=1.;
+ }
+ // The station has no side walls. Only drops beneath the sloping
+ // roof are removed. The kitchen and the porch have different heights.
+ if(d.z< -1849.&&d.y<13.){
+    if(abs(d.x-(${hall[0]}))<10.36&&abs(d.z-(${hall[1]}))<3.17&&d.y<7.693-.272*abs(d.z-(${hall[1]})))f=1.;
+    if(d.x> -209.&&d.x< -110.&&d.z> -2003.){
+       for(int i=0;i<14;i++){
+          vec2 delta=d.xz-lots[i].xy;
+          vec2 a=eaves[i].xy;
+          vec2 uv=vec2(dot(delta,vec2(a.x,-a.y)),dot(delta,a.yx));
+          if(abs(uv.x)<lots[i].z&&abs(uv.y)<lots[i].w&&d.y<eaves[i].z)f=1.;
+          if(abs(uv.x)<2.85&&uv.y>=lots[i].w&&uv.y<lots[i].w+1.762&&d.y<6.23-.224*(uv.y-lots[i].w))f=1.;
+       }
+    }
  }
  // Public hall, low colonnades, and the recessed high canopy.
  vec2 m=vec2(abs(d.x+350.),d.z+1180.);
@@ -94,6 +111,9 @@ export function showers(g){
  }
  geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('offset',new T.BufferAttribute(coef,4));
  const uniforms={shower:{value:new T.Vector4()},canopy:{value:new T.Vector4()},bearing:{value:new T.Vector2()}, grade:{value:0},light:{value:1}};
+ const lots=g.seam?.lots??Array.from({length:14},()=>({F:{x:0,z:0,u:1,w:0},w:0,d:0,floors:0}));
+ uniforms.lots={value:lots.map(({F,w,d})=>new T.Vector4(F.x,F.z,w/2,d/2))};
+ uniforms.eaves={value:lots.map(({F,floors})=>new T.Vector4(F.u,F.w,road+3.078*floors+.231,0))};
  const rain=new T.LineSegments(geo,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false}));
  rain.frustumCulled=false;rain.name='Summer · rain';rain.renderOrder=120;g.scene.add(rain);
  g.ticks.push((q,t,quality)=>{
@@ -112,6 +132,11 @@ export function showers(g){
        const [c,d]=F.at(0,(2.48-l)*.5);
        r.set(c,d,hall.name==='Sapphire'?hall.span:width+.25,(l+2.48)*.5);
        uniforms.bearing.value.set(cos(F.a),sin(F.a));uniforms.grade.value=road+h
+    }
+    else if(g.cycleLot&&hypot(x-g.cycleLot.F.x,z-g.cycleLot.F.z)<37){
+       const {F,w}=g.cycleLot;
+       r.set(...F.at(0,-2.841),w/2,4.257);
+       uniforms.bearing.value.set(F.u,F.w);uniforms.grade.value=road+3.371
     }
     else if(hypot(x-O.x,z-O.z)<57){r.set(O.x,O.z,23.5,11);uniforms.grade.value=17.12;uniforms.bearing.value.set(cos(O.a),sin(O.a))}
     else if(hypot(x-H.x,z-H.z)<43){r.set(H.x+.96,H.z+6.66,14.967,6.69);uniforms.grade.value=24}

@@ -109,6 +109,8 @@ export function street(g){
        if(here==null)return barrier('水边');
        const list=grid.get(address(floor(x/cell),floor(z/cell)));
        if(list)for(let [name,F] of list)if(F(x,z,r))return barrier(name);
+       const seam=g.seam?.surface(x,z);
+       if(seam){kind=seam[0];return seam[1]}
        kind=z< -3550?'coast':'field';return here
     }
     if(x< -1177||x>482||z< (reachStudy?-1827:-1726)||z>341)return barrier('边界');
@@ -187,6 +189,10 @@ export function street(g){
        else if(inArcade(u,v))kind='eastwalk';
        if(kind)y=road+.074
     }
+    if(!kind&&z< -1659){
+       const seam=g.seam?.surface(x,z);
+       if(seam)[kind,y]=seam
+    }
     if(!kind&&g.cycleShop?.inside(x,z)){kind='portside';y=road+.062}
     if(!kind&&g.bookshop?.inside(x,z)){kind='books';y=road+.061}
     if(!kind&&x< -184&&z< -768)for(let hall of g.porticoes){
@@ -237,6 +243,11 @@ export function along(p,list=route){
 import {bankName,bankLabel} from './wind/edition.js';
 export function neighbourhood(p){
  const {x,z,place,lvl}=p;
+ if(place==='northseam')return ['北缝 · 花园路','NORTH SEAM   /   GARDEN LANE'];
+ if(place==='jam')return ['花园路 8 号 · 邻居的厨房','GARDEN LANE   /   08'];
+ if(place==='croft')return ['北缝 · 学校街','SCHOOL STREET'];
+ if(place==='orchard')return ['北缝 · 大家的果园','NORTH SEAM   /   ALLOTMENTS'];
+ if(place==='halt')return ['北缝小站','NORTH SEAM   /   HALT'];
  if(reachStudy&&z< -1827)return countryLabel(p);
  if(p.level==='cape')return [bankName,bankLabel];
  if(p.level==='glass')return ['金塔 · 环景厅','MERIDIAN   /   148'];

@@ -78,6 +78,12 @@
 
 [街坊的车铺与旧轨](WO-12c/notes.md) · [条纹篷下](WO-12c/portside-front-blue.jpg) · [试车架](WO-12c/portside-rim-fair.jpg) · [在树下歇一会儿](WO-12c/elm-landing-fair.jpg)
 
+## 金塔以北
+
+[从公寓走向田野](WO-11/notes.md) · [学校街](WO-11/school-paving-fair.jpg) · [一条弯路](WO-11/seam-turn-fair.jpg) · [花园路 8 号](WO-11/seam-meal-blue.jpg) · [菜地](WO-11/seed-rows-fair.jpg) · [回空车的故事](WO-11/halt-story-blue.jpg)
+
+![雨棚下望金塔](WO-11/halt-south-rain.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

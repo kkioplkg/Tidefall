@@ -30,7 +30,7 @@ function ladder(q){
  q.stop(0,.245,.889,1.36,'木梯')
 }
 
-export function bushel(q,r=.312){
+export function bushel(q,r=.312,full=true){
  const n=19;
  const pt=(i,y,s=1)=>[cos(2*PI*i/n)*s*r,y,sin(2*PI*i/n)*s*r];
  q.post(0,0,0,r*.829,r*.747,willow,wood,14,r*.94);
@@ -41,7 +41,7 @@ export function bushel(q,r=.312){
        const u=i/6,s=.744+.259*u,h=r*(.073+.813*u);
        q.line(pt(j,h,s),pt(j+1,h,s),r*.069,i%3?0xa67945:warm,wood,5)
     }
-    if(j<13){
+    if(full&&j<13){
        const t=.712*(1-j/14);
        fruit(q,r*t*cos(2.4*j),r*(.828+.362*j/14),r*t*sin(2.4*j),r*.211,pear,7,q.tiny,true)
     }

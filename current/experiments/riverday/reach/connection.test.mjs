@@ -28,8 +28,14 @@ try{
 });report.walk=result.trips;report.poses=result.masks;
  const ids=report.poses.map(p=>p.id);
  assert.equal(new Set(ids).size,ids.length);
- assert.equal(ids.filter(id=>!['boathouse','margot','farm'].includes(id)).length,28);
- assert(ids.includes('boathouse'));assert(ids.includes('margot'));assert(ids.includes('farm'));
+ // Compare actual destinations as well as cardinality. Traversal above
+ // has already checked that each one is a valid landing.
+ const directory=[
+  'origin willow pier margot iris sonnet clock bridge forum city',
+  'plaza lift glass north summit park boathouse farm garden ship sound quay ferry',
+  'school seam halt lyre braids bend inland cape strand wester lantern'
+ ].join(' ').split(' ');
+ assert.deepEqual([...ids].sort(),directory.sort());
  assert.deepEqual(report.walk.map(t=>t.arrived),[true,true]);
  const places='origin park garden plaza north lyre braids bend inland cape wester lantern'.split(' ');
  assert.deepEqual(report.walk[0].found,places.slice(1));

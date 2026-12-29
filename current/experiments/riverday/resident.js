@@ -9,7 +9,8 @@ import {stops,ridePath} from './salon.js';
 import {fore} from './spires.js';
 import {opening} from './porches.js';
 import {piers,mooring,cruiseTime,stopNear,fromBow} from './channelrun.js';
-const covered=k=>k==='stall'||k==='packing';
+import {underRoof} from './seam-plan.js';
+const covered=({x,z,place:k})=>k==='stall'||k==='packing'||k==='jam'||k==='halt'&&underRoof(x,z);
 import {indoors} from './inn-plan.js';
 import {aim,rail} from './lens.js';
 const {abs,cos,sin,min,max,PI,hypot,ceil,round,sign,expm1,atan2}=Math;
@@ -45,6 +46,11 @@ export const marks=[
  marker('quay','柳岸渡口','乘船穿过桥洞，去新城',mooring()),
  marker('ferry','新城渡口','星航展厅西侧 · 回柳岸',mooring(1))
 ];
+if(reachStudy)marks.push(
+ marker('school','学校街','联排后的球场与小黑板',aim(-276.93,road+eye,-1775.63,-297.617,6.305,-1752,64,.679)),
+ marker('seam','北缝 · 花园路','8 号 · 穿过厨房看秋千',aim(-156.9767,4.975,-1931.3256,-141.6691,6.84,-1927.8851,63,0.688)),
+ marker('halt','北缝小站','木雨棚与旧班车',aim(-214.382,road+eye,-2034.722,-214.21,5.263,-2042.759,69,.673))
+);
 export const stopsById=Object.fromEntries(marks.map(m=>[m.id,m]));
 // The smaller cape study had its own floor. Only the continuous edition
 // admits northern locations into the street graph.
@@ -153,7 +159,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        Object.assign(p,flight);flight=outing=null;mode='walk';stop();notice('已回到起飞的位置。');return
     }
     stand();
-    if(covered(p.place)||indoors(p.place)||p.place==='home'||p.place==='boatshed'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
+    if(covered(p)||indoors(p.place)||p.place==='home'||p.place==='boatshed'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
        notice('走到室外，再放出飞行相机。');return
     }
     flight={...p};mode='air';stop();
@@ -222,7 +228,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(outing){outing.zoom=clamp(n,19,86)/across(outing.t).fov;return}
     if(!lift&&!warp){g.iris.book.release();p.fov=clamp(n,19,86)}}
  function jump(){
-    if(!walk()||hop>0||velocity||covered(p.place)||indoors(p.place)||inHome()||p.place==='books'||p.place==='stairs')return;
+    if(!walk()||hop>0||velocity||covered(p)||indoors(p.place)||inHome()||p.place==='books'||p.place==='stairs')return;
     velocity=3.979
  }
  function stopAt(){
@@ -300,7 +306,8 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     }
     let best=2.246,A=null;
     for(let s of g.sitting){
-       if((s.zone||p.place==='books')&&s.zone!==p.place)continue;
+       if(s.available&&!s.available())continue;
+       if((s.zone||p.place==='books'||p.place==='jam')&&s.zone!==p.place)continue;
        const d=hypot(s.x-p.x,s.z-p.z,s.y-p.y);
        if(d<best){best=d;A=s}
     }
@@ -421,7 +428,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
    get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,update,view,stop,
-   get shield(){return !flight&&(covered(p.place)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portside'||p.place==='boatshed')?1:0},
+   get shield(){return !flight&&(covered(p)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portside'||p.place==='boatshed')?1:0},
    get mode(){return mode},get voyage(){return voyage},get moving(){return walking||paddle.active()||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
 

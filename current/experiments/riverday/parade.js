@@ -250,7 +250,7 @@ const local=(p,g,d,G)=>{
     board.visible=board.visible&&!serving
  });
  const sketch=drawing(p,G,Y);
- p.brio={goods,board,baker:baker.root,open:active,sketch};
+ p.brio={goods,board,baker:baker.root,open:active,sketch,G,Y};
  for(let [u,v,a,person,j]of [[-.34,2.212,3.121,'reader',0],[-1.025,2.89,2.481,'neighbour',1],[-1.784,3.371,2.206,'elder',2],[-1.963,3.973,3.008,'child',3]]){
     neighbour({p,F:G,Y:E},u,v,a,person,{offset:1.04+2.039*j,fill:1.746,present:q=>q.m>=399+j*11&&q.m<588-j*14&&q.rain<.223})
  }
@@ -263,6 +263,11 @@ const local=(p,g,d,G)=>{
     }
     if(!serving){
        tell('明早六点见。西岸农场的黄油箱旁边，有张字条写着“给明天留一筐”。',5570);
+       return
+    }
+    if(k.northJar===1&&p.seam){
+       k.northJar=2;p.seam.pantry=2;
+       tell('“花园路的？这一罐我收下了。面包刚出炉，带回 8 号，告诉他们明天不用多放糖。”',6210);
        return
     }
     if(k.farmPear&&!k.farmDrawing){

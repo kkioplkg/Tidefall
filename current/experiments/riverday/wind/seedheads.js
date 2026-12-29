@@ -244,6 +244,10 @@ function field(p,C,bandId,a,b){
     let grazed=.143+.857*ease(.471,1.874,path+.278*fine+.33*airy);
     if(reachStudy){
        if(abs(v)>120||abs(u)>164)grazed=1;
+       if(p.seam&&z> -2170&&x> -414){
+          grazed*=p.seam.lawn.trim(x,z);
+          if(grazed===0)continue
+       }
        const w=verge(x,z);
        if(w<5.7){
           const narrow=ease(-2316,-2490,z)*ease(-3620,-3436,z);

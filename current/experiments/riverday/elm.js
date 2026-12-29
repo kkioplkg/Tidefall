@@ -2,6 +2,7 @@
 // of the leaves is grown once, then shared; no image files or fetches.
 import * as T from 'three';
 import {Draw,rng,mix,linear,plant,slate,bronze,oct,solid,edgeLoop,grass,frame} from './mesh.js';
+import {reserveSeam} from './seam-plan.js';
 import {bankHeight,pathLimit} from './reserve.js';
 import {names,bark,heart,grow,whiteElm,pleached} from './street-canopy.js';
 import {road,banks,link} from './layout.js';
@@ -334,6 +335,7 @@ export function arboretum(p){
  const materials=foliage(p),data=[];
  const temp=new T.Object3D(),c=new T.Color();
  function add(x,z,m=1,id=0,y=road,light=1,spread=1,rotation){
+    if(reachStudy&&!p.seam&&reserveSeam(x,z))return;
     if(reachStudy&&z<-1827&&p.groundAt){
        const surface=p.groundAt(x,z);
        if(surface==null||surface<.53||surface<2.29&&x>banks(z)[1]&&z< -2227&&x<103)return;
