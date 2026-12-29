@@ -1,0 +1,1038 @@
+{
+  "legacy-innquay-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": 0,
+      "y": 1.8,
+      "z": 2.6,
+      "a": 0,
+      "b": 0.165,
+      "fov": 57,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "87f74e127cc64edc80b7018ae01dc9e4579dd39d88310fb85ac2264a811620ca"
+  },
+  "legacy-innquay-noon.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": 0,
+      "y": 1.8,
+      "z": 2.6,
+      "a": 0,
+      "b": 0.165,
+      "fov": 57,
+      "light": "noon"
+    },
+    "seconds": 12.141,
+    "sha256": "674ff52fdde70d742344910365fbe265aebeac2066e9b48cfe9ed5bdd6708127"
+  },
+  "legacy-inntea-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": 100.26317183939062,
+      "y": 0.508,
+      "z": -262.2696502369308,
+      "a": 0.749,
+      "b": -0.119,
+      "fov": 52,
+      "light": "honey"
+    },
+    "seconds": 12.141,
+    "sha256": "4d3e54773911baaa6797052cb2ced8378504d3d1e6051ca7038ff9246d6c0f20"
+  },
+  "legacy-inntable-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": 95.9035679571033,
+      "y": 15.115,
+      "z": -272.4838751825419,
+      "a": 2.804592653589793,
+      "b": -0.171,
+      "fov": 48.45,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "fb8229e48e2017f3d11b36ec7ccde9199000743db88d79a80f04618edcfbc718"
+  },
+  "legacy-innstop-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": 102.265,
+      "y": 0.447,
+      "z": -238.1,
+      "a": -1.5535744322720386,
+      "b": -0.01917797205329618,
+      "fov": 35,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "038e08eb45a4b4a03c2e2a0e89d1917c362df9829b54947815bdaea0b5007aee"
+  },
+  "legacy-innleft-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": 98.00404550617795,
+      "y": 1.43,
+      "z": -251.62558859625122,
+      "a": 0.316,
+      "b": 0.335,
+      "fov": 59,
+      "light": "honey"
+    },
+    "seconds": 12.141,
+    "sha256": "044df145c9f1de6fce13378df8af6091ae054a084f32b28e528a4703452766ae"
+  },
+  "legacy-lakeside-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -181.35,
+      "z": -683.432,
+      "a": 0,
+      "b": 0.155,
+      "fov": 67,
+      "light": "honey",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "aa44b581146714821f3f00bf180eae40dc6af2f44da2c0dd46bde4518b1a3cf0"
+  },
+  "legacy-lakeside-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -181.35,
+      "z": -683.432,
+      "a": 0,
+      "b": 0.155,
+      "fov": 67,
+      "light": "blue",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "f98f0fd71ebad76966a23ef93ecdc682573be12a7ce13e15f5e16dd2b62eedda"
+  },
+  "legacy-gardenarc-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -176.711,
+      "z": -850.336,
+      "a": 3.131,
+      "b": 0.261,
+      "fov": 67,
+      "light": "blue",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "3a50c44304eb1d2d47f932b3e1c026c042bfc15cb1a7ec6c09886fbb945561c4"
+  },
+  "legacy-boathouse-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -235.13,
+      "z": -760.29,
+      "a": 0.03029375991877522,
+      "b": 0.063,
+      "fov": 69,
+      "light": "honey",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "00325ded25d11af6d3c0479f7972aecba9d22deaef6afceb335a2a4f8b7a02a3"
+  },
+  "legacy-harp-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -213.251,
+      "z": -859.3240000000001,
+      "a": 0,
+      "b": 0.055,
+      "fov": 67,
+      "light": "honey",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "cc2dbe0148608ae44d44de680600de1690a892983bf137fcdf0ff32babae3168"
+  },
+  "legacy-vine-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -109.05,
+      "z": -799.38,
+      "a": 0.9436075236283697,
+      "b": 0.264,
+      "fov": 74,
+      "light": "honey",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "fbd4f7750f7ae89072e09c9fd50e737144a196463dae65652937049e38157120"
+  },
+  "legacy-match-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -95.166,
+      "z": -750.821,
+      "a": 1.5707963267948966,
+      "b": -0.111,
+      "fov": 67,
+      "light": "honey",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "4ff64df3b99edecb4b20f9f86ea7cc62d4271c727d1c067c7bbbd211cb92b35b"
+  },
+  "legacy-haven-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -250.43,
+      "z": -861.71,
+      "a": 2.031,
+      "b": 0.146,
+      "fov": 67,
+      "light": "honey",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "9ead71abf415789bb4b87122697004f52a7b00da7e69c7dc8f3c989838a9bc7e"
+  },
+  "legacy-bloom-honey.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": 51.5,
+      "z": -790,
+      "a": 2.484,
+      "b": 0.313,
+      "fov": 67,
+      "light": "honey",
+      "y": 6.3999999999999995
+    },
+    "seconds": 12.141,
+    "sha256": "f2b9d4c1ee8650203847d38adf19b430bff1e1e6444e398879da34ec56adfa10"
+  },
+  "legacy-meridian-noon.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -104,
+      "y": 151,
+      "z": -322,
+      "a": 0.17237920939636953,
+      "b": 0.030777136666964005,
+      "fov": 78,
+      "light": "noon"
+    },
+    "seconds": 12.141,
+    "sha256": "bbfb3321bf61c815d1dc82899d9c52c28245619785a626b8477f15b80adb5823"
+  },
+  "legacy-meridian-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -104,
+      "y": 151,
+      "z": -322,
+      "a": 0.17237920939636953,
+      "b": 0.030777136666964005,
+      "fov": 78,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "ba28a5e37273884c7f2a13126dac4bd3efe5597ae20382f63fccb36647edaa1c"
+  },
+  "legacy-north-noon.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -142.37,
+      "y": 6.4,
+      "z": -480.962,
+      "a": 0.0020911721922471076,
+      "b": 0.2251686806309853,
+      "fov": 60,
+      "light": "noon"
+    },
+    "seconds": 12.141,
+    "sha256": "492e684314cfec8f646d234685f1861157879e03043d4ac410d367e82a7011f5"
+  },
+  "legacy-north-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -142.37,
+      "y": 6.4,
+      "z": -480.962,
+      "a": 0.0020911721922471076,
+      "b": 0.2251686806309853,
+      "fov": 60,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "1c21a2ab9e8e537ae372e87a04509bfc202f5b8015134aeac405133e79e1f38c"
+  },
+  "legacy-willow-noon.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -168.227,
+      "y": 6.4,
+      "z": -487.688,
+      "a": 0.020601380575752355,
+      "b": 0.1965847132454252,
+      "fov": 66,
+      "light": "noon"
+    },
+    "seconds": 12.141,
+    "sha256": "71ec1fa99bb5516b44386f449b011f6294c526d49f3321e3451474e4708eb6df"
+  },
+  "legacy-willow-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -168.227,
+      "y": 6.4,
+      "z": -487.688,
+      "a": 0.020601380575752355,
+      "b": 0.1965847132454252,
+      "fov": 66,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "d99be080238db8b955ef4e4633fc58ccce843b0dc47f8fbb874415dc35d317a1"
+  },
+  "legacy-grove-noon.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -183.26157,
+      "y": 84.327,
+      "z": -513.59293,
+      "a": -0.16056100306538645,
+      "b": 0.0656656650572183,
+      "fov": 48,
+      "light": "noon"
+    },
+    "seconds": 12.141,
+    "sha256": "fce52cc76bb93055940b64fbf439d7ff62638f0fa1ae5c1557c9cd4a4cd45bc4"
+  },
+  "legacy-grove-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -183.26157,
+      "y": 84.327,
+      "z": -513.59293,
+      "a": -0.16056100306538645,
+      "b": 0.0656656650572183,
+      "fov": 48,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "ad9242d4cf723834808df1dff185c242bc06a9b836c00fcc5accb3d6230681d5"
+  },
+  "legacy-loom-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -95.843218,
+      "y": 49.137,
+      "z": -485.234484,
+      "a": 1.7949681091504668,
+      "b": 0.06566542946015766,
+      "fov": 48,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "df935698da456f21bc8acc0f2488b35063ef906515307fd780538285ae2100b9"
+  },
+  "legacy-paperkite-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -167.660046,
+      "y": 56.957,
+      "z": -455.62071,
+      "a": -0.6181692721961889,
+      "b": 0.0863113231423232,
+      "fov": 48,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "b3fc854b4cfd6a0f8069a816e808a3b87961d49ab292d8391872fe3da23e3fd0"
+  },
+  "legacy-arch-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -143.78,
+      "y": 6.4,
+      "z": -447.76,
+      "a": -0.1836754388371339,
+      "b": 0.442379456179028,
+      "fov": 68,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "6b2bcd1c61c1aebfc85cfc50db0c0caab84990241cb5ae9e74301bf6b9eaf5f8"
+  },
+  "legacy-lower-blue.jpg": {
+    "edition": "legacy",
+    "eye": {
+      "upright": true,
+      "still": true,
+      "x": -102.6,
+      "y": 6.58,
+      "z": -518.521,
+      "a": -1.5482495314770535,
+      "b": -0.06850447063212789,
+      "fov": 49,
+      "light": "blue"
+    },
+    "seconds": 12.141,
+    "sha256": "8fe310f71edfda88b9d83beda9bddd26002b3fc18a737acf794f16e41417b30e"
+  },
+  "current-origin-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 0,
+      "y": 4.91,
+      "z": 1.291,
+      "a": 0,
+      "b": 0.153,
+      "fov": 52.7,
+      "shift": 1
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "2adfc37e18ee86e2f70070811d85f723b00816033cf2a057f4edd8de7debf6f6"
+  },
+  "current-origin-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 0,
+      "y": 4.91,
+      "z": 1.291,
+      "a": 0,
+      "b": 0.153,
+      "fov": 52.7,
+      "shift": 1
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "e59b2d54a9e9d638ba23659e8db50745c94dadf2f8898698a33d18a7a7648958"
+  },
+  "current-pier-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 87.729,
+      "y": 4.91,
+      "z": -48.4,
+      "a": -0.701981774184018,
+      "b": 0.05582714439962398,
+      "fov": 69,
+      "shift": 0.84
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "bef67f1e35b43307e0da37bd7899c87b87a88bb66e72ec1e537d227c51711c1c"
+  },
+  "current-pier-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 87.729,
+      "y": 4.91,
+      "z": -48.4,
+      "a": -0.701981774184018,
+      "b": 0.05582714439962398,
+      "fov": 69,
+      "shift": 0.84
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "2ba403a1a16015573594b2817e1572a554a343e9d1071f2d4b7f95c2d0b3be64"
+  },
+  "current-iris-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 134.7,
+      "y": 4.91,
+      "z": -130.4,
+      "a": 0,
+      "b": 0.08880989163206018,
+      "fov": 69,
+      "shift": 0.872
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "64d993015dd9a47976cbb1b838e8646c42a52d04d774c780c53baf536cab13cb"
+  },
+  "current-sonnet-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 127.36,
+      "y": 4.91,
+      "z": -148.77,
+      "a": 1.273067662724402,
+      "b": -0.13407913560012086,
+      "fov": 67,
+      "shift": 0.57
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "0ebe11b1a5e6a138d4ec325f1f2cc7b9328ac277492c5478ead6945757bcb65c"
+  },
+  "current-willow-gold.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 85.301,
+      "y": 9.224,
+      "z": 33.05,
+      "a": 0.10071232225282224,
+      "b": -0.06643074558144041,
+      "fov": 73,
+      "shift": 0.59
+    },
+    "seed": 331,
+    "minute": 1116,
+    "seconds": 5,
+    "sha256": "b63ef7b5b541afdbcd72100c3dbacfce37acf90f0e848bd718b85a0d188141ab"
+  },
+  "current-willow-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 85.301,
+      "y": 9.224,
+      "z": 33.05,
+      "a": 0.10071232225282224,
+      "b": -0.06643074558144041,
+      "fov": 73,
+      "shift": 0.59
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "30bc7cea2629fb5c308b9898dc5dddafb8d8cd9a19770c4d196c7cf4327dcb36"
+  },
+  "current-city-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -283.61,
+      "y": 4.91,
+      "z": -861.73,
+      "a": 0.23621793607434782,
+      "b": 0.29806146907437764,
+      "fov": 73,
+      "shift": 0.71
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "b3365ce14cad53abb953cf6e4cc72d3697463a733a4331abddbf4980d209d8a0"
+  },
+  "current-city-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -283.61,
+      "y": 4.91,
+      "z": -861.73,
+      "a": 0.23621793607434782,
+      "b": 0.29806146907437764,
+      "fov": 73,
+      "shift": 0.71
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "92de06d90ff21d633b8150ff945033075cf320754054ee5160d7e0daf25c2a26"
+  },
+  "current-city-flood.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -283.61,
+      "y": 4.91,
+      "z": -861.73,
+      "a": 0.23621793607434782,
+      "b": 0.29806146907437764,
+      "fov": 73,
+      "shift": 0.71
+    },
+    "seed": 331,
+    "minute": 969,
+    "seconds": 5,
+    "sha256": "52e19de52f2c60d30d595c521c8238e387136290c6b069fb0e914e5c218cbc6a"
+  },
+  "current-city-gold.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -283.61,
+      "y": 4.91,
+      "z": -861.73,
+      "a": 0.23621793607434782,
+      "b": 0.29806146907437764,
+      "fov": 73,
+      "shift": 0.71
+    },
+    "seed": 331,
+    "minute": 1116,
+    "seconds": 5,
+    "sha256": "d56357599a4cb65138051119c69349a13d3638e65c313807dbcfb47fd0d46a69"
+  },
+  "current-plaza-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -350,
+      "y": 4.91,
+      "z": -1021,
+      "a": 0,
+      "b": 0.29547213422905694,
+      "fov": 75,
+      "shift": 0.88
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "1f6e666ec41c6ae510301d5ed2084860ad5dd90c9293e5935bc2c9073b170b10"
+  },
+  "current-plaza-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -350,
+      "y": 4.91,
+      "z": -1021,
+      "a": 0,
+      "b": 0.29547213422905694,
+      "fov": 75,
+      "shift": 0.88
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "6e741b9fd58540c7c18a39d5325ceb372667aa52cb0ba8d1a4b17ca1ba665bee"
+  },
+  "current-above-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -145,
+      "y": 552,
+      "z": -759,
+      "a": 0.4314342240364806,
+      "b": -0.17476120725663102,
+      "fov": 50,
+      "shift": 0.86
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "bd300536ae0eab59693be8db128ff755d11101b9c9b0bfb6abdee4af891f30c4"
+  },
+  "current-wide-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -68,
+      "y": 181,
+      "z": -365,
+      "a": 0.3331178682060753,
+      "b": 0.12458206786562478,
+      "fov": 56,
+      "shift": 0.86
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "7e66d472a1f04318c33378518f6cd2d87a00e421e320d99eb66c156af49b0116"
+  },
+  "current-wide-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -68,
+      "y": 181,
+      "z": -365,
+      "a": 0.3331178682060753,
+      "b": 0.12458206786562478,
+      "fov": 56,
+      "shift": 0.86
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "cd8b4d98ca47ceb0b0a43afe36c11beac34b4a53514ef09ac706224d39d3aa4e"
+  },
+  "current-aerial-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -152,
+      "y": 110,
+      "z": -732,
+      "a": 0.4627360322250456,
+      "b": -0.048881367089777264,
+      "fov": 63,
+      "shift": 0.2
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "a98dc67ca7958f50a4cd0281cbe7e534516c73a25954c9cfc036821737f334e2"
+  },
+  "current-viewfloor-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -342.4,
+      "y": 572.93,
+      "z": -1157.7,
+      "a": 0.6736932736702487,
+      "b": 0.028502769253283725,
+      "fov": 65,
+      "shift": 0.84
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "6b354e1636b7a95832d5b352c06904887989b1f3d9584cb5689acf4e018ae6e6"
+  },
+  "current-north-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -355.36,
+      "y": 572.93,
+      "z": -1210.33,
+      "a": 0.32485308088484155,
+      "b": -0.3330264466172337,
+      "fov": 62,
+      "shift": 0.111
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "d701822edc4b9f87701cd0f376c90c61801f90ff4f891e963cba9138ffbdc094"
+  },
+  "current-glass-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -338.09,
+      "y": 572.93,
+      "z": -1149.581,
+      "a": -2.714748082432448,
+      "b": -0.6245202590819191,
+      "fov": 46,
+      "shift": 0.12
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "65a8720a6e7f81cb262ffa882207a6d44dfaacea17db8e1c70d374744c7ddfb8"
+  },
+  "current-park-gold.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -392,
+      "y": 4.9990000000000006,
+      "z": -97,
+      "a": -0.03876173894652245,
+      "b": 0.1708575174431427,
+      "fov": 56,
+      "shift": 0.785
+    },
+    "seed": 331,
+    "minute": 1116,
+    "seconds": 5,
+    "sha256": "4b987fd88813060c1a048d3f392f191c06ac363d9f6cd4dab753889fb1ed9287"
+  },
+  "current-park-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -392,
+      "y": 4.9990000000000006,
+      "z": -97,
+      "a": -0.03876173894652245,
+      "b": 0.1708575174431427,
+      "fov": 56,
+      "shift": 0.785
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "9c0b66d98ffd3130a093b9e7fa5d5f4b1476bd802146cfd9d7a008f55f697ca3"
+  },
+  "current-gardens-gold.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -540,
+      "y": 129,
+      "z": -85,
+      "a": -0.7531512809621944,
+      "b": -0.5111212625145003,
+      "fov": 65,
+      "shift": 0.12
+    },
+    "seed": 331,
+    "minute": 1116,
+    "seconds": 5,
+    "sha256": "be9be5b271e9e0ebeafba7cccecc0bd2bacc72873fefd5393f9711026ea546cf"
+  },
+  "current-garden-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -304,
+      "y": 4.91,
+      "z": -409.48,
+      "a": 0.2773370961341837,
+      "b": 0.12985606993610588,
+      "fov": 54,
+      "shift": 0.84
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "1f71b52ca088365302c13d7a5dca54e99e2b1ff27fe52fb1cb23201832f0e804"
+  },
+  "current-garden-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -304,
+      "y": 4.91,
+      "z": -409.48,
+      "a": 0.2773370961341837,
+      "b": 0.12985606993610588,
+      "fov": 54,
+      "shift": 0.84
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "b4c4964f6799805ba397d6bbc3c56ecdc3c28d2cd9463c3bed6ee90e3bd69329"
+  },
+  "current-ship-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -437.69137316633277,
+      "y": 4.962,
+      "z": -1000.5429325182525,
+      "a": -0.949059484683556,
+      "b": 0.11683389783611982,
+      "fov": 64,
+      "shift": 0.715
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "0b71535532d9c17bd61292ddc73619e4a54d87b703971f6628e0a78a1a884d49"
+  },
+  "current-sound-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -490.1784761957941,
+      "y": 4.962,
+      "z": -1060.9581162510958,
+      "a": -1.022424043052096,
+      "b": 0.11680426418094961,
+      "fov": 64,
+      "shift": 0.715
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "34df0aa3b90c3da4ec3227cc1540f69f782cb0a55b37a9cfb90ef45b2a696d2b"
+  },
+  "current-outbound-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -1890,
+      "y": 160,
+      "z": -2400,
+      "a": -1.2217177255584333,
+      "b": -0.24688238604718762,
+      "fov": 54,
+      "shift": 0.76
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "89b26da0d27e1b629b26a3eb82b6a3601f1e9db79aa152fcd6d81371f26e3550"
+  },
+  "current-braids-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -1644,
+      "y": 58.148992382883925,
+      "z": -2644,
+      "a": -1.034,
+      "b": -0.135,
+      "fov": 48,
+      "shift": 0.16
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "d6efa57620e8b76af9ab5779757e9a92cf3e518e2b5943b137af304653f6965b"
+  },
+  "current-inland-gold.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -2631,
+      "y": 12.875757404636325,
+      "z": -3791,
+      "a": -2.47376,
+      "b": 0.061,
+      "fov": 28.21,
+      "shift": 0.16
+    },
+    "seed": 331,
+    "minute": 1116,
+    "seconds": 5,
+    "sha256": "3ddfcd68416d224f50cb7550060a3a9a865af0b5fe4f5118fef09f8ea2d94870"
+  },
+  "current-cape-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -2679.4,
+      "y": 21.6993536737206,
+      "z": -3801.75,
+      "a": -0.122,
+      "b": -0.017,
+      "fov": 56,
+      "shift": 0.16
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "fe1556b05199c7acbffc6dd5f61e99c636bd2156bd6ea6f3c0ecdd59a488de8e"
+  },
+  "current-cape-bow.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -2679.4,
+      "y": 21.6993536737206,
+      "z": -3801.75,
+      "a": -0.122,
+      "b": -0.017,
+      "fov": 56,
+      "shift": 0.16
+    },
+    "seed": 331,
+    "minute": 995,
+    "seconds": 5,
+    "sha256": "d0801961ca07ac3de9f6bc546643da7743e908fd650e102ba96cfe3fb76d6e88"
+  },
+  "current-lantern-blue.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -3995,
+      "y": 51.3742912034515,
+      "z": -4326,
+      "a": -0.364,
+      "b": 0.307,
+      "fov": 58,
+      "shift": 0.16
+    },
+    "seed": 331,
+    "minute": 1169,
+    "seconds": 5,
+    "sha256": "262733b56c45c2c085e2b578a93225a602157f905cbed897ad0ce356f5bdfa28"
+  },
+  "current-bend-fair.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": -2256,
+      "y": 28.842688783463622,
+      "z": -3513,
+      "a": -2.711,
+      "b": -0.041,
+      "fov": 52,
+      "shift": 0.16
+    },
+    "seed": 331,
+    "minute": 2174,
+    "seconds": 5,
+    "sha256": "54207ceea4067f459b4a373e2196de48cf0fa72b84a0ca1994f08c5b9f9ac088"
+  },
+  "current-clock-gold.jpg": {
+    "edition": "current",
+    "eye": {
+      "x": 7.813,
+      "y": 4.91,
+      "z": -622.74,
+      "a": -2.5343150635732363,
+      "b": 0.4903073186638424,
+      "fov": 73,
+      "shift": 0.748
+    },
+    "seed": 331,
+    "minute": 1116,
+    "seconds": 5,
+    "sha256": "7e0ef3d37d99317ac573dc1607c50ce3f0ce3d4901cc63eefadd8ccf4d6a9d2e"
+  },
+  "transfer-quay-blender.png": {
+    "edition": "migration",
+    "camera": "Quay",
+    "renderer": "Blender",
+    "time": 4.44,
+    "sha256": "25703983bb0730b82e2ea9f39314f7b26ebc5088033337cc76f02692877bfb88"
+  },
+  "transfer-quay-web.jpg": {
+    "edition": "migration",
+    "camera": "Quay",
+    "renderer": "Web",
+    "time": 4.44,
+    "sha256": "7e6653e38d4b6a1bd81cf63d96eea8448d2efc54b18c06823580302b53777749"
+  },
+  "transfer-books-blender.png": {
+    "edition": "migration",
+    "camera": "Books",
+    "renderer": "Blender",
+    "time": 4.44,
+    "sha256": "f253d004169f1d196ba676dda572a0ee223ca8ee0637c736b829de4ad8bc5e39"
+  },
+  "transfer-books-web.jpg": {
+    "edition": "migration",
+    "camera": "Books",
+    "renderer": "Web",
+    "time": 4.44,
+    "sha256": "a3faad8d29f618ba4c92052cc313c93080a7a57eec4a90d43864ada5f12060c9"
+  }
+}

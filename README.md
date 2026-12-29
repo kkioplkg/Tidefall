@@ -1,0 +1,22 @@
+# 潮落城　TIDEFALL
+
+如果住在那片灯火里，一个寻常的日子会是什么样？
+
+![从旧港桥看见金塔和行星](docs/frames/current-origin-blue.jpg)
+
+[世界观与创作方向](world/README.md) · [两版实机对照](docs/comparison.md) · [迁移评估](docs/migration.md) · [给 Claude 的阅读入口](CLAUDE.md)
+
+## 两座可以走进去的城
+
+| 版本 | 试玩文件 | 独立源码 | 值得先看 |
+| --- | --- | --- | --- |
+| 河口草甸 v13 | [current.html](play/current.html) | [current](current/) | 旧港桥、柳岸公寓、镜湖、金塔 148 层、河口与西岬 |
+| 旧港详细版 | [legacy.html](play/legacy.html) | [legacy](legacy/) | 河畔旅店、星见湖、金塔 62 层和 80 层、工坊、茶座和夜班故事 |
+
+**试玩**　下载[整个项目 ZIP](https://github.com/kkioplkg/Tidefall/archive/refs/heads/main.zip)并解压，双击 `play/` 下任一 HTML。也可以单独下载任一 HTML，用支持 WebGL 2 的桌面浏览器打开。GitHub 的文件预览不会运行游戏。WASD 移动，M 地图，E 互动。两版都能离线打开。
+
+**从源码重建**　安装 Node.js 20 或更新版本，在根目录运行 `npm ci`，再运行 `npm run build`。单独重建用 `npm run build:current` 或 `npm run build:legacy`，输出写回对应的 `play/` 页面。本轮用 Node.js 24 以及 Chrome 验证。安装了桌面 Chrome 后可用 `npm run test:walk` 检查新版连续步行、升降、河口与控制。
+
+两版并存，供选取场景和故事。当前版保留完整河口路线。旧版使用游戏内的星见湖画面与三首地区配乐，保留河畔旅店和街区互动。私人参考图、个人音乐和语音素材未收录。素材范围见[署名与许可](NOTICE.md)。
+
+创作起点是 Tobias Roetsch 的数字绘画 [*Ordinary Morning*](https://www.behance.net/gallery/3798655/Personal-Wallpaper)。我们从桥边的这一眼出发，想象人能在这条河两岸过怎样的生活。
