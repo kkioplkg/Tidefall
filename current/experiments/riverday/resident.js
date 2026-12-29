@@ -294,7 +294,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(inHome()){
        const q=g.willow.prompt(p.x-H.x,p.z-H.z);
        if(q)return option(q.label,()=>q.seat?sit(g.willow.seats.find(n=>n.id===q.seat),true):notice(g.willow.use(q),4540),q.id);
-       if(kept.flower&&dist(p,86.6,32.62)<2)return option('看看带回来的花',()=>notice('花店说，夜里别关窗。这一束是长在西岸草地上的晚香。',5000),'keepsake');
+       if(kept.flower&&dist(p,H.x+4.878,H.z+.5)<2.45)return option('看看带回来的花',()=>notice('花店说，夜里别关窗。这一束是长在西岸草地上的晚香。',5000),'keepsake');
     }
     if(p.place==='arcade'){
        const b=g.iris.prompt(p);

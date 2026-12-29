@@ -61,6 +61,50 @@ function walks(p){
  p.add(g,{role:'paths',cast:false,layer:false});p.add(d,{role:'markers',cut:179,layer:false});
  p.trails=T
 }
+// At walking distance a cattail has a flexible leaf, a dark head and
+// a pale spike. A break on the bend leaves open water for the three birds.
+function sedge(g,x,z,angle,length,rise,reach,width,tint){
+ const u=cos(angle),v=sin(angle),base=bankHeight(x,z)-.079;
+ let old;
+ for(let j=0;j<=5;j++){
+    const t=j*.2,h=base+length*(rise*t+(1-rise)*.421*sin(t*PI));
+    const r=reach*t*t,w=width*(.079+.92*sin((.209+.791*t)*PI));
+    const edge=k=>[x+r*u-v*w*k,h,z+r*v+u*w*k];
+    const a=edge(-1),b=edge(1);
+    if(old)g.polygon([old[0],a,b,old[1]],tint,plant);
+    old=[a,b]
+ }
+}
+function reedBed(g,d,x,z,r,q){
+ const R=rng(15971+round(x*1081+z*419));
+ for(let j=0;j<16;j++){
+    const a=j*2.39996+r*3,s=.019+.361*R();
+    const t=[0x57733c,0x5a7131,0x758b42,0x425f37,0x93a14b][j%5];
+    sedge(j<9?g:d,x+s*cos(a),z+s*sin(a),a, .417+.446*R()+.217*q,
+       .431+.65*R(),.068+.448*R(),.012+.016*R(),t)
+ }
+}
+function lilyBed(d){
+ const R=rng(6623);
+ for(let [x,z]of [[-415.81,-110.78],[-410.67,-112.462],[-418.7,-110.174]]){
+    for(let j=0;j<11;j++){
+       const a=j*2.4,l=.147*Math.sqrt(j);
+       const u=x+l*cos(a),v=z+.611*l*sin(a);
+       if(bankHeight(u,v)>-.011)continue;
+       const s=.068+.061*R(),h=.011+.01*R();
+       const rim=i=>[u+s*cos(a+i*.373),h+.006*cos(1.18*i),v+s*.938*sin(a+i*.373)];
+       for(let i=0;i<16;i++)d.polygon([[u,h-.004,v],rim(i),rim(i+1)],j%3?0x557a3e:0x708d45,plant);
+       if(j%5)continue;
+       for(let k=0;k<9;k++){
+          const t=k*2.4,r=.039+.016*sin(k);
+          const petal=(b,i,y)=>[u+b*cos(t)-i*sin(t),h+y,v+b*sin(t)+i*cos(t)];
+          d.polygon([petal(0,0,0),petal(r*.61,-.017,.016),petal(r,0,.047),petal(r*.61,.017,.016)],
+             k%2?0xf8d8be:0xfff3db,15)
+       }
+       ellipsoid(d,u,h+.021,v,.021,.017,0xf7b841,15,7,4)
+    }
+ }
+}
 function lakeside(p){
  const R=rng(23841),g=new Draw('Mirror lake · meadow edges'),d=new Draw('Mirror lake · iris'),canes=new Draw('Lowland · tree line');
  for(let i=0;i<261;i++){
@@ -68,20 +112,42 @@ function lakeside(p){
     const [c,e]=pondEdge(a,-.377);
     if(sin(a*5.116)+R()<.03||abs(c-B.x)<6.31&&abs(e-B.z)<24.83)continue;
     for(let j=0;j<9;j++){
-       const [x,z]=pondEdge(a+R()*.034,(R()-.31)*6.823);
-       const y=reservedShore(x,z,.177)?-4:bankHeight(x,z)-.127,r=.741*R()+.216;
+       let [x,z]=pondEdge(a+R()*.034,(R()-.31)*6.823);
+       // Small break in the reed bed at the painters' viewpoint. Pack
+       // the same stems onto the shallow lip without reseeding the shore.
+       const inlet=abs(x+413.8)<6.67&&z> -117&&z< -104;
+       if(inlet){
+          const d=x+413.8,u=Math.sign(d)*(3.141+.555*abs(d));
+          z=-110.27-.275*u+.0021*u*u+.182*(z+110.64+.275*d);
+          x=-413.8+u
+       }
+       const y=reservedShore(x,z,.177)?-4:bankHeight(x,z)-.127,r=(.741*R()+.216)*(inlet?.56:1);
        const q=R();
-       g.stick(x,y-.338,z,.55+.24*q,r*.83,q<.34?0x737946:q<.61?0x536433:0x617837,plant,6,r*.761);
+       const foot=x< -406.5&&x> -449&&z> -120&&z< -84;
+       if(foot)reedBed(g,d,x,z,r,q);
+       else g.stick(x,y-.338,z,.55+.24*q,r*.83,q<.34?0x737946:q<.61?0x536433:0x617837,plant,6,r*.761);
        for(let k=0;k<4;k++){
           const X=x+R()-.46,Z=z+R()-.48,t=y+.866+R()*.737;
+          const head=k===0||R()>.8,h=.124+.171*R(),s=k%2?-1:1;
+          if(foot){
+             if(head){
+                const base=bankHeight(X,Z),H=base+.65*(t-y);
+                const point=l=>[X+.103*l*l,H+(l-1)*(H-base),Z-.058*l];
+                for(let n=0;n<4;n++)d.pin(point(n*.25),point((n+1)*.25),.009,0x747c37,plant,5);
+                const a=point(1),b=point(1.206);
+                d.pin(a,b,.023,q>.48?0x834a23:0x5c391f,wood,8,.017);
+                d.pin(b,point(1.252),.005,0xe9c27b,plant,5,.002)
+             }
+             continue
+          }
           const P=[X+.148,t,Z-.075];
           d.pin([X,y-.126,Z],P,.013,0x857d2f,plant,4);
-          if(k===0||R()>.8)d.stick(...P,.188,.037,0x653b25,wood,4,.023);
-          const h=.124+.171*R(),s=k%2?-1:1;
+          if(head)d.stick(...P,.188,.037,0x653b25,wood,4,.023);
           d.polygon([[X-h*.4,y+.13,Z],[X+.083,y+.11,Z-.076],[X+h*.96*s,t-.44,Z-s*.24],[X+h*1.662*s,t-.513,Z-.313]],m>.43?0x889342:0x6d7a32,plant)
        }
     }
  }
+ lilyBed(d);
  // Planted island and fringe. Grass clearances follow the actual lake walk.
  for(let i=0;i<37;i++){
     const a=T2*R(),r=sqrt(R()),x=-535+19*cos(a)*r,z=-254+15*sin(a)*r;
@@ -548,4 +614,3 @@ function kite(p){
     })
  })
 }
-

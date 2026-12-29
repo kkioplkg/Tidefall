@@ -1,15 +1,14 @@
 // The Linn institute shares its lower two floors with the avenue.
 // +u points toward the public approach, +v is out into the pavement.
-import {bronze,wood,slate,cloth,porcelain,street,frame,edgeLoop,expand,linear} from './mesh.js';
-import {building,part,ink,paper,brass,oak,neighbour,passer} from './streetkit.js';
+import {bronze,wood,slate,cloth,porcelain,street,frame,edgeLoop,expand} from './mesh.js';
+import {building,part,ink,paper,brass,oak} from './streetkit.js';
 import {frontage,doorway,blade,canopy,vitrine} from './frontage.js';
-import {cafeInterior,upperRoom,cafeTable,counter,chair,sofa,table} from './furnish.js';
-import {fitting,bench,treeGrate,streetLamp,desk,pot,lamp,books,trough,bicycle} from './belongings.js';
-import {session} from './parade.js';
-import {makeGuest} from '../../migration/People/CafeGuest.mjs';
+import {cafeInterior,upperRoom,counter,chair,sofa,table} from './furnish.js';
+import {fitting,treeGrate,streetLamp,desk,pot,lamp,books,trough,bicycle} from './belongings.js';
+import {midday} from './linn-lunch.js';
 const {PI,sin,cos}=Math;
 const indigo=0x27445a,sand=0xd5bfa0,pale=0xe1d0b5,teak=0x835634,sea=0x2c5954,bronzeDark=0x70543a;
-const office=[7,21.5],late=[6.5,23],florist=[8,20.5];
+const office=[7,21.5],late=[6.5,23],florist=[8,19];
 
 function lobby(q){
  const {trim:B,box,stop,type,pane,post,bulb,light}=q;
@@ -129,7 +128,7 @@ function wing(q,side){
     }
     A.trim(0,1.119,-2.168,4.872,.084,.471,oak,wood);
     for(let i=-3;i<=3;i++)A.post(i*.311,1.171,-2.203,.318,.083,i%2?0xcd9f5f:0xce714e,porcelain,10,.058);
-    canopy(A,5.937,'fabric',0x93462b,late,1.873);
+    canopy(A.sub(.061,0),6.034,'fabric',0x93462b,late,2.046);
     for(const u of [-1.932,0,1.932]){
        A.post(u,2.339,1.446,.237,.144,0x69482b,49,10,.076);
        A.bulb(u,2.319,1.446,.178,.046,.184,late,0xffd68b);
@@ -345,31 +344,13 @@ function avenue(q){
     p.elm.add(a.F.x,a.F.z,m,1,q.Y+.049,1.064,.868);
     p.gardens.take(a.F.x,a.F.z,2.494);
  }
- const benchSite=q.sub(-10.914,5.62,PI);
- bench(benchSite,{occupied:true,sit:'在花店对面的树荫下坐一会儿'});
- session(p,makeGuest,benchSite.sub(-.424,0).F,{y:q.Y-.014,cut:41,light:.134,offset:1.643,present:t=>t.m>536&&t.m<1103&&t.rain<.11});
  fitting(q.sub(-7.56,5.714),'rack');
  bicycle(q.sub(-7.873,5.582,PI/2),0x506f61);
  streetLamp(q.sub(8.74,5.671,PI),4.433);
- fitting(q.sub(12.945,1.192,.3),'stand','PIES');
- cafeTable(q.sub(15.98,1.918,PI/2),{guest:false,c:0xa15636,sit:true});
- cafeTable(q.sub(18.263,1.953,PI/2),{guest:true,n:2,c:sea,sit:true,hours:[7,21]});
+ midday(q,office,florist,late);
  trough(q.sub(19.786,.595,PI*.243),1.568,0x725548);
  pot(q,-3.713,.016,.765,.325,0x856139,false);
  q.stop(-3.713,.765,.598,.574,'花盆');
- const locals=[
-    [-6.83,.986,2.853,'reader',office],[-7.671,1.319,2.346,'elder',office],
-    [-2.727,-4.211,.092,'reader',office,true],[1.683,-2.312,-.977,'neighbour',office,true],
-    [5.353,1.198,2.388,'neighbour',florist],[6.44,1.033,-1.193,'reader',florist],
-    [10.667,1.41,.842,'elder',late,true],[11.432,2.303,-2.163,'neighbour',late],
-    [16.056,4.793,-1.731,'reader',[11,17]],
-    [10.897,-1.768,2.483,'neighbour',late,true],
-    [15.825,.898,-1.661,'elder',late,true]
- ];
- for(let [i,[x,z,a,person,hours,shelter]] of locals.entries())
-    neighbour(q,x,z,a,person,{hours,shelter,focus:.264,offset:i*1.571,range:13});
- passer(q,-17.188,17.61,3.481,'neighbour',11.583);
- passer(q,-23.127,21.591,7.114,'reader',17.142,.913);
  for(let [x,z,r] of [[17.5,1.79,3.37],[-7.67,5.762,2.3],[8.71,5.618,1.2]])p.gardens.take(...F.at(x,z),r)
 }
 export function sapphire(p,o,P){
@@ -379,7 +360,7 @@ export function sapphire(p,o,P){
  const closed={name:'FIELD  08',w:4.267,display:'closed',hours:[7,11],door:'right',color:0x474940};
  const research={name:'TIDE  LAB',w:4.267,room:weatherLab,color:indigo,cover:'glass',hours:office};
  const shop={name:'ORRIS',w:4.267,color:sea,display:'flowers',door:'left',hours:florist,blade:'O',
-    items:[['planter',.568,.632]],cover:'glass',sillItems:a=>pot(a,.16,.531,.331,.13)};
+    cover:'glass',sillItems:a=>pot(a,.16,.531,.331,.13)};
  const cafe={name:'MORROW',w:4.267,color:0x753e2b,door:'right',room:cafeInterior,hours:late,
     cover:'fabric',shade:0x95452f,number:12};
  frontage(set,[-12.694,0],[-4.16,0],[closed,research]);

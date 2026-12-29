@@ -17,7 +17,7 @@ export function reachArm(root,base,side,person){
     bone.quaternion.copy(a).multiply(prev).multiply(b);
     bone.updateWorldMatrix(false,true)
  }
- return (x,y,z,pitch=-1.05)=>{
+ return (x,y,z,pitch=-1.05,bend)=>{
     upper.getWorldPosition(A);elbow.getWorldPosition(B);wrist.getWorldPosition(C);
     const l=A.distanceTo(B),m=B.distanceTo(C);
     base.getWorldQuaternion(r);
@@ -26,7 +26,8 @@ export function reachArm(root,base,side,person){
     const d=clamp(fwd.length(),abs(l-m)+.016,l+m-.002);
     fwd.normalize();goal.copy(A).addScaledVector(fwd,d);
     const b=(l*l+d*d-m*m)/(2*d);
-    pole.set(side*.821,-1,-.355).applyQuaternion(r);
+    if(bend)pole.fromArray(bend);else pole.set(side*.821,-1,-.355);
+    pole.applyQuaternion(r);
     pole.addScaledVector(fwd,-pole.dot(fwd)).normalize();
     pole.multiplyScalar(sqrt(max(0,l*l-b*b))).addScaledVector(fwd,b).add(A);
     point(upper,A,B,pole);

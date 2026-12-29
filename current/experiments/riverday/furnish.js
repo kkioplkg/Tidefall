@@ -44,7 +44,7 @@ export function table(q,w=1.4,d=.861,h=size('table'),c=oak,solid=true){
  B(0,h-.036,0,w,.072,d,c,wood);
  if(solid)q.stop(0,0,w,d,'桌子')
 }
-export function cafeTable(q,{parasole=false,guest=false,sit=true,c=0x426354,n=1,hours=[7,22]}={}){
+export function cafeTable(q,{parasole=false,guest=false,sit=true,party=null,c=0x426354,n=1,hours=[7,22]}={}){
  const {post,p,detail,tiny,F,stop}=q;
  post(0,.024,0,.054,.246,ink,49,12,.194);
  post(0,.071,0,.622,.045,ink,49,8,.063);
@@ -57,7 +57,8 @@ export function cafeTable(q,{parasole=false,guest=false,sit=true,c=0x426354,n=1,
  for(const s of [-1,1]){
     const a=q.sub(0,s*.742,s===1?PI:0);
     seat(detail,tiny,a.F,c);
-    if(s===-1&&guest){
+    if(party)party(a,s);
+    else if(s===-1&&guest){
        session(p,makeGuest,a.F,{cut:39,y:a.Y,light:.155,offset:2.411*n,
           present:clock=>within(clock.m,hours)&&(parasole||clock.rain<.119)})
     }else{

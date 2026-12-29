@@ -90,6 +90,12 @@
 
 ![河湾的棋桌](WO-13a/clock-lamp-blue.jpg)
 
+## 在大道上收到一束花
+
+[午休去处](WO-13b/notes.md) · [取花窗](WO-13b/linn-gift-blue.jpg) · [金塔前的雨](WO-13b/plaza-bench-rain.jpg) · [镜湖的小客人](WO-13b/lake-birds-fair.jpg)
+
+![镜湖边的画架](WO-13b/lake-drawing-fair.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

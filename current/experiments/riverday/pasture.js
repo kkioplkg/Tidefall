@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {banks,road,bandstand as B} from './layout.js';
 import {atmosphere} from './light.js';
-import {bankHeight,greenhouse,onDeck} from './reserve.js';
+import {bankHeight,greenhouse,onDeck,landing} from './reserve.js';
 import {plots} from './farm-plan.js';
 import {reservedShore} from './slipway.js';
 import {rng} from './mesh.js';
@@ -24,17 +24,22 @@ function soil(p,X=-922,Z=-866,dim=1024){
        raw[a+1]=round(255*min(1,h*2.1,border/21))
     }
  }
- function leave(x,z,r){
+ function leave(x,z,r,rail=false){
     const X0=(x-X)/step,Z0=(z-Z)/step,R=r/step;
     for(let j=max(0,floor(Z0-R));j<=min(dim-1,ceil(Z0+R));j++)
     for(let i=max(0,floor(X0-R));i<=min(dim-1,ceil(X0+R));i++){
        const n=(i-X0)**2+(j-Z0)**2;
+       // The long rail's former clearance circle shaved an entire grassy
+       // slope. Leave a short strip beside the planks on this side only.
+       if(rail&&X+i*step<landing.x-landing.w*.5-1.338&&Z+j*step>landing.z+1)continue;
        if(n<R*R)raw[2*(j*dim+i)+1]=0
     }
  }
  for(let [j,path] of p.trails.entries()){
     for(let t=0;t<path.len;t+=.783)leave(...path.at(t).at(0,0),j===0?4.117:j===1?3.18:j===9?3.524:2.586)
  }
+ // Only the footprints of the two worn patches at the west landing.
+ if(X===-922)for(const rug of p.lakeRugs??[])leave(...rug);
  if(X< -922){
     function mow(x,z,w,d,a=0){
        const r=ceil(hypot(w,d)*.5)+1,u=cos(a),v=sin(a);
@@ -53,7 +58,8 @@ function soil(p,X=-922,Z=-866,dim=1024){
     mow(-947,-141,17.5,20.11);mow(-916.44,-162.9,6,4.5);
     mow(-991,-142,14.3,11.1);
  }
- for(let pr of p.props)if(pr.x< -120&&pr.x>=-884&&pr.z> -907&&pr.z<172&&(!pr.r||pr.r>1))leave(pr.x,pr.z,pr.r||hypot(pr.w,pr.d)*.57);
+ for(let pr of p.props)if(pr.x< -120&&pr.x>=-884&&pr.z> -907&&pr.z<172&&(!pr.r||pr.r>1))leave(pr.x,pr.z,pr.r||hypot(pr.w,pr.d)*.57,
+    pr.label==='码头围栏'&&abs(pr.x-landing.x)<5.1&&pr.w>30);
  leave(-366.854,-72.937,1.17);
  const tx=new T.DataTexture(raw,dim,dim,T.RGFormat);
  tx.minFilter=tx.magFilter=T.LinearFilter;tx.needsUpdate=true;return tx
@@ -159,4 +165,3 @@ export function pasture(p){
     patchInfo.value.x=n;g.instanceCount=n*n
  })
 }
-

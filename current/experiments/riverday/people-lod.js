@@ -54,11 +54,13 @@ export function seatedLod(root){
  root.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)small.push(o)});
  let close;
  return d=>{
-    const detail=d<14.72**2;
+    const detail=d<12.4**2;
     if(close!==detail){
        for(const part of bodies)part.visible=detail;
        distant.visible=!detail;close=detail
     }
-    for(const part of small)part.visible=d<23.8**2
+    // A saucer is only two centimetres thick. Keep the moving cup and
+    // the silhouette of a hat much longer than its thin white rim.
+    for(const part of small)part.visible=d<(part.name==='Nilo_Saucer'?10.6**2:23.8**2)
  }
 }
