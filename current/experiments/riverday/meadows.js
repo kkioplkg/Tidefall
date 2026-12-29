@@ -46,7 +46,9 @@ export function upland(x,z){
  const y=tidalHeight(x,z,h,gap);
  return reachStudy?northernLand(x,z,y):y
 }
+import {distantFields} from './distant-fields.js';
 export function prairie(p){
+ const farFields=distantFields(p);
  // Hedges, field margins and rushes grow on the triangulated surface,
  // including the irregular edge along the river. Query a short list of
  // strips rather than planting at an unrelated analytical height.
@@ -154,7 +156,9 @@ export function prairie(p){
     }]);
     geom.setIndex(ix);geom.computeVertexNormals();
     geom.computeBoundingSphere();geom.name='The open country';
-    p.add(geom,{role:'land',cast:false,layer:end<=-3400&&start>=-8250})
+    const rim=end<=-3400&&start>=-8250;
+    const mesh=p.add(geom,{role:'land',cast:false,layer:rim});
+    if(reachStudy&&rim)farFields.add(mesh,r,ds,s,end)
  }
  let edgeFn;
  for(let s of [-1,1]){
@@ -226,6 +230,6 @@ export function prairie(p){
        lookup.get(j).push(slice)
     }
  }
- stitch();
+ stitch();farFields.finish();
  p.add(slope,{role:'land',cast:false,layer:false})
 }

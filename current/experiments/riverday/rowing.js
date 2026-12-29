@@ -1,15 +1,16 @@
 // The lake is in the walking world. Only the hull has hydrodynamic
 // motion. The eye can look around independently of the two oars.
-import {local,dusk,area,drift,ease,clamp} from './weather.js';
+import {local,area,drift,ease,clamp} from './weather.js';
 import {startAt,clearAt,launch,atPontoon,openLake} from './slipway.js';
 const {abs,sin,cos,max,min,hypot,atan2,floor,ceil,exp,PI}=Math;
 const tau=2*PI;
 const delta=(a,b)=>atan2(sin(b-a),cos(b-a));
 const [x0,z0]=startAt,[cx,cz]=clearAt;
 const day=t=>floor(t/1440);
+export const lastOar=19*60+45;
 function closure(g,x,z){
  const t=g.clock.t,m=local(t);
- if(m<360||m>=dusk-14)return '清晨六点借艇，傍晚六点五十三分收桨。';
+ if(m<360||m>=lastOar)return '清晨六点借艇，晚上七点四十五分收桨。';
  if(g.calendar.sample(t,area(x,z),drift(x,z)).storm)return '雷雨过境，等雷声远了再出发。';
  return ''
 }

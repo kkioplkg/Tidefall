@@ -137,7 +137,7 @@ export function interior(q){
  f.trim(0,.012,.428,1.941,.027,.048,brass,bronze);
  f.light(0,2.538,.437,1.778,3.739,0xffd897,all,true);
  a.light(-5.11,2.685,-9.744,1.981,4.227,0xffcd89);
- b.light(-4.693,2.392,-1.396,1.677,3.742,0xffd188)
+ b.light(-4.693,2.171,-1.832,.422,2.725,0xffbc77)
 }
 
 // A shallow timber bay rises out of the old shopfront, below the cornice.

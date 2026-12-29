@@ -50,6 +50,12 @@
 
 ![第三张桌](WO-09/inn-third-1380.jpg)
 
+## 再晚一点还艇
+
+[两人一桌](WO-09b/inn-pair-blue.jpg) · [长廊上的朋友](WO-09b/skiff-friends-fair.jpg) · [船头的蓝调](WO-09b/ride-bow-blue.jpg) · [画面对照与水面测试](WO-09b/notes.md)
+
+![镜湖 19:29](WO-09b/ride-astern-blue.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

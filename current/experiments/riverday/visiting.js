@@ -83,7 +83,8 @@ export function visitor(p,n){
     const a=makeGuest(T),[c,h,w,y,key]=looks[n%looks.length];
     const root=a.root,head=root.getObjectByName('Head');
     tailored(root.getObjectByName('Nilo_Coat'),linear(c),linear(h));
-    root.scale.set(w,y,1);
+    root.scale.set(w,1,1);
+    head.scale.set(1/y,y,1);
     const d=new Draw('Hair and glasses');
     hairdo(d,key,h);
     p.add(d,{parent:head,layer:false,role:'visitor',cast:false});

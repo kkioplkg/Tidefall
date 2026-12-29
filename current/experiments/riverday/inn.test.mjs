@@ -46,7 +46,7 @@ try{
     function count(m){
        draw(r.view(),m,t);
        const n=g.inn.diners.filter(s=>s.root.visible).length;
-       return [m,n,g.inn.clearing.present({m}),g.inn.clock]
+       return [m,n,g.inn.pairs.filter(s=>s.root.visible).length,g.inn.clearing.present({m}),g.inn.clock]
     }
     const clothes=g.inn.diners.map(({root})=>root.getObjectByName('Nilo_Coat').geometry.attributes.color);
     check(new Set(clothes).size===6,'shared coat palette');
@@ -94,7 +94,7 @@ try{
     report.snapshots.push({key,...a})
  }
  console.log(JSON.stringify(data));
- assert.deepEqual(data.schedule,[[720,3,false,722],[1169,6,false,1171],[1390,1,true,1392],[1425,0,true,1427]]);
+ assert.deepEqual(data.schedule,[[720,3,0,false,722],[1169,6,2,false,1171],[1390,1,0,true,1392],[1425,0,0,true,1427]]);
  assert(data.highest<.18);
  assert.deepEqual(report.issues,[])
 }finally{await finish()}

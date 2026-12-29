@@ -4,7 +4,7 @@ import {frame,wood,bronze,slate,cloth,porcelain} from './mesh.js';
 import {building,part,neighbour,brass,ink,paper} from './streetkit.js';
 import {bench,pot} from './belongings.js';
 import {session} from './parade.js';
-import {makeGuest} from '../../migration/People/CafeGuest.mjs';
+import {visitor} from './visiting.js';
 import {timber as K,launch as J,deckLevel} from './slipway.js';
 import {floatBoats,names,racks} from './lake-boats.js';
 const {abs,PI,hypot,sin,cos}=Math;
@@ -229,7 +229,7 @@ function hut(q){
  const plaque=h.sub(.365,-1.873);
  plaque.trim(0,2.093,0,1.879,.636,.117,hull,wood);
  plaque.type(0,2.144,.076,'HELP  YOURSELF',.157,1.725,{color:paper});
- plaque.type(0,1.924,.076,'BACK  BY  DUSK',.122,1.524,{color:0xf9ce83});
+ plaque.type(0,1.924,.076,'06.00  /  19.45',.122,1.524,{color:0xf9ce83});
  h.trim(.414,2.476,-1.672,1.282,.112,.227,brass,bronze);
  for(let k of [-.49,.49])h.trim(.414+k,2.486,-1.813,.029,.041,.272,iron,49);
  h.bulb(.414,2.398,-1.68,1.06,.024,.059,day,0xffdda3);
@@ -246,7 +246,7 @@ function hut(q){
  q.story(x+.45,-.667,'翻开船屋的登记簿',(kept,say)=>{
     kept.ledger=true;
     say(kept.rowed?'01　MINNOW　　已归还。有人在上一行留了句话，“近岸会听见桨声，到湖心就只剩风了。”':
-       '自取，天黑前还。拿一枚铜筹沿长廊往前走，栈台左侧是 01 号。六点开始借艇，雷雨时歇业。',6890)
+       '自取，06:00 到 19:45。拿一枚铜筹沿长廊走到栈台，左侧是 01 号。雷雨时歇业。',6890)
  },1.995).zone='boatshed'
 }
 
@@ -310,13 +310,21 @@ function shelter(q){
     person.horizon=237;
     group.push(present)
  };
- session(g,makeGuest,q.sub(2.366,-1.611).F,{y:K.h+.013,present:daily,offset:.71,light:.175});
+ // Two neighbours came for the lake, bringing cups for the hinged shelf.
+ const shelf=q.sub(2.374,-1.004);
+ shelf.trim(0,.741,0,2.165,.041,.322,slat,wood);
+ for(let s of [-1,1]){
+    shelf.trim(s*.927,.372,0,.049,.748,.068,hull,49);
+    shelf.line([s*.923,.419,0],[s*.586,.74,0],.018,brass,bronze,5);
+    const a=q.sub(2.366+.406*s,-1.611,-.239*s);
+    session(g,visitor(g,s<0?1:6),a.F,{y:K.h+.014,present:daily,offset:s<0?.71:12.382,light:.179})
+ }
+ shelf.stop(0,0,2.171,.328,'长凳茶架');
  member(-25.631,1.564,-.347,'reader',daily);
  member(-5.812,1.719,.371,'elder',wet);
  member(-4.835,1.467,-1.253,'neighbour',wet);
  member(9.77,-1.058,2.368,'reader',wet);
- member(24.811,1.61,-.521,'neighbour',wet);
- g.shedVisitors=t=>+daily(t)+group.filter(fn=>fn(t)).length
+ g.shedVisitors=t=>2*Number(daily(t))+group.filter(fn=>fn(t)).length
 }
 export function lakeHouse(p){
  const set=building(p,frame(K.x,K.z,K.a),'skiff','old',K.h),q=part(set);

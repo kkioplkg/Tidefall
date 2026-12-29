@@ -4,6 +4,7 @@ import {Draw} from './mesh.js';
 import {pools} from './meadows.js';
 import {shelfSurvey,seaSurface} from './tide.js';
 import {bankHeight} from './reserve.js';
+import {receivers} from './water-visibility.js';
 import {gauge} from './layout.js';
 import {atmosphere} from './light.js';
 import {outerShadow} from './horizon.js';
@@ -182,14 +183,15 @@ export function water(o){
  const buffer=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,depthBuffer:true});
  const reflected=new T.PerspectiveCamera();
  const matrix=new T.Matrix4();
- const g=new Draw('Linn · river');
+ const g=new Draw('Linn · river'),waterView=receivers();
+ const sheet=(points,col)=>{waterView.add(points);g.polygon(points,col)};
  for(let i=1;i<gauge.length;i++){
     const [z,l,r]=gauge[i-1],[b,L,R]=gauge[i];
     if(windStudy&&z>=7419)continue;
     // Far from the quays the sloped meadow crosses the water plane.
     // Continue the river sheet under the bank to avoid holes in that seam.
     const a=z< -374||z>=1827?236:0;
-    g.polygon([[l-a,0,-z],[r+a,0,-z],[R+a,0,-b],[L-a,0,-b]],0xffffff)
+    sheet([[l-a,0,-z],[r+a,0,-z],[R+a,0,-b],[L-a,0,-b]],0xffffff)
  }
  // Continue the same sheet of water under the shallow lakes. Land
  // between them occludes it, tributaries can meet without a colour seam.
@@ -197,13 +199,13 @@ export function water(o){
     const S=43+Math.ceil(r/15);
     for(let i=0;i<S;i++){
        const A=z+r*(1-2*i/S),B=z+r*(1-2*(i+1)/S);
-       g.polygon([[x-r,0,A],[x+r,0,A],[x+r,0,B],[x-r,0,B]],0xffffff)
+       sheet([[x-r,0,A],[x+r,0,A],[x+r,0,B],[x-r,0,B]],0xffffff)
     }
  }
  // A 64 KiB sampler, computed once. No terrain queries on the GPU.
- if(reachStudy)g.polygon([[-1630,0,-2151],[266,0,-2151],[266,0,-2921],[-1630,0,-2921]],0xffffff);
+ if(reachStudy)sheet([[-1630,0,-2151],[266,0,-2151],[266,0,-2921],[-1630,0,-2921]],0xffffff);
  for(let z=-2920;z>(windStudy?-12300:-9670);z-=294){
-    g.polygon([[-15000,0,z],[9360,0,z],[9360,0,z-294],[-15000,0,z-294]],0xffffff)
+    sheet([[-15000,0,z],[9360,0,z],[9360,0,z-294],[-15000,0,z-294]],0xffffff)
  }
  const depth=new Uint8Array(256*256);
  for(let j=0;j<256;j++)for(let i=0;i<256;i++){
@@ -220,23 +222,25 @@ export function water(o){
  surface.name='Linn · reflections';
  surface.renderOrder=15;
  scene.add(surface);
- let last=-1;
+ let last=-1,lastMinute=-Infinity;
  const up=new T.Vector3(0,1,0),v=new T.Vector3(),r=new T.Vector3();
  function mirror(q,t,quality,w,h,sphere=false){
     const hi=quality>=2,c=camera.position;
     camera.getWorldDirection(v);const view=1.22*Math.sin(camera.fov*.008727);
     const show=!o.sealed&&v.y<view&&c.y<590&&(sphere||v.z<.41||c.z<4.53||c.y<4.1);
-    mat.uniforms.showBanks.value=show?1:0;
-    if(!show)return;
+    mat.uniforms.showBanks.value=show?waterView.strength(camera,sphere):0;
+    if(!mat.uniforms.showBanks.value)return;
     const f=hi?.857:quality===1?.53:.341;
     const W=Math.round(w*f),H=Math.round(h*f);
     // Re-use a reflection only while the projected footprint still overlaps.
-    if(!hi&&t-last>=0&&t-last<(quality===0?.131:.079)&&buffer.width===W&&buffer.height===H
+    // A walk can pause or skip directly from golden hour to the night.
+    // A matching footprint alone would reflect the previous sky and buildings.
+    if(!hi&&Math.abs(q.t-lastMinute)<2&&t-last>=0&&t-last<(quality===0?.131:.079)&&buffer.width===W&&buffer.height===H
       &&Math.abs(reflected.rotation.y-camera.rotation.y)<.046
       &&Math.abs(reflected.rotation.x+camera.rotation.x)<.044
       &&Math.abs(reflected.position.x-c.x)+Math.abs(reflected.position.z-c.z)<.74
       &&Math.abs(reflected.position.y+c.y)<.37)return;
-    last=t;buffer.setSize(W,H);mat.uniforms.sampleSize.value.set(1/W,1/H);
+    last=t;lastMinute=q.t;buffer.setSize(W,H);mat.uniforms.sampleSize.value.set(1/W,1/H);
     reflected.copy(camera,true);reflected._reversedDepth=camera.reversedDepth;
     reflected.position.y=-c.y;
     reflected.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ');

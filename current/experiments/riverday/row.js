@@ -1,7 +1,7 @@
 // Street fronts are laid out in metres along the pavement. Primary façades
 // have recesses, sashes and a shop bay with room behind it. Rear tenements
 // reuse the roof and chimney grammar without duplicating the joinery.
-import {Draw,linear,frame,oct,rng,solid,edgeLoop,expand,belt,loft,shop,satin,bronze,glow,plant,timber,cloth,wood,shingle,slate,brick,lime,rect,mix,oct as octagon,glass,grass} from './mesh.js';
+import {Draw,linear,frame,oct,rng,solid,edgeLoop,expand,belt,loft,shop,satin,gypsum,bronze,glow,plant,timber,cloth,wood,shingle,slate,brick,lime,rect,mix,oct as octagon,glass,grass} from './mesh.js';
 import {arc,disk,bow,strand,irisMark} from '../highline/garden/mould.js';
 import {guesthouse} from './inn.js';
 import {fitHome,sillLife,counterCase} from './window-rooms.js';
@@ -108,6 +108,22 @@ function windowBay(q,level,i,u,arch=false,rail=false){
  const side=(x,Y,z,a,b,c,C,k=0)=>F.box(g,x,Y,z,a,b,c,C,k);
  // Recesses are actual cuts in the front wall. Stone returns keep the
  // divisions thick from the long grazing view along the river.
+ if(publicRoom){
+    // Gypsum lining and oak reveals face the tea room. The exterior
+    // stone blocks stop at the inner edge of each actual opening.
+    const W=bay?bw-.678:w,low=bay?y:lo,high=bay?y+3.086:hi;
+    const C=0xe1d1b9,oak=0x72482e;
+    for(let s of [-1,1]){
+       front(u+s*(W+bw)*.25,y+H*.5,-.394,(bw-W)*.5+.003,H,.061,C,gypsum);
+       front(u+s*W*.5,(low+high)*.5,-.304,.053,high-low,.283,oak,wood)
+    }
+    front(u,(high+y+H)*.5,-.394,W,y+H-high,.061,C,gypsum);
+    front(u,high-.028,-.331,W+.09,.052,.298,oak,wood);
+    if(!bay){
+       front(u,(low+y)*.5,-.394,W,low-y,.061,C,gypsum);
+       front(u,low+.02,-.382,W+.151,.069,.437,oak,wood)
+    }
+ }
  if(bay){
     // This opening continues above the pavement as an oriel.
     for(let s of [-1,1])side(u+s*(bw*.5-.17),y+H*.5,-.184,.344,H,.368,paint,kind);

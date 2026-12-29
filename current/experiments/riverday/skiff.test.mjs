@@ -59,13 +59,16 @@ try{
     walk(-2.387,.284);walk(6.716,.284);doIt('坐到');doIt('起身');
     walk(10.5,.284);walk(10.5,20.593);check(!r.shield,'out in the open');
     const slip={...p};
-    time.jump(1169);doIt('时间牌');check(!r.rowing,'dark');
+    time.jump(1185);doIt('时间牌');check(!r.rowing,'dark');
     time.jump(1116);doIt('解开');
     spell(202,0,1);const safe=r.save();
     check(safe.x===slip.x&&safe.z===slip.z,'saved on water');
     check(r.rowing&&p.place==='rowing','not out');
     r.fly();check(!r.airborne,'flight while rowing');
     spell(220,0,1);shot('astern');
+    time.jump(1169);spell(3,0,1);
+    check(!r.rowing.home,'can row at blue hour');shot('blue');
+    r.switchEye();shot('bowblue');r.switchEye();time.jump(1116);
     r.glance(1.372,.076);shot('broadside');
     const close=(a,b,d)=>aim(p.x+sin(a)*d,b,p.z+cos(a)*d,p.x,.788,p.z,51,.498);
     shot('pull',close(p.a,1.063,3.43));
@@ -84,7 +87,8 @@ try{
     check(!r.rowing&&p.x===slip.x&&p.z===slip.z&&p.place==='slip','moor');
     walk(10.5,.468);walk(10.5,20.593);
     doIt('解开');spell(732,0,1);
-    time.jump(1190);spell(3,0,1);
+    time.jump(1184.99);spell(3,0,1);check(!r.rowing.home,'last minute');
+    time.jump(1185);spell(3,0,1);
     check(r.rowing.home&&r.rowing.safe,'sunset');
     spell(12,1,1);check(r.rowing.home,'ignore controls after sunset');
     doIt('直接回到');check(!r.rowing&&p.place==='slip','fast return');
@@ -107,7 +111,7 @@ try{
  }
  console.log(JSON.stringify({walk:+data.length.toFixed(1),path:+data.path.toFixed(1),step:+data.highest.toFixed(3),distance:+data.outward.toFixed(1),photos:shots.length,events:data.events.length,people:data.people,water:route.length,outside:outside.slice(0,2).map(q=>localPier(...q))}));
  assert.equal(outside.length,0);
- assert.deepEqual(data.people,[2,6,0]);
+ assert.deepEqual(data.people,[3,6,0]);
  assert(data.highest<.18);
  assert.deepEqual(report.issues,[])
 }finally{await finish()}

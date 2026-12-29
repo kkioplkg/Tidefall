@@ -115,7 +115,7 @@ function atTable(q,i,meal){
  top(t,meal);
  const a=t.sub(0,-.724,0),b=t.sub(.01,.739,PI);
  chair(a,green);chair(b,i%2?rust:green);
- if(i===1||i===3)b.sit(0,0,meal?'在玛戈等朋友':'坐下来喝杯花茶',0,-.247);
+ if(i===1||!meal&&i===3)b.sit(0,0,meal?'在玛戈等朋友':'坐下来喝杯花茶',0,-.247);
  if(meal){
     for(let s of [-1,1]){
        const f=t.sub(.016,s*.251,0,tabletop);
@@ -140,6 +140,12 @@ function atTable(q,i,meal){
     const present=clock=>meal?diners(clock.m,i):within(clock.m,[8.75,20.534]);
     const c=session(q.p,visitor(q.p,meal?i:6),a.F,{cut:28,y:a.Y,light:.217,offset:1.88+i*3.322,present});
     if(meal)q.p.inn.diners.push({root:c.root,present})
+ }
+ if(meal&&(i===3||i===4)){
+    const present=t=>t.m>=1050&&t.m<1390;
+    const pal=session(q.p,visitor(q.p,i===3?0:2),b.F,{cut:28,y:b.Y+.009,
+       light:.216,offset:i===3?7.655:3.245,present});
+    q.p.inn.pairs.push({table:i,root:pal.root,present})
  }
  pendant(q,0,.029,meal?3.513:3.193,meal?service:tea,i%2?spruce:rust)
 }
@@ -191,7 +197,7 @@ function kitchen(q){
  for(let i=0;i<7;i++)desk(f.sub(1.824+.166*i,.208,0,1.093),'cup');
  pot(f,-1.994,1.095,.248,.127);
  f.story(-2.303,.393,'看看今天的手写菜单',(_,say)=>say('芹菜浓汤、柠檬煎鳎鱼、梨挞。最下一行的玫瑰茶又添上了。',5920),1.312);
- neighbour(f,-.283,-1.717,.069,'reader',{offset:1.228,hours:[11,23+10/60],shelter:true,range:25,fill:1.9});
+ neighbour(f,-.283,-1.717,.069,'reader',{offset:1.228,present:t=>t.m>=660&&t.m<1390,shelter:true,range:25,fill:1.9});
  const clearing=neighbour(f,1.706,.835,-2.64,'neighbour',{offset:4.239,hours:[23+10/60,23.879],shelter:true,range:26,fill:2});
  q.p.inn.clearing=clearing;
  const h=q.sub(-2.893,-2.114,PI/2);
@@ -312,7 +318,7 @@ function guest(q){
  night.trim(0,.307,0,.686,.631,.584,spruce,wood);
  night.trim(0,.636,0,.704,.069,.649,oak,wood);
  night.stop(0,0,.681,.583,'床头柜');
- lamp(night,-.038,.671,.051,[17.5,23.25]);
+ lamp(night,-.038,.671,.051,[17.5,23.25],0xc48754,.429);
  const f=q.sub(-1.644,-.778,PI);
  f.trim(0,.724,0,1.522,.068,.591,oak,wood);
  for(let s of [-1,1])for(let t of [-1,1])f.trim(s*.666,.358,.219*t,.051,.709,.054,dark,wood);
@@ -332,7 +338,7 @@ function guest(q){
     q.trim(-1.666+s*(.926-i*.052),1.646,-.473-.056*sin(i*2.37),.071,2.646,.053,i%2?0x386863:0x558379,cloth);
  q.trim(-1.69,.012,-2.557,1.904,.023,2.427,0x9a563d,cloth);
  for(let s of [-1,1])q.trim(-1.69,.029,-2.557+1.075*s,1.882,.012,.049,paper,cloth);
- q.light(-2.027,2.734,-1.271,3.112,3.897,0xffd993,[6,23.25]);
+ q.light(-2.027,2.529,-2.112,.813,2.95,0xffbf75,[6,22.25]);
  const r=q.sub(-2.775,-4.039);
  r.trim(0,.552,.004,.741,.05,.541,oak,wood);
  for(let i of [-1,1])r.trim(i*.284,.271,0,.053,.536,.447,dark,wood);
@@ -341,7 +347,7 @@ function guest(q){
 }
 
 export function guesthouse(p,F,w,d){
- const inn=p.inn=Object.assign(floorplan(F,w,d),{marks:contacts(p,'aurora'),diners:[],tables:tables.map(([x,z])=>F.at(x,z)),levels});
+ const inn=p.inn=Object.assign(floorplan(F,w,d),{marks:contacts(p,'aurora'),diners:[],pairs:[],tables:tables.map(([x,z])=>F.at(x,z)),levels});
  const b=building(p,F,'aurora','old',levels[0]);
  p.stories??=[];
  function make(n,build){
