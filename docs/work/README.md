@@ -70,6 +70,10 @@
 
 [白榆、红砖和树池](WO-12/notes.md) · [镜湖边的桦树](WO-12/silver-bark-fair.jpg) · [风里的小路](WO-12/tread-west-fair.jpg)
 
+## 走到水面上
+
+[旧港的三道石阶与新城的渡口](WO-12b/notes.md) · [第三道石阶的傍晚](WO-12b/steps-spire-blue.jpg) · [坐在木台上](WO-12b/dune-tea-fair.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

@@ -287,7 +287,7 @@ void main(){
           a*=.898+.209*n-.074*abs(sin(uv.y*7.+.0442*uv.x+n));
        }
      }
-     if(m>=64.&&m<=69.){
+     if(m>=64.&&m<=69.||m==71.){
        // Address each brick in the frame of its street. This keeps the
        // courses continuous through the bend without stretching a map.
        bool sett=m==68.;
@@ -299,7 +299,7 @@ void main(){
           a*=.796+.39*noise+(.44*grains-.174)*(1.-s01(5.,41.,d));
        }else{
           vec2 pitch=sett?vec2(.138,.094):old?vec2(.241,.119):
-                     m==64.?vec2(1.131,.369):m==67.?vec2(.6,1.2):vec2(.532,.436);
+                     m==64.||m==71.?vec2(1.131,.369):m==67.?vec2(.6,1.2):vec2(.532,.436);
           vec2 cell=uv/pitch;
           vec2 id=floor(cell),grid=fract(cell),delta=fwidth(uv)/pitch;
           if(old){
@@ -329,6 +329,15 @@ void main(){
           if(old)a.r*=1.+fade*.142*(h1(id+16.474)-.518);
           a*=1.+fade*(.172*(cut+face-1.)-(m==64.?.694:.519)*(1.-face));
        }
+     }
+     if(m==71.&&d<82.){
+        vec2 onWall=P.xz+P.y*vec2(.622,.117);
+        float fuzz=riverNoise(onWall*6.132);
+        float grain=stonenoise(onWall*57.);
+        float bloom=.21*grain+.5*fuzz+.29*stonenoise(P.xz*1.46);
+        float moss=s01(.382,.644,bloom+.231*(1.-P.y));
+        float edge=1.-s01(.601,1.411,P.y+fuzz*.366);
+        a=mix(a*(1.-edge*.134),vec3(.102,.113,.033)*(.451+grain),moss*edge*.846);
      }
      if(m==70.&&d<87.){
         // Narrow fissures follow the growing axis of the trunk.

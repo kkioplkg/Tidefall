@@ -3,6 +3,7 @@ import {strandY,strandZone} from './strand.js';
 import {bankHeight,margin,pavilion} from './reserve.js';
 import {road,eye,bandstand as B,home as H,iris as I,meridian as M,link,banks,originWidth,route} from './layout.js';
 import {inFarm,packing,market,yard} from './farm-plan.js';
+import {bankFloor} from './bank-plan.js';
 import {access} from './slipway.js';
 import {inSuite,inArcade} from './east-plan.js';
 import {crownHouse,deck,rooftop} from './meridian.js';
@@ -152,7 +153,9 @@ export function street(g){
     if(x<=w&&strandZone(-z)&&w-x<12.39){
        y=strandY(-z,w-x);if(y<.704)return barrier('水边')
     }
-    if(x>w-.854&&x<e+.854){
+    const bank=bankFloor(x,z,r);
+    if(bank)[kind,y]=bank;
+    else if(x>w-.854&&x<e+.854){
        if(z>.119+r+.062&&z<originWidth-.181-r-.062){
           kind='rail'
        }else{
@@ -240,6 +243,9 @@ export function neighbourhood(p){
  if(place==='stall')return ['晴棚 · 路边自取摊','SUNNYBANK   /   STALL'];
  if(place==='packing')return ['晴棚 · 一号温室','SUNNYBANK   /   01'];
  if(place==='sunnybank')return ['晴棚农场','SUNNYBANK'];
+ if(place==='oldsteps')return ['旧港石阶','LINN   /   WATER STAIRS'];
+ if(place==='quaywalk')return z< -980?['新城渡口 · 眺台','DUNE   /   UPPER']:['柳岸码头','WILLOW   /   QUAY'];
+ if(place==='lowbank')return ['新城渡口 · 水边','DUNE   /   BY THE RIVER'];
  if(place==='margot')return ['玛戈餐馆','MARGOT   /   G'];
  if(place==='innstairs')return ['旅店 · 木楼梯','AURORA   /   INN'];
  if(place==='aurora')return ['河畔旅店 · 茶室','AURORA   /   II'];

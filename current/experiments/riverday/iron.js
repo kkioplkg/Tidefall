@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Draw,linear,chord,frame,pave,slate,bronze,glow,wood,brick,C,capsule,oct,solid} from './mesh.js';
 import {reachEdge,strandZone} from './strand.js';
+import {bankGates} from './bank-plan.js';
 import {piers} from './channelrun.js';
 import {gauge,road,link,banks,originWidth} from './layout.js';
 const {PI,sin,cos,hypot,min,max,abs,ceil,floor,round,atan2}=Math;
@@ -115,7 +116,7 @@ export function railing(ctx){
           thin.truss(f.p(u,a+.048),f.p(d,prev+.048),.259,.152,0x908273,slate);
           thin.truss(f.p(u,a+.107),f.p(d,prev+.107),.277,.063,0xbaa288,slate);
        }
-       const h=iris?1.352:1.104;
+       const h=iris?1.352:options.quay?1.05:1.104;
        for(let y0 of [.283,h]){
          thin.truss(f.p(d,prev+y0),f.p(u,a+y0),y0===h?.074:.048,y0===h?(iris?.031:.039):.031,black);
        }
@@ -123,7 +124,7 @@ export function railing(ctx){
        for(let j=0;j<pieces;j++){
           const s=d+run*j/pieces,t=s+.5*run/pieces;
           const [X,Z]=f.at(s);
-          if(j)put(iris?0:3,X,height(s),Z,f.a,iris?1:1.112);
+          if(j)put(iris?0:3,X,height(s),Z,f.a,iris?1:options.quay?1.056:1.112);
           if(iris){
              let [x,z]=f.at(t);
              put(1,x,height(t),z,f.a)
@@ -151,6 +152,13 @@ export function railing(ctx){
               if(z>=176.9&&Z<385.46)return;
               join(f,s,e,{lamp:0,interval:3.26,height:t=>reachEdge(z+(Z-z)*t/f.len)})
            }else join(f,s,e,{lamp:6,interval:3.26})
+       }
+       const shore=j&&bankGates.find(q=>q.seg===z);
+       if(shore){
+          const {from,to}=shore;
+          join(f,0,from,{interval:3.26,lamp:6,quay:true});
+          join(f,to,f.len,{interval:3.26,quay:true});
+          continue
        }
        const slip=j&&piers.find(q=>q.seg===z);
        if(slip){
