@@ -414,7 +414,7 @@ export function foglight(p){
  houseDoor(p);
  for(let [x,z,m] of [[61.99,45.137,.917],[88.628,15.48,1.093]]){
     const tree=q.sub(CX-x,north-z);
-    treeGrate(tree,1.051);p.elm.add(x,z,m,3,tree.Y+.083,1.079);
+    treeGrate(tree,1.051);p.elm.add(x,z,m,3,tree.Y+.083,1.079,x>80?.841:1);
     p.gardens.take(x,z,3.173)
  }
  bench(q.sub(CX-64.81,north-41.909,PI*.5),{sit:'坐在柳树下看对岸'});

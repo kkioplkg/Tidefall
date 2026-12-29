@@ -3,6 +3,7 @@
 // reuse the roof and chimney grammar without duplicating the joinery.
 import {Draw,linear,frame,oct,rng,solid,edgeLoop,expand,belt,loft,shop,satin,bronze,glow,plant,timber,cloth,wood,shingle,slate,brick,lime,rect,mix,oct as octagon,glass,grass} from './mesh.js';
 import {arc,disk,bow,strand,irisMark} from '../highline/garden/mould.js';
+import {guesthouse} from './inn.js';
 import {fitHome,sillLife,counterCase} from './window-rooms.js';
 import {address,windowPlan} from './room-plan.js';
 import {business,part,skins as palette} from './streetkit.js';
@@ -95,21 +96,32 @@ function windowBay(q,level,i,u,arch=false,rail=false){
  const plan=windowPlan(q.block,level,i);
  const real=q.fitted&&level===0;
  const inventory=q.p.windowStock;
+ const publicRoom=q.inn&&(level===0||i<2);
+ const bay=q.inn&&level===0&&i===2;
+ if(!publicRoom){
  inventory.upper.push({name:q.name,group:q.street,level,column:i,kind:plan.kind,
     rank:plan.rank,hours:plan.hours,real,code:plan.code});
  if(real)fitHome(q,plan,u,lo,w,h,rail);
  else sillLife(q,plan,u,lo,w,h,rail);
+ }
  const front=(x,Y,z,a,b,c,C,k=0)=>F.box(j,x,Y,z,a,b,c,C,k);
  const side=(x,Y,z,a,b,c,C,k=0)=>F.box(g,x,Y,z,a,b,c,C,k);
  // Recesses are actual cuts in the front wall. Stone returns keep the
  // divisions thick from the long grazing view along the river.
+ if(bay){
+    // This opening continues above the pavement as an oriel.
+    for(let s of [-1,1])side(u+s*(bw*.5-.17),y+H*.5,-.184,.344,H,.368,paint,kind);
+    side(u,y+3.37,-.184,bw-.653,.554,.368,paint,kind);
+    return
+ }
  const remain=(bw-w)*.5;
  for(let s of [-1,1])side(u+s*(w+remain)*.5,y+H*.5,-.184,remain+.009,H,.368,paint,kind);
  side(u,(hi+y+H)*.5,-.184,w,y+H-hi,.368,paint,kind);
  side(u,(lo+y)*.5,-.184,w,lo-y,.368,paint,kind);
  const at=(x,y)=>F.p(x,y,-.152);
  const proxy=real?q.distant:g;
- proxy.polygon([at(l,lo),at(r,lo),at(r,hi),at(l,hi)],0x41413b,shop,plan.code,[[0,0],[1,0],[1,1],[0,1]]);
+ if(publicRoom)q.screen.polygon([at(l,lo),at(r,lo),at(r,hi),at(l,hi)],0xa4adac,35);
+ else proxy.polygon([at(l,lo),at(r,lo),at(r,hi),at(l,hi)],0x41413b,shop,plan.code,[[0,0],[1,0],[1,1],[0,1]]);
  front(u,yh,-.076,.061,h,.119,marble);
  front(u,hi-h*.32,-.062,w,.054,.123,marble);
  front(u,lo-.059,.022,w+.374,.156,.48,trim);
@@ -168,16 +180,17 @@ function establish(q){
  const hours=name==='Margot'?[6,23.75]:terms[q.block%terms.length];
  const shopSeed=business(hours);
  const showroom=part({p:q.p,F,Y:A,K:palette.old,tag:'linn',shell:g,detail:joint,tiny:d,glass:q.screen});
- row(0,A+G*.5,-depth-.12,w,G,.267,mix(ink,0xb66b44,.31),wood);
- row(0,A+.078,-1.59,w,.165,3.416,stone,slate);
+ if(!q.inn)row(0,A+G*.5,-depth-.12,w,G,.267,mix(ink,0xb66b44,.31),wood);
+ if(!q.inn)row(0,A+.078,-1.59,w,.165,3.416,stone,slate);
  row(0,B-.347,-1.282,w,.691,3.982,ink);
- row(0,B-.075,.168,w+.339,.215,.661,trim);
+ row(0,B-(q.inn?.112:.075),.168,w+.339,.215,.661,trim);
  row(0,B-.671,.144,w+.18,.084,.403,brass,bronze);
  const entry=floor((bays-1)*.5);
  for(let i=0;i<bays;i++){
     const x=lo+run*(i+.5),door=i===entry;
     const W=run-.448,H=door?2.918:2.42,Y=door?A+1.537:A+1.896;
-    row(x+run*.5,A+.449*G,-1.387,.389,G*.917,3.415,trim,lime);
+    if(q.inn)row(x+run*.5,A+.449*G,-.038,.389,G*.917,.706,trim,lime);
+    else row(x+run*.5,A+.449*G,-1.387,.389,G*.917,3.415,trim,lime);
     if(i===0)row(x-run*.5+.029,A+.447*G,-1.421,.362,G*.92,3.397,trim,lime);
     for(let s of [-1,1]){
        const a=x+(run*.5-.171)*s;
@@ -197,7 +210,7 @@ function establish(q){
        row(x,A+.673,-.349,run-.291,.103,.984,brass,bronze);
        row(x,A+2.061,-.032,.092,2.813,.176,ink);
        row(x,A+3.09,-.036,run-.23,.109,.156,ink)
-    }else{
+    }else if(!q.inn){
        for(let j of [-1,1]){
           const a=x+j*.407;
           row(a,A+.417,-.1,.826,.711,.152,ink);
@@ -207,16 +220,16 @@ function establish(q){
        }
     }
     let at=(a,y)=>F.p(a,y,-.172);
-    q.screen.polygon([at(x-W/2,Y-H/2),at(x+W/2,Y-H/2),at(x+W/2,Y+H/2),at(x-W/2,Y+H/2)],0x51636a,13);
+    if(!q.inn||!door)q.screen.polygon([at(x-W/2,Y-H/2),at(x+W/2,Y-H/2),at(x+W/2,Y+H/2),at(x-W/2,Y+H/2)],0x51636a,q.inn?35:13);
     const kind=name==='Margot'?[4,3,3,1][i%4]:(q.block+i*3)%5;
     const active=q.fitted&&!door;
     const lampX=door?.169:.581;
-    showroom.bulb(x,2.958,-1.611,W*lampX,.042,.136,hours,0xffdc9e,g,.894);
-    q.p.streetLights.push([...F.p(x,A+2.613,-1.495),0xffc587,4.448,door?1.843:3.016,1,0,shopSeed]);
+    if(!q.inn)showroom.bulb(x,2.958,-1.611,W*lampX,.042,.136,hours,0xffdc9e,g,.894);
+    if(!q.inn)q.p.streetLights.push([...F.p(x,A+2.613,-1.495),0xffc587,4.448,door?1.843:3.016,1,0,shopSeed]);
     if(!door){
-       q.p.windowStock.ground.push({name,group:q.street,column:i,kind});
-       if(active)counterCase(q,x,W,kind,hours);
-       else{
+       if(!q.inn)q.p.windowStock.ground.push({name,group:q.street,column:i,kind});
+       if(active&&!q.inn)counterCase(q,x,W,kind,hours);
+       else if(!active){
           row(x,A+.621,-1.176,W*.71,1.091,.622,oak,wood);
           row(x,A+1.202,-1.176,W*.73,.073,.678,marble);
           for(let j=0;j<7;j++){
@@ -280,13 +293,22 @@ export function house(set,F,w,e,type,mode,i,depth=15.634,name=shops[i%shops.leng
  const superstructure=type===2||type===0||type===7;
  q.bw=bw;
  q.block=address(F);
+ q.inn=q.street==='Water court'&&name==='Margot';
  q.fitted=/^(Water court|Dyers|Bank|Press|Pavilion|Whitby|Yard|School Lane|Parade )/.test(q.street);
  p.windowStock??={ground:[],upper:[]};
  // Rear flats have separate windows and their own chimney stacks.
- F.box(g,0,(top+road)*.5,-depth*.5-1.6369,w-.02,top-road,depth-3.213,wall,loft);
+ if(q.inn){
+    const rear=10.573;
+    F.box(g,0,(top+road)*.5,-(depth+rear)/2,w,top-road,depth-rear,wall,loft);
+    for(let s of [-1,1])F.box(g,(w*.5-.071)*s,(top+road)*.5,-6.948,.135,top-road,7.369,wall,k);
+    F.box(g,w*.247,first+H*1.5,-6.933,w*.493,H,7.38,wall,loft)
+ }else F.box(g,0,(top+road)*.5,-depth*.5-1.6369,w-.02,top-road,depth-3.213,wall,loft);
  const back=first+(q.fitted?H:0);
- if(top>back)F.box(g,0,(top+back)*.5,-1.91,w-.02,top-back,3.027,wall,k);
- if(q.fitted)for(let s of [-1,1])F.box(g,s*(w*.5-.069),first+H*.5,-1.836,.128,H,3.38,wall,k);
+ if(top>back&&!q.inn)F.box(g,0,(top+back)*.5,-1.91,w-.02,top-back,3.027,wall,k);
+ if(q.fitted){
+    if(q.inn)F.box(g,w*.247,first+H*1.5,-1.94,w*.493,H,3.044,wall,k);
+    for(let s of [-1,1])F.box(g,s*(w*.5-.069),first+(q.inn?H:H*.5),-1.836,.128,q.inn?H*2:H,3.38,wall,k);
+ }
  for(let s of [-1,1]){
     F.box(g,(w/2-.112)*s,(first+road)/2,-1.7,.209,first-road,3.48,wall,k);
     F.box(g,(w/2-.11)*s,(top+first)/2,.053,.246,top-first,.175,trim);
@@ -301,7 +323,13 @@ export function house(set,F,w,e,type,mode,i,depth=15.634,name=shops[i%shops.leng
           (superstructure&&level===1&&b===floor(bays/2));
        windowBay(q,level,b,u,a,rail)
     }
-    if(level===0||level===e-1||superstructure)
+    if(q.inn&&level===0){
+       for(let s of [-1,1]){
+          const a=s<0?-w*.5:bw-.356;
+          const b=s<0?.37:w*.5;
+          F.box(g,(a+b)/2,first+.061,.08,b-a,.188,.31,trim)
+       }
+    }else if(level===0||level===e-1||superstructure)
        F.box(g,0,first+level*H+.061,.08,w,.188,.31,trim);
  }
  if(superstructure)for(let j=0;j<bays*3;j++)F.box(joint,-.5*w+(j+.5)*w/(bays*3),top-.477,.117,.182,.34,.269,trim);
@@ -309,7 +337,8 @@ export function house(set,F,w,e,type,mode,i,depth=15.634,name=shops[i%shops.leng
  cottage(g,F,w,depth,top,mode%7===4?.06:3.013+rand()*1.731,type%4,q.pigment,rand,joint);
  establish(q);
  const n=top+5.43;
- place(p,F,-w*.5-.142,w*.5+.142,.468,-depth,name,n);
+ if(q.inn)guesthouse(p,F,w,depth);
+ else place(p,F,-w*.5-.142,w*.5+.142,.468,-depth,name,n);
  return top
 }
 function row(p,items,x,z,a,w0=0,group='Quay',i0=0){

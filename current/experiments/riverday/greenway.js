@@ -53,7 +53,9 @@ export function gardenPlan(p){
        const t=min(1,max(0,(x/z-.349)/.219));
        size*=.207+.793*t*t*(3.-2.*t);
     }
-    p.elm.add(x,z,size,kind,y,tone);
+    // The low crown by Margot leaves the upper bay visible from Willow.
+    const kept=x>89&&x<92&&z> -15&&z< -11?min(size,.376):size;
+    p.elm.add(x,z,kept,kind,y,tone);
     take(x,z,size*r,pit?.877:0);
     return true
  }
@@ -131,8 +133,11 @@ export function greenway(p){
     const [g,d]=zone(x,z);
     const lamp=(step%57.4<25&&type!==2)||R()<.209;
     if(lamp&&!lights.some(([u,v])=>(u-x)**2+(v-z)**2<141)){
-       pilot(p,g,d,F,type!==1&&z>-824);
-       lights.push([x,z])
+       // Stand this lantern a few paving slabs downstream, clear of
+       // the small lamp at the inn when the two are seen from Old Quay.
+       const f=x>89&&x<92&&z> -55&&z< -51?frame(x,z+2.769,F.a):F;
+       pilot(p,g,d,f,type!==1&&z>-824);
+       lights.push([f.x,f.z])
     }else if(sapling(x,z,.624+.223*R(),R()<.168||type===1&&R()<.513?1:2,1.132,true)){
        bed(g,d,F,type===1,step);canopies.push([x,z])
     }

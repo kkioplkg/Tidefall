@@ -110,6 +110,13 @@ export function street(g){
        kind=z< -3550?'coast':'field';return here
     }
     if(x< -1177||x>482||z< (reachStudy?-1827:-1726)||z>341)return barrier('边界');
+    if(x>102&&x<121&&z> -72&&z< -55&&g.inn){
+       const inside=g.inn.probe(x,z,height,r);
+       if(inside!==undefined){
+          if(!inside)return barrier('旅店墙柱');
+          kind=inside[0];return inside[1]
+       }
+    }
     const u=x-H.x,v=z-H.z;
     if(u>-7.4&&u<15.2&&v>-2.69&&v<14.1){
        if(walkhouse.pass(u,v)||abs(u-4.78)<.432&&v>=10.59&&v<=11.319){
@@ -224,6 +231,10 @@ export function neighbourhood(p){
  if(p.level==='cape')return [bankName,bankLabel];
  if(p.level==='glass')return ['金塔 · 环景厅','MERIDIAN   /   148'];
  if(p.level==='summit')return ['金塔 · 露天星台','MERIDIAN   /   ROOF'];
+ if(place==='margot')return ['玛戈餐馆','MARGOT   /   G'];
+ if(place==='innstairs')return ['旅店 · 木楼梯','AURORA   /   INN'];
+ if(place==='aurora')return ['河畔旅店 · 茶室','AURORA   /   II'];
+ if(place==='guestriver')return ['河畔旅店 · 03 室','AURORA   /   III'];
  if(place==='home')return ['柳岸公寓','WILLOW   /   2F'];
  if(place==='meridian')return ['金塔 · 滨河门厅','MERIDIAN   /   G'];
  if(place==='boatshed')return ['镜湖 · 船木长廊','THE BOAT SHED'];

@@ -37,6 +37,8 @@ void main(){
  }
  // The bookseller's L-shaped arcade shelters the reader, including the
  // return around the west wall. Above the eaves the rain is still visible.
+ if(d.x>104.84&&d.x<115.9&&d.z> -70.217&&d.z< -56.908&&d.y<14.58)f=1.;
+ if(d.x>103.66&&d.x<105.22&&abs(d.z+61.905)<1.38&&d.y<10.532)f=1.;
  if(d.x>66.57&&d.x<77.29&&d.z>22.79&&d.z<38.91&&d.y<6.91)f=1.;
  if(d.x>69.84&&d.x<77.29&&d.z>26.07&&d.z<38.91&&d.y<18.72)f=1.;
  if(d.y>grade)f=0.;

@@ -44,6 +44,12 @@
 
 ![在水上看金塔](WO-08/ride-astern-gold.jpg)
 
+## 河畔旅店
+
+[从家里看向那盏灯](WO-09/inn-terrace-1438.jpg) → [最后一桌](WO-09/inn-late-1401.jpg) → [窗边的明信片](WO-09/inn-letter-blue.jpg) · [如何走上楼与验收](WO-09/notes.md)
+
+![第三张桌](WO-09/inn-third-1380.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

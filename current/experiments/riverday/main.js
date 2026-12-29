@@ -209,7 +209,7 @@ function begin(){
     if(state==='title')return;
     if(wx.r.active){wx.r.stop();return}
     if(g.iris.book.state().focus){g.iris.book.release();return}
-    if(who.mode==='sit'){who.stand();return}
+    if(who.mode==='sit'||who.mode==='postcard'){who.stand();return}
     if(who.mode==='air'){who.fly();return}
     if(who.mode==='lift'||who.mode==='water'||who.mode==='rowing'){who.use();return}
     if(map.pin){map.cancel();return}

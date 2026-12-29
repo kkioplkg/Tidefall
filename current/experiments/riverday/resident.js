@@ -9,6 +9,7 @@ import {stops,ridePath} from './salon.js';
 import {fore} from './spires.js';
 import {opening} from './porches.js';
 import {piers,mooring,cruiseTime,stopNear,fromBow} from './channelrun.js';
+import {indoors} from './inn-plan.js';
 import {aim,rail} from './lens.js';
 const {abs,cos,sin,min,max,PI,hypot,ceil,round,sign,expm1,atan2}=Math;
 const turn=(a,b,k)=>a+atan2(sin(b-a),cos(b-a))*k;
@@ -19,6 +20,7 @@ export const marks=[
  marker('origin','旧港桥','出发点 · 铁栏杆边',{...rail}),
  marker('willow','柳岸公寓','新家 · 二层起居室',aim(85.301,H.y+eye,33.05,84.63,8.78,26.41,73,.59)),
  marker('pier','河边小径','面包店与咖啡桌',aim(87.729,road+eye,-48.4,102.75,6.21,-66.162,69,.84)),
+ marker('margot','河畔旅店','玛戈餐馆 · 进门左转上楼',aim(99.537,road+eye,-65.138,105.258,5.462,-65.156,66,.713)),
  marker('iris','鸢尾拱廊','花店与旧书店',aim(134.7,road+eye,-130.4,134.7,6.121,-144,69,.872)),
  marker('sonnet','十四行诗','窗边的立体书',aim(127.36,road+eye,-148.77,123.71,4.395,-149.89,67,.57)),
  marker('clock','河湾钟楼','报时池和棋桌',aim(7.813,road+eye,-622.74,14.998,11.631,-612.4,73,.748)),
@@ -101,10 +103,12 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     axisX=axisZ=delta=velocity=bounce=hop=run=0;walking=false
  }
  function stand(){
+    if(mode==='postcard'){g.inn.letter.show(false);mode='walk';stop();return}
     if(!seat)return;
     Object.assign(p,seat);seat=null;mode='walk';stop()
  }
  function clean(){
+    if(mode==='postcard')stand();
     paddle.release();
     shoulder.bail();
     if(voyage)g.ferry.park(voyage.out?0:1);
@@ -113,6 +117,10 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     g.iris.book.release();g.track.gate(0,0);transition=0
  }
  function place(q,level='street',h=floorOf(level)){
+    if(h===road&&level==='street'&&abs(q.y-eye-H.y)<.02&&abs(q.x-H.x)<15.2&&
+       abs(q.z-H.z)<14.1&&g.willow.allowed(q.x-H.x,q.z-H.z,.276))h=H.y;
+    if(h===road&&level==='street'&&q.y>6.5&&q.y<15&&q.x>103&&q.x<118&&
+       g.inn?.probe(q.x,q.z,q.y-eye,.263))h=q.y-eye;
     const hh=ground.probe(q.x,q.z,level,h);
     if(hh==null)return false;
     clean();
@@ -142,7 +150,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        Object.assign(p,flight);flight=outing=null;mode='walk';stop();notice('已回到起飞的位置。');return
     }
     stand();
-    if(p.place==='home'||p.place==='boatshed'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
+    if(indoors(p.place)||p.place==='home'||p.place==='boatshed'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
        notice('走到室外，再放出飞行相机。');return
     }
     flight={...p};mode='air';stop();
@@ -194,6 +202,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     notice('拖动环顾　·　E 或移动起身')
  }
  function glance(u,v){
+    if(mode==='postcard')return;
     g.iris.book.release();
     if(outing){
        outing.pan+=u;
@@ -206,10 +215,11 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     p.a+=u;p.b=clamp(p.b+v,-1.435,1.436);
  }
  function zoom(n){
+    if(mode==='postcard')return;
     if(outing){outing.zoom=clamp(n,19,86)/across(outing.t).fov;return}
     if(!lift&&!warp){g.iris.book.release();p.fov=clamp(n,19,86)}}
  function jump(){
-    if(!walk()||hop>0||velocity||inHome()||p.place==='books'||p.place==='stairs')return;
+    if(!walk()||hop>0||velocity||indoors(p.place)||inHome()||p.place==='books'||p.place==='stairs')return;
     velocity=3.979
  }
  function stopAt(){
@@ -251,6 +261,13 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(voyage)return option('直接靠岸　·　'+piers[voyage.out?1:0].name,ashore,'land');
     if(warp)return null;
     if(seat)return option('起身',stand,'stand');
+    if(mode==='postcard')return option('把明信片放回桌上',stand,'putback');
+    if(p.place==='aurora'){
+       const card=g.inn.letter;
+       if(dist(p,card.at.x,card.at.z)<1.922)return option('翻看窗边的明信片',()=>{
+          stop();shoulder.bail();mode='postcard';kept.postcard=true;card.show(true)
+       },'letter')
+    }
     if(outing)return option('接管飞行　·　J '+(outing.hold?'继续':'暂停')+'　·　F 返回',takeFlight,'takeflight');
     if(flight)return reachStudy?touchDown():null;
     const ask=paddle.prompt();
@@ -352,6 +369,10 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        }
        return
     }
+    if(mode==='postcard'){
+       if(u||v||y)stand();
+       else {g.inn.letter.advance(dt);return}
+    }
     if(seat&&(u||v||y))stand();
     if(seat)return;
     const speed=flight?(fast?131:35.6):(fast?7.26:stealth?1.38:3.418);
@@ -386,6 +407,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     p.y=p.h+eye+hop+bounce
  }
  function view(){
+    if(mode==='postcard')return g.inn.letter.view();
     if(paddle.active())return paddle.view();
     let q=pose(p);
     if(voyage&&p.place==='deck')q.roll=p.roll||0;
@@ -396,7 +418,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
    get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,update,view,stop,
-   get shield(){return !flight&&(lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='boatshed')?1:0},
+   get shield(){return !flight&&(indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='boatshed')?1:0},
    get mode(){return mode},get voyage(){return voyage},get moving(){return walking||paddle.active()||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
 
