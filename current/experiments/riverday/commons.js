@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {Draw,frame,oct,chord,sides,oval,ring,expand,edgeLoop,solid,bronze,wood,glass,porcelain,slate,glow,grass,plant,cloth,street,linear,rng} from './mesh.js';
+import {reservedShore} from './slipway.js';
 import {bankHeight,pondEdge,lakeBoundary,trails,landing as B,pavilion as H} from './reserve.js';
 import {road as Y,banks,link} from './layout.js';
 import {word} from '../highline/garden/sign.js';
@@ -59,7 +60,7 @@ function lakeside(p){
     if(sin(a*5.116)+R()<.03||abs(c-B.x)<6.31&&abs(e-B.z)<24.83)continue;
     for(let j=0;j<9;j++){
        const [x,z]=pondEdge(a+R()*.034,(R()-.31)*6.823);
-       const y=bankHeight(x,z)-.127,r=.741*R()+.216;
+       const y=reservedShore(x,z,.177)?-4:bankHeight(x,z)-.127,r=.741*R()+.216;
        const q=R();
        g.stick(x,y-.338,z,.55+.24*q,r*.83,q<.34?0x737946:q<.61?0x536433:0x617837,plant,6,r*.761);
        for(let k=0;k<4;k++){

@@ -2,6 +2,7 @@ import {lookout,pierWalk as pier,plankLevel} from './coast.js';
 import {strandY,strandZone} from './strand.js';
 import {bankHeight,margin,pavilion} from './reserve.js';
 import {road,eye,bandstand as B,home as H,iris as I,meridian as M,link,banks,originWidth,route} from './layout.js';
+import {access} from './slipway.js';
 import {inSuite,inArcade} from './east-plan.js';
 import {crownHouse,deck,rooftop} from './meridian.js';
 import {walkhouse} from './door.js';
@@ -125,7 +126,9 @@ export function street(g){
     if(!g.iris.legal(x,z))return barrier('拱廊');
     if(g.iris.exposed(x,z))kind='arcade';
     let y=x<-210&&x>-772&&z<36&&z> -467?bankHeight(x,z):road;
-    if(onDeck(x,z)){kind='landing';y=landing.y}
+    const dock=access(x,z);
+    if(dock)[kind,y]=dock;
+    else if(onDeck(x,z)){kind='landing';y=landing.y}
     else if(greenhouse(x,z)){kind='winter';y=road+.078}
     else if(abs(x-B.x)<B.border&&abs(z-B.z)<B.border){
        const r=hypot(x-B.x,z-B.z);
@@ -223,6 +226,8 @@ export function neighbourhood(p){
  if(p.level==='summit')return ['金塔 · 露天星台','MERIDIAN   /   ROOF'];
  if(place==='home')return ['柳岸公寓','WILLOW   /   2F'];
  if(place==='meridian')return ['金塔 · 滨河门厅','MERIDIAN   /   G'];
+ if(place==='boatshed')return ['镜湖 · 船木长廊','THE BOAT SHED'];
+ if(place==='slip')return ['镜湖 · 借艇栈台','WEST LANDING'];
  if(place==='eastshop')return ['金塔 · 东廊店内','MERIDIAN   /   EAST'];
  if(place==='eastwalk')return ['金塔 · 东廊','EAST   WALK'];
  if(place==='mailhall')return ['金塔 · 住户信箱厅','MERIDIAN   /   EAST'];

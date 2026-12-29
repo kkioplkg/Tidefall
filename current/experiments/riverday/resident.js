@@ -1,3 +1,5 @@
+import {rowing} from './rowing.js';
+import {launch as jetty,shore,timber} from './slipway.js';
 import {follow} from './follow.js';
 import {railView,lookout} from './coast.js';
 import {area,clamp,ease,lerp} from './weather.js';
@@ -29,6 +31,10 @@ export const marks=[
  marker('north','北窗','148 层 · 平原与河流',aim(-355.36,M.lounge+eye,-1210.33,-884,0,-2780,62,.111),'glass'),
  marker('summit','露天星台','塔顶 · 俯瞰两岸',aim(-339.74,M.roof+eye,-1149.26,-62,0,-623,54,.109),'summit'),
  marker('park','镜湖栈桥','西岸 · 长椅望金塔',aim(-392,road+eye+.089,-97,-350,192,-1180,56,.785)),
+ marker('boathouse','镜湖船屋','西南岸 · 六点开门借艇',(()=>{
+    const [x,z]=shore(jetty.u,.356),[X,Z]=shore(jetty.u,19.932);
+    return aim(x,timber.h+eye,z,X,2.92,Z,67,.513)
+ })()),
  marker('garden','西岸花房','橙树与棕榈 · 公共温室',aim(-304,road+eye,-409.48,-314.94,10.128,-447.91,54,.84)),
  marker('ship','星航展厅','DUNE · 首航客轮',hallView('Dune',.17)),
  marker('sound','潮汐档案室','PALE QUAY · 河畔声音收藏',hallView('Pale Quay')),
@@ -86,6 +92,9 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  let voyage=null;
  let outing=null;
  let mode='walk',flight=null,seat=null,lift=null,warp=null,run=0,stepLength=0,axisX=0,axisZ=0,delta=0,hop=0,velocity=0,bounce=.0,walking=false;
+ const paddle=rowing(g,p,notice,q=>{
+    Object.assign(p,q);mode='walk';stop();shoulder.bail()
+ });
  let last=0,time=0,bound=-1e3,tour=false,transition=0;
  const inHome=()=>p.place==='home',walk=()=>mode==='walk';
  function stop(){
@@ -96,6 +105,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     Object.assign(p,seat);seat=null;mode='walk';stop()
  }
  function clean(){
+    paddle.release();
     shoulder.bail();
     if(voyage)g.ferry.park(voyage.out?0:1);
     voyage=null;
@@ -118,7 +128,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     return true
  }
  function save(){
-    const prev=voyage?.before||lift?.before||warp?.before||flight||seat||p;
+    const prev=paddle.boat?.before||voyage?.before||lift?.before||warp?.before||flight||seat||p;
     return {...pose(prev),level:prev.level,h:prev.h}
  }
  function load(q){
@@ -126,12 +136,13 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     return place(q,q.level,q.h)
  }
  function fly(){
+    if(paddle.active()){notice('按 E 还艇后再起飞。');return}
     if(lift||warp||voyage)return;
     if(flight){
        Object.assign(p,flight);flight=outing=null;mode='walk';stop();notice('已回到起飞的位置。');return
     }
     stand();
-    if(p.place==='home'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
+    if(p.place==='home'||p.place==='boatshed'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
        notice('走到室外，再放出飞行相机。');return
     }
     flight={...p};mode='air';stop();
@@ -146,7 +157,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        notice(outing.hold?'飞览暂停　·　拖动环顾，按 J 继续':'继续飞览',1810);
        return true
     }
-    if(lift||voyage||warp){notice('到站后即可飞览。');return false}
+    if(lift||voyage||warp||paddle.active()){notice('到站后即可飞览。');return false}
     stand();
     const departure=flight||{...p};
     clean();flight=departure;
@@ -188,6 +199,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        outing.pan+=u;
        outing.tilt=clamp(outing.tilt+v,-1.315,1.315);return
     }
+    if(paddle.active()){paddle.glance(u,v);return}
     if(voyage){voyage.bias+=u;voyage.nod=clamp(voyage.nod+v,-1.228,1.306);return}
     if(lift){lift.bias+=u;lift.nod=clamp(lift.nod+v,-1.01,1.36);return}
     if(warp)return;
@@ -241,6 +253,14 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(seat)return option('起身',stand,'stand');
     if(outing)return option('接管飞行　·　J '+(outing.hold?'继续':'暂停')+'　·　F 返回',takeFlight,'takeflight');
     if(flight)return reachStudy?touchDown():null;
+    const ask=paddle.prompt();
+    if(ask){
+       const [label,fn,id]=ask;
+       return option(label,()=>{
+          if(id==='borrow'){stop();shoulder.bail();mode='rowing'}
+          fn()
+       },id)
+    }
     const slip=stopNear(p);
     if(slip>=0)return option('乘渡船去'+piers[1-slip].name+'　·　约 2 分钟',()=>board(slip),'board');
     const d=stopAt();
@@ -282,6 +302,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  function use(){const o=action();o?.fn();return o?.code}
  function update(dt,t,u=0,v=0,y=0,fast=false,stealth=false){
     time=t;transition=0;
+    if(paddle.active()){paddle.update(dt,u,v,fast);return}
     if(voyage){
        const s=voyage;s.t+=dt;
        if(s.t>=cruiseTime){ashore();return}
@@ -365,6 +386,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     p.y=p.h+eye+hop+bounce
  }
  function view(){
+    if(paddle.active())return paddle.view();
     let q=pose(p);
     if(voyage&&p.place==='deck')q.roll=p.roll||0;
     if(g.iris.book.state().focus)q=g.iris.view(p,q,time,walk()&&!hop);
@@ -372,8 +394,9 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  }
  at('origin',true);
  return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
+   get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,update,view,stop,
-   get shield(){return !flight&&(lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop')?1:0},
-   get mode(){return mode},get voyage(){return voyage},get moving(){return walking||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
+   get shield(){return !flight&&(lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='boatshed')?1:0},
+   get mode(){return mode},get voyage(){return voyage},get moving(){return walking||paddle.active()||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
 

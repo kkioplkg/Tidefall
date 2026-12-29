@@ -26,7 +26,10 @@ try{
  }
  return {masks,trips}
 });report.walk=result.trips;report.poses=result.masks;
- assert.equal(report.poses.length,28);
+ const ids=report.poses.map(p=>p.id);
+ assert.equal(new Set(ids).size,ids.length);
+ assert.equal(ids.filter(id=>id!=='boathouse').length,28);
+ assert(ids.includes('boathouse'));
  assert.deepEqual(report.walk.map(t=>t.arrived),[true,true]);
  const places='origin park garden plaza north lyre braids bend inland cape wester lantern'.split(' ');
  assert.deepEqual(report.walk[0].found,places.slice(1));

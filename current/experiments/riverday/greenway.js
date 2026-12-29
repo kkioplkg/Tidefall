@@ -13,6 +13,7 @@ const freeMarks=(x,z,r)=>{
  if(x>126-r&&x<142+r&&z< -121+r&&z> -188-r)return false;
  return !phase.some(([u,v])=>(x-u)**2+(z-v)**2<(r+3.314)**2)
 };
+import {reservedShore} from './slipway.js';
 export function gardenPlan(p){
  const cells=new Map(),cell=13;
  function near(x,z,r,add=false){
@@ -40,6 +41,7 @@ export function gardenPlan(p){
     if(h>0)p.props.push({x,z,r:h,label})
  }
  function sapling(x,z,size,kind,tone=1,pit=false,test=true){
+    if(reservedShore(x,z,size*1.68))return false;
     if(x< -108&&x<banks(z)[0]&&(pathLimit(x,z)||bankHeight(x,z)<1.376))return false;
     const r=kind===1?1.383:2.569;
     if(test&&!clear(x,z,pit?1.273:1.088,size*r-.827))return false;

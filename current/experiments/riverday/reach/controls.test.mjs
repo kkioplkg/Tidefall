@@ -21,7 +21,9 @@ try{
  await wait(n=>river.who.p.z<n-.5,start);await shot('on-the-hill');
  await press('v');await press('Digit1');await wait(()=>river.who.p.place==='rail');
  await press('m');await act('[data-scale="all"]');
- await wait(()=>document.querySelectorAll('#links [data-mark]').length===28);
+ await wait(()=>document.querySelectorAll('#links [data-mark]').length===river.marks.length);
+ assert.deepEqual(await check(()=>Array.from(document.querySelectorAll('#links [data-mark]'),b=>b.dataset.mark)),
+    await check(()=>river.marks.map(s=>s.id)));
  await select('lantern');await shot('map');report.route=await p.locator('#description').textContent();assert.match(report.route,/步行约/);
  await act('#towardSea');await wait(()=>river.map.pin==='park');
  await shot('onward');await press('n');await wait(()=>!river.map.pin);
@@ -29,6 +31,7 @@ try{
  await wait(()=>!river.active);await shot('arcade');
  await press('Digit2');await shot('home');await press('Digit4');await wait(()=>river.who.p.level==='glass');await shot('glass');
  await press('Digit5');await shot('park');
+ await press('m');await select('boathouse');await act('#travel');await wait(()=>river.who.p.place==='boatshed');
  await press('m');await select('lyre');await act('#travel');await press('v');await wait(()=>river.who.shoulder.visible);await shot('lyre');
  await press('v');await press('f');await wait(()=>river.who.airborne&&river.who.action()?.code==='touchdown');
  await press('e');await wait(()=>river.who.mode==='walk');

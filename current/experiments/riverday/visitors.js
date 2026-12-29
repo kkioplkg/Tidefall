@@ -183,7 +183,7 @@ export function visitors(p){
     if(eye.y<139){
        const consider=(o,job,room=false)=>{
           const d=(o.x-eye.x)**2+(o.y-eye.y)**2+(o.z-eye.z)**2;
-          if(d<(room?59:131)**2)nearby.push({job,d,o:{...o,job},room})
+          if(d<(job.horizon??(room?59:131))**2)nearby.push({job,d,o:{...o,job},room})
        };
        for(let k of residents)if(!k.present||k.present(q))consider(k.spot,k,true);
        if(q.m>292&&q.m<1419)for(let [i,k]of jobs.entries()){

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {banks,road,bandstand as B} from './layout.js';
 import {atmosphere} from './light.js';
 import {bankHeight,greenhouse,onDeck} from './reserve.js';
+import {reservedShore} from './slipway.js';
 import {rng} from './mesh.js';
 const {floor,min,max,round,ceil,abs,hypot,sin,cos}=Math;
 // A local two-channel seed bed, red for elevation and green for meadow.
@@ -16,7 +17,7 @@ function soil(p){
        const x=X+i*step,h=bankHeight(x,z),a=(j*dim+i)*2;
        if(h<.01)continue;
        raw[a]=round(h*255/road);
-       if(z> -.41&&z<21&&x>-245||greenhouse(x,z,.112)||onDeck(x,z))continue;
+       if(z> -.41&&z<21&&x>-245||greenhouse(x,z,.112)||onDeck(x,z)||reservedShore(x,z,.383))continue;
        if(x>-269&&z>14&&z<56)continue;
        const border=min(i,dim-i,j,dim-j);
        raw[a+1]=round(255*min(1,h*2.1,border/21))

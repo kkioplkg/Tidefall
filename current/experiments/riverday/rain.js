@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {timber} from './slipway.js';
 import {pavilion as O} from './reserve.js';
 import {road,home as H,meridian as M,iris as I,link,banks} from './layout.js';
 import {clamp,ease} from './weather.js';
@@ -50,6 +51,12 @@ void main(){
     if(m.x>72.53&&t<50.42)f=1.;
     if(m.x>61.18&&t>=49.22&&s>119.24&&s<133.31)f=1.;
     if(m.x>56.95&&m.y>57.89&&s>127.75&&s<135.03)f=1.;
+ }
+ vec2 fromLake=d.xz-vec2(${timber.x},${timber.z});
+ if(abs(fromLake.x)<38.&&abs(fromLake.y)<33.){
+    vec2 front=vec2(${sin(timber.a)},${cos(timber.a)});
+    vec2 e=vec2(dot(fromLake,vec2(front.y,-front.x)),dot(fromLake,front));
+    if(e.x> -33.3&&e.x<30.4&&abs(e.y)<2.62&&d.y<6.68-.19*e.y)f=1.;
  }
  float end=pos.y*(.072+.174*k+.033*shower.z);
  d+=vec3(-end*wind,end,-.026*end);

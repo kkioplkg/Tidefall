@@ -1,5 +1,6 @@
 import {voyage} from './channelrun.js';
 import {lakeBoundary,trails,pavilion,landing} from './reserve.js';
+import {timber,shore,launch} from './slipway.js';
 import {marks,stopsById,coastStop} from './resident.js';
 import {navigator} from './directions.js';
 import {dist} from './walk.js';
@@ -27,7 +28,7 @@ export function plan(g){
  b+=patch(lakeBoundary,'#205567','stroke="#7ea9a2" stroke-width="2.5"');
  b+='<ellipse cx="-535" cy="-254" rx="24" ry="16" fill="#456654"/>';
  b+='<g opacity=".67">'+trails.map((v,k)=>line(v,k<3?5:3,k<3?'#aec38c':'#83a287','stroke-linecap="round" stroke-linejoin="round"')).join('')+'</g>';
- b+='<g fill="#d3b788">'+block({...pavilion,w:47,d:21})+block(landing)+'</g>';
+ b+='<g fill="#d3b788">'+block({...pavilion,w:47,d:21})+block(landing)+block({...timber,w:63,d:5.23})+line([shore(launch.u,2.6),shore(launch.u,launch.end)],4,'#efc78d')+'</g>';
  const sides=a=>line(a,23,'#a69d83')+line(a,13,'#675f56');
  b+=sides([link.at(-4),link.at(link.len+6)])+sides([[banks(9)[0]-7,9],[banks(9)[1]+8,9]]);
  b+=line(voyage.pts,4,'#8fdee3','stroke-dasharray="10 11" stroke-linecap="round"');
@@ -35,7 +36,7 @@ export function plan(g){
  b+=line([[66,5],[97,9],[97,35],[87,35]],5,'#f6c880');
  b+=line([[-350,-1110],[-350,-1176]],5,'#ffe2ae','stroke-dasharray="7,7"');
  b+='<polyline id="previewLine" fill="none" stroke="#f7f4cb" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="18 18" opacity=".93" pointer-events="none"/>';
- const ids=[['origin',-65,79],['willow',69,157],['iris',62,15],['clock',85,58],['bridge',-68,-38],['forum',95,-69],['city',71,3],['lift',91,84],['glass',111,-20],['summit',56,-87],['park',-47,76],['garden',-81,-49],['ship',-81,72],['sound',-91,-29],['quay',-75,40],['ferry',-136,13]];
+ const ids=[['origin',-65,79],['willow',69,157],['iris',62,15],['clock',85,58],['bridge',-68,-38],['forum',95,-69],['city',71,3],['lift',91,84],['glass',111,-20],['summit',56,-87],['park',-47,76],['boathouse',-44,-62],['garden',-81,-49],['ship',-81,72],['sound',-91,-29],['quay',-75,40],['ferry',-136,13]];
  ids.forEach(([id,u,v])=>{
     const a=stopsById[id],x=a.pose.x,z=id==='summit'?-1207:a.pose.z;
     const cap=id==='lift'?'金塔南门':id==='glass'?'环景厅':a.name;
@@ -78,7 +79,7 @@ export function atlas(g,r,travel,close,notice){
     if(reachStudy&&!fixed&&(!wide&&m.pose.z< -1458))showMap(true);
     const outside=!reachStudy&&(m===coastStop||r.p.level==='cape');
     $('pin').hidden=outside;
-    const path=r.voyage||outside?null:guidePath.itinerary(r.p,m);
+    const path=r.voyage||r.rowing||outside?null:guidePath.itinerary(r.p,m);
     const walk=path?path.d<2.3&&!path.k?'就在这里':'步行约 '+round(path.d)+' m'+(path.k?'，乘梯 '+path.k+' 次':''):'直线 '+round(dist(r.p,m.pose.x,m.pose.z))+' m';
     focus=id;$('point').textContent=m.name;$('description').textContent=m.caption+'　·　'+walk;
     $('previewLine').setAttribute('points',points(path?.legs?.flat()||[]));
@@ -129,7 +130,7 @@ export function atlas(g,r,travel,close,notice){
     container.hidden=false;select(pin?.id||near.id,true);position()
  }
  function tick(){
-    const guide=$('heading'),q=r.p.level==='cape'||r.voyage||r.ride||r.mode==='transfer'?null:guidePath.get(r.p,pin);
+    const guide=$('heading'),q=r.p.level==='cape'||r.voyage||r.rowing||r.ride||r.mode==='transfer'?null:guidePath.get(r.p,pin);
     guide.hidden=!q;if(!q)return;
     if(walk&&!r.airborne&&walk.within(q)){
        const previous=pin.name;pin=walk.next();

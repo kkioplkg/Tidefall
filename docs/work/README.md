@@ -38,6 +38,12 @@
 
 [门楣的外灯](WO-06b/steps-sign-blue.jpg) · [对街的 24 号](WO-06b/courtyard-24-blue.jpg) · [北端的 16 号](WO-06b/courtyard-16-blue.jpg) · [对图与步行验证](WO-06b/notes.md)
 
+## 镜湖借艇
+
+[船屋](WO-08/skiff-shed-fair.jpg) → [长凳上的书](WO-08/skiff-bench-fair.jpg) → [船头](WO-08/ride-bow-gold.jpg) · [如何划船与验收](WO-08/notes.md)
+
+![在水上看金塔](WO-08/ride-astern-gold.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

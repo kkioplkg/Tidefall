@@ -99,6 +99,7 @@ function begin(){
     if(m.id==='ship')intro('走近模型按 E，能读到首航那天的票根。',5900);
     if(m.id==='sound')intro('墙上的黄铜管排列成了河水的波形。走近可以读藏品卡。',5910);
     if(m.id==='park')intro('沿栈桥走到底，可以坐在长椅上。晴天有人在东边的草地放风筝。',6700);
+    if(m.id==='boathouse')intro('沿木栈台走到头，按 E 借 01 号艇。转过身去，登记簿在长廊的南端。',7800);
     if(m.id==='garden')intro('这里是公共花房。门口右手边的橙树上挂着一块小牌。',6210);
     if(m.id==='willow')intro('把行李收好，或坐在窗边看看河面。',5810);
     if(m.id==='iris')intro('沿拱廊往前，旧书店在左，花店在右。',5300);
@@ -210,7 +211,7 @@ function begin(){
     if(g.iris.book.state().focus){g.iris.book.release();return}
     if(who.mode==='sit'){who.stand();return}
     if(who.mode==='air'){who.fly();return}
-    if(who.mode==='lift'||who.mode==='water'){who.use();return}
+    if(who.mode==='lift'||who.mode==='water'||who.mode==='rowing'){who.use();return}
     if(map.pin){map.cancel();return}
     open('guide')
  }
@@ -258,7 +259,7 @@ function begin(){
        case 'KeyO':soundBtn();break;
        case 'KeyR':wx.r.toggle();break;
        case 'KeyE':interact();break;
-       case 'KeyV':who.shoulder.toggle();change=2;break;
+       case 'KeyV':who.switchEye();change=2;break;
        case 'KeyJ':if(reachStudy)sail();break;
        case 'KeyF':who.fly();change=2;break;
        case 'Space':who.jump();break;
@@ -310,7 +311,7 @@ function begin(){
  }
  function hudUpdate(now,q){
     const c=who.cruise;
-    const [a,b]=c?[c.name,(c.hold?'已暂停':'飞览')+'　·　'+floor(c.t/60)+'∶'+String(floor(c.t)%60).padStart(2,'0')+' / 2∶48']:who.voyage?['河湾渡船',who.voyage.out?'LINN  /  DUNE':'LINN  /  WILLOW']:who.airborne?(reachStudy?['飞行相机','空格 ↑　CTRL ↓　·　F 返回起飞处']:['飞行相机','FREE CAMERA']):who.ride?['观光梯','MERIDIAN  /  '+round(p.y-1.604)+' M']:neighbourhood(p);
+    const [a,b]=c?[c.name,(c.hold?'已暂停':'飞览')+'　·　'+floor(c.t/60)+'∶'+String(floor(c.t)%60).padStart(2,'0')+' / 2∶48']:who.rowing?['镜湖 · MINNOW',who.rowing.home?'正在返航':who.rowing.bow?'船头视角　/　V 跟船':'自由划船　/　V 船头']:who.voyage?['河湾渡船',who.voyage.out?'LINN  /  DUNE':'LINN  /  WILLOW']:who.airborne?(reachStudy?['飞行相机','空格 ↑　CTRL ↓　·　F 返回起飞处']:['飞行相机','FREE CAMERA']):who.ride?['观光梯','MERIDIAN  /  '+round(p.y-1.604)+' M']:neighbourhood(p);
     const title=a+b;
     if(title!==prevRegion){prevRegion=title;$('area').textContent=a;$('locality').textContent=b}
     wx.header(q);map.tick();

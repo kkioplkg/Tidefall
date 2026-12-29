@@ -34,6 +34,8 @@ uniform vec2 sampleSize;
 uniform float showBanks;
 uniform vec4 traffic;
 uniform float engines;
+uniform vec4 skiffJet;
+uniform vec4 skiffRings[12];
 ${seaSurface}
 vec4 readRef(vec2 u){
  float border=smoothstep(.002,.022,min(min(u.x,u.y),min(1.-u.x,1.-u.y)));
@@ -74,6 +76,27 @@ void main(){
     foam=clamp((edge+aft)*engines*s01(0.,3.6,y)*s01(48.,11.,tail),0.,1.);
  }
  vec2 grad=vec2(waves(pp+vec2(dd,0.))-wave,waves(pp+vec2(0.,dd))-wave);
+ if(skiffJet.w>.5&&dot(skiffJet.xy-wp.xz,skiffJet.xy-wp.xz)<504.){
+    // The wake and blade eddies stay behind as the boat turns. Warp
+    // the reflected image, then catch a trace of light on the crest.
+    float ripples=0.;
+    for(int i=0;i<12;i++){
+       vec4 e=skiffRings[i];
+       if(e.w==0.)continue;
+       float age=e.z,blade=step(0.,e.w);
+       float radius=mix(.312,.091,blade)+age*mix(.718,.551,blade);
+       vec2 offset=wp.xz-e.xy;
+       float r=length(offset)-radius+(wave-.517)*(.129+.046*age);
+       float a=r/(.131+.072*age);
+       float ridge=exp(-a*a)*(1.-.849*cos(19.6*r-1.714*age+2.438*wave));
+       float amplitude=abs(e.w)*(1.-s01(.21,3.26,age));
+       ripples+=ridge*amplitude;
+       grad+=.022*vec2(offset.x,-offset.y)*ridge*amplitude/(radius+.155);
+    }
+    float breakup=s01(.417,.831,wave+.137*sin(27.*wp.x+18.82*wp.z+wavePhase*1.733));
+    foam+=min(.32,ripples*.151)*(.18+.82*breakup);
+    grad+=.019*ripples*vec2(wave-.394,.589-wave);
+ }
  vec2 q=(vec2(.026,.103)*grad+vec2(.002,.023)*(wave-.456))*slope;
  q+=foam*vec2(.021,.066)*(wave-.346);
  q*=.663+.486*smoothstep(2.,64.,d);
@@ -110,6 +133,14 @@ void main(){
  vec3 water=mix(base,reflection,clamp(.143+.758*f0+.16*s01(.638,.0,V.y),.0,.926));
  water+=skyDiffuse(R)*.038*(.43+wave);
  water=mix(water,vec3(.758,.906,.931)*(.067+.71*halfDay),.767*foam);
+ if(skiffJet.w>.5){
+    vec2 b=wp.xz-skiffJet.xy;
+    vec2 ax=vec2(sin(skiffJet.z),cos(skiffJet.z));
+    float keel=dot(b,ax);
+    float side=abs(dot(b,vec2(ax.y,-ax.x)));
+    float gap=max(side-.693+.077*keel*keel,abs(keel)-2.117)+.045*wave;
+    water*=.323+.677*s01(-.076,.382,gap);
+ }
  water*=.954+.117*wave;
  water=mix(water,skyDiffuse(R)*.646,1.-exp(-d*(.000082+rain*.00052)));
  // Water and land approach the same aerial perspective. A separate
@@ -182,7 +213,7 @@ export function water(o){
  const oxbow=new T.DataTexture(depth,256,256,T.RedFormat);
  oxbow.minFilter=oxbow.magFilter=T.LinearFilter;oxbow.needsUpdate=true;
  const mat=new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{...io,
-      shelf:{value:shelfSurvey(o)},petrel:{value:new T.Vector4()},engines:{value:0},traffic:{value:new T.Vector4()},oxbow:{value:oxbow},skyVP:{value:sky.saved},waterVP:{value:matrix},bankImage:{value:buffer.texture},airImage:{value:sky.surface.texture},
+      shelf:{value:shelfSurvey(o)},petrel:{value:new T.Vector4()},engines:{value:0},skiffJet:{value:new T.Vector4()},skiffRings:{value:Array.from({length:12},()=>new T.Vector4(0,0,0,0))},traffic:{value:new T.Vector4()},oxbow:{value:oxbow},skyVP:{value:sky.saved},waterVP:{value:matrix},bankImage:{value:buffer.texture},airImage:{value:sky.surface.texture},
       showBanks:{value:1},sampleSize:{value:new T.Vector2(1,1)}
  }});
  const surface=new T.Mesh(g.geometry(),mat);
