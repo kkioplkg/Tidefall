@@ -13,6 +13,8 @@
 | 河口草甸 v13 | [current.html](play/current.html) | [current](current/) | 旧港桥、柳岸公寓、镜湖、金塔 148 层、河口与西岬 |
 | 旧港详细版 | [legacy.html](play/legacy.html) | [legacy](legacy/) | 河畔旅店、星见湖、金塔 62 层和 80 层、工坊、茶座和夜班故事 |
 
+解压后双击 [index.html](index.html) 可以并排看 14 组实机图，按地点选取、填写意见，并把手记导出成 Markdown。笔记只留在本地。GitHub 上可直接读[图文版](docs/comparison.md)。
+
 **试玩**　下载[整个项目 ZIP](https://github.com/kkioplkg/Tidefall/archive/refs/heads/main.zip)并解压，双击 `play/` 下任一 HTML。也可以单独下载任一 HTML，用支持 WebGL 2 的桌面浏览器打开。GitHub 的文件预览不会运行游戏。WASD 移动，M 地图，E 互动。两版都能离线打开。
 
 **从源码重建**　安装 Node.js 20 或更新版本，在根目录运行 `npm ci`，再运行 `npm run build`。单独重建用 `npm run build:current` 或 `npm run build:legacy`，输出写回对应的 `play/` 页面。本轮用 Node.js 24 以及 Chrome 验证。安装了桌面 Chrome 后可用 `npm run test:walk` 检查新版连续步行、升降、河口与控制。

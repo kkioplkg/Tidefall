@@ -1,9 +1,39 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>潮落城 · 两岸</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#101922;color:#fff9e9;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif}main{width:min(1250px,91vw);margin:5vh auto}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #425262;padding:0 0 18px;letter-spacing:.2em;color:#dec695;font-size:13px}h1{font:500 clamp(28px,3.5vw,48px)/1.4 serif}section{display:grid;grid-template-columns:1fr 1fr;gap:24px}img{width:100%;display:block;border-radius:4px}article{min-width:0}h2{font:500 26px serif;margin-bottom:0}a{color:#e9c995;text-decoration:none}p{color:#b0bfcb}nav{margin-top:32px;border-top:1px solid #425262;padding-top:20px;display:flex;gap:28px;flex-wrap:wrap}@media(max-width:740px){section{display:block}article{margin-bottom:32px}}</style>
-<main><header>潮落城　TIDEFALL <span>双版本手记</span></header>
-<h1>如果住在那片灯火里</h1>
-<section><article><a href="play/current.html"><img src="docs/frames/current-origin-blue.jpg" alt="旧港桥上的金塔与行星"><h2>河口草甸　↗</h2></a><p>沿着河弯，从旧港和镜湖走到金塔，再去风里的草坡。</p></article>
-<article><a href="play/legacy.html"><img src="docs/frames/legacy-lakeside-blue.jpg" alt="星见湖与对面的灯火"><h2>旧港详细版　↗</h2></a><p>去星见湖借艇，听风弦亭的声音，在河畔旅店留一张靠窗的桌子。</p></article></section>
-<nav><a href="world/README.md">世界观</a><a href="docs/comparison.md">实机图册</a><a href="docs/migration.md">迁移评估</a><a href="world/review.md">评审提纲</a></nav></main></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮落城 · 两岸手记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#f3efdf;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{width:min(1480px,92vw);margin:28px auto 48px}header,nav,footer,.line,.picks{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.line{justify-content:space-between}header{padding-bottom:18px;border-bottom:1px solid #354350;color:#dcbf8c;letter-spacing:.18em;font-size:14px}
+nav{gap:22px;letter-spacing:.02em}h1{font:500 clamp(24px,3vw,38px)/1.25 "Songti SC",serif;margin:0}
+.line{margin:26px 0 21px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}img{display:block;width:100%;aspect-ratio:1.6;background:#22313c;border-radius:4px}
+article{min-width:0}article .line{margin:0 0 10px;font-size:15px}
+a{color:#f1ce93;text-underline-offset:5px;text-decoration:none}a:hover{text-decoration:underline}
+p{color:#c1cbd1;margin:16px 0 22px}strong{font-weight:500}small{font-size:13px;color:#96acbb}
+button,select,textarea{background:#172532;color:#e3e9ed;border:1px solid #485a69;padding:8px 15px;border-radius:5px;font:inherit}
+button,select{cursor:pointer}button[aria-pressed=true],button:hover{color:#101820;background:#edcd99;border-color:#edcd99}
+textarea{resize:vertical;width:100%;min-height:68px;margin-top:14px;display:block}textarea::placeholder{color:#9fb2c1}
+footer{margin-top:20px;padding-top:17px;border-top:1px solid #354350;font-size:14px}footer a{margin-right:16px}
+@media(max-width:800px){.pair{grid-template-columns:1fr}main{margin-top:16px}.line{margin:18px 0}.picks{gap:6px}button,select{padding:7px 10px;font-size:14px}header{font-size:13px}nav{gap:12px}article .line{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>潮落城　/　TIDEFALL</strong>
+<nav><a href="play/legacy.html">进入旧港详细版 ↗</a><a href="play/current.html">进入河口草甸版 ↗</a></nav></header>
+<div class="line"><h1>如果住在那片灯火里</h1>
+<div class="picks"><button id="prev" aria-label="上一处">←</button><select id="where" aria-label="选择地点"></select><button id="next" aria-label="下一处">→</button></div></div>
+<div class="pair">
+<article><div class="line"><strong>旧港详细版　<small>LEGACY</small></strong><a id="open-old" target="_blank" rel="noopener">去附近走走 ↗</a></div><a target="_blank" rel="noopener"><img id="legacy" alt="旧港"></a></article>
+<article><div class="line"><strong>河口草甸版　<small>CURRENT</small></strong><a id="open-new" target="_blank" rel="noopener">去附近走走 ↗</a></div><a target="_blank" rel="noopener"><img id="current" alt="河口草甸"></a></article>
+</div>
+<p id="reason" aria-live="polite"></p>
+<div class="line"><div class="picks" id="picks" role="group" aria-label="取舍"></div><div class="picks"><small>已标记　<span id="count"></span></small><button id="download">导出评审手记 ↓</button></div></div>
+<textarea rows="2" id="notes" aria-label="我的意见" placeholder="哪一处想保留？可以写给下一位一起看这座城的人。"></textarea>
+<footer><div><a href="world/README.md">世界观</a><a href="docs/comparison.md">图册</a><a href="docs/migration.md">迁移评估</a><a href="world/review.md">评审提纲</a></div><small id="saved">点图查看大图。选择和批注只存本地，分享前请导出。</small></footer>
+</main>
+<script src="docs/review.js"></script>
+</body></html>
