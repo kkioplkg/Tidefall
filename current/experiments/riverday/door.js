@@ -52,7 +52,8 @@ export function homeGeometry(p){
  };
  // Two storeys and roof above the occupied dwelling.
  const top=v+3.886,cap=top+7.747;
- layer(-6.472,6.49,.04,10.908,Y,v-.123,0xbd9372,lime);
+ layer(-6.472,6.49,4.011,10.908,Y,v-.123,0xbd9372,lime);
+  layer(-6.472,6.49,.047,4.018,Y+3.904,v-.123,0xbd9372,lime);
  layer(-6.532,6.55,-.129,10.949,v-.348,v-.058,base,slate);
  layer(-6.44,6.461,-.097,10.95,v+3.719,top,ivory,slate);
  layer(-6.418,6.423,.084,10.881,top,cap,0xad6145,brick);
@@ -62,7 +63,7 @@ export function homeGeometry(p){
        const y=n+(lower?.619:.562),h0=lower?2.474:2.357,w=lower?2.029:1.756,ty=y+h0;
        let a=j-w*.5,b=j+w*.5;
        const m=(x,y)=>F.p(x,y,-.021);
-       g.polygon([m(a,y),m(b,y),m(b,ty),m(a,ty)],iron,shop,j*3.613+n*2.754,[[0,0],[1,0],[1,1],[0,1]]);
+       if(!lower)g.polygon([m(a,y),m(b,y),m(b,ty),m(a,ty)],iron,shop,j*3.613+n*2.754,[[0,0],[1,0],[1,1],[0,1]]);
        for(let s of [-1,1]){
           solid(j+s*(w*.5+.06),y+h0*.5,-.027,.162,h0+.342,.237,paint);
           trim(j+s*w*.444,y+h0*.5,-.093,.075,h0,.17,green)
@@ -74,8 +75,7 @@ export function homeGeometry(p){
        if(!lower)arc(d,inv,-j,ty+.004,.101,w*.5,.472,.144,.19,paint,0,16);
        if(lower){
           trim(j,ty+.348,-.136,w+.266,.396,.213,green);
-          const name=j<-2?'THE':j<0?'WILLOW':j<2?'LINN':'27';
-          word(d,inv,-j,ty+.241,.258,name,.197,{space:22,depth:.022,maxWidth:w*.864});
+          // Lettering and external picture lights sit on the studio fascia.
        }
     }
     solid(0,n+.158,-.093,13.19,.26,.489,n===Y?base:ivory);
@@ -125,9 +125,9 @@ export function homeGeometry(p){
     solid(x,Y+1.449,-.06,.442,2.91,.577,ivory);
     solid(x,Y+.358,-.055,.612,.729,.726,base);
     solid(x,Y+2.751,-.084,.559,.183,.734,0xcaa885);
-    d.stick(...F.p(x,Y+1.967,-.534),.567,.135,warm,2,8,.175);
+    d.stick(...F.p(x,Y+1.967,-.534),.567,.128,linear(0xffd198,.686),2,8,.164);
     d.stick(...F.p(x,Y+2.522,-.534),.156,.218,iron,0,8,.097);
-    p.streetLights.push([...F.p(x,Y+2.222,-.501),0xffca77,4.39,3.124,1,.052])
+    p.streetLights.push([...F.p(x,Y+2.222,-.501),0xffca77,3.866,2.173,1,.022])
  }
  arc(g,inv,-U,Y+2.768,.047,1.029,1.02,.425,.492,paint,0,24);
  arc(d,inv,-U,Y+2.768,.291,1.056,1.043,.066,.107,brass,3,23);
@@ -138,7 +138,7 @@ export function homeGeometry(p){
     g.polygon([inv.p(a,b,.037),inv.p(c,e,.037),inv.p(c,Y+4.29,.037),inv.p(a,Y+4.29,.037)],paint,lime)
  }
  solid(U,Y+4.176,-.163,3.599,.501,.413,green);
- word(d,inv,-U,Y+4.061,.409,'WILLOW   27',.232,{space:16,maxWidth:2.89});
+ // The enamel address and its hood use the same kit as the shop fronts.
  // Upper landing behind the flat. One continuous stair and an unobstructed
  // view down to the arch. The collision ramp and the tread centres agree.
  layer(3.629,5.693,10.78,13.67,v-.199,v-.005,timber,wood);

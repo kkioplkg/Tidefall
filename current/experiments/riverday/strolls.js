@@ -2,6 +2,8 @@
 // shop into a destination pin, and never accept an arbitrary map position.
 import {aim} from './lens.js';
 export const strolls={
+ 'bridge-home':['桥上望柳岸',aim(30,4.91,3,75,7,26,62,.75)],
+ 'willow-shop':['柳岸版画室',aim(84.264,4.91,18.198,83.833,5.811,26.491,57,.659)],
  'willow-quay':['柳岸广场',aim(52,4.91,6,84,11,26,62,.8)],
  'willow-tea':['柳岸檐廊',aim(60.34,4.91,23.983,70.46,5.097,31.572,69,.637)],
  'willow-step':['柳岸 27 号',aim(95.769,4.91,20.411,97.548,5.46,26.5,61,.753)],

@@ -235,7 +235,7 @@ void main(){
   #endif
   }else if(m==60.){
      float lit=openShop(seed);
-     c=a*(.055+.214*shade+lit*(.347+1.487*lamps));
+     c=a*(.014+.186*shade+lit*(.374+1.421*lamps));
   }else if(m==2.||m==20.||m==29.){
      float on=.328+1.411*lamps;
      if(m==2.&&abs(P.y-${(towerDatum.lounge-1.61).toFixed(2)})<1.34&&max(abs(P.x+350.),abs(P.z+1180.))<33.){

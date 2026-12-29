@@ -40,7 +40,14 @@ try{
        draw(aim(-296,4.91,-876,-272,6.5,-889,66,.8),m,12);
        return g.visitors.nearby.filter(u=>u.job.present).length
     });
+    draw(aim(-286.4,4.91,-869.4,-277,4.73,-878.07,64,.62),river.cal.report(0,'auric').e.peak,12);
+    const sheltered=g.visitors.nearby.filter(u=>u.job.present).length;
+    check(sheltered>=3,'deserted pavilion in rain');
     check(counts[0]>=8&&counts[0]<=14&&counts[2]<counts[0],'street occupancy');
+    // The old porch post at (70.25, 23.07) used to catch this
+    // approach. Walk the natural diagonal with no intermediate waypoints.
+    start(40,3);walk(75.19,26.19);
+    check(p.place==='books','bridge approach blocked');
     start(70.793,20);walk(70.793,24.284);interact('天气');
     walk(75.24,24.284);walk(75.24,28.032);
     check(p.place==='books','not in the reading room');
@@ -55,7 +62,7 @@ try{
     check(r.kept.returned&&!r.kept.borrowed,'return failed');
     walk(75.24,24.66);walk(75.24,21.63);walk(97.647,21.63);walk(97.647,38.331);walk(88.563,38.331);walk(88.563,35.679);
     check(p.place==='home','could not get home');
-    return {distance:+total.toFixed(1),events,home:p.place,counts,highestStep:+step.toFixed(4)}
+    return {distance:+total.toFixed(1),events,home:p.place,counts,sheltered,highestStep:+step.toFixed(4)}
  });
  const result=report.result;
  console.log(JSON.stringify(result));

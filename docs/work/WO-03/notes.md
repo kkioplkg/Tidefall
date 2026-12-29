@@ -6,20 +6,22 @@
 
 几何也做了少量调整。把原来无边界的泛光改成每段最长 36 米的实物灯槽，环景厅下沿加了一道会在夜间减光的檐板。机位、层高和通路均保持原样。
 
+蓝塔前两束冷光的功率各降低一半。保留局部蓝色作为方位提示，让河里的长倒影仍以金塔的暖光为主。
+
 ## 实机验收
 
 Chrome 离线试玩文件，960 × 600，天气种子 331。按 [基线](../../../design/evidence/baseline/stats.txt) 的顺序重拍，保留本项涉及的图片。新增机位排在最后。
 
 | 机位与时间 | 绘制调用 | 三角面（百万） | 基线调用 / 面数（百万） |
 |---|---:|---:|---:|
-| [bridge=blue](bridge-blue.jpg) | 670 | 6.40 | [670 / 6.40](../../../design/evidence/baseline/bridge-blue.jpg) |
-| [plaza=blue](plaza-blue.jpg) | 569 | 5.04 | [569 / 5.03](../../../design/evidence/baseline/plaza-blue.jpg) |
+| [bridge=blue](bridge-blue.jpg) | 679 | 6.48 | [670 / 6.40](../../../design/evidence/baseline/bridge-blue.jpg) |
+| [plaza=blue](plaza-blue.jpg) | 569 | 5.02 | [569 / 5.03](../../../design/evidence/baseline/plaza-blue.jpg) |
 | [door=blue](door-blue.jpg) | 536 | 4.84 | [536 / 4.83](../../../design/evidence/baseline/door-blue.jpg) |
-| [lake-pier=fair](lake-pier-fair.jpg) | 845 | 8.19 | [845 / 8.18](../../../design/evidence/baseline/lake-pier-fair.jpg) |
-| [lake-pier=blue](lake-pier-blue.jpg) | 565 | 5.25 | [565 / 5.24](../../../design/evidence/baseline/lake-pier-blue.jpg) |
-| [south-window=fair](south-window-fair.jpg) | 279 | 3.98 | [279 / 3.98](../../../design/evidence/baseline/south-window-fair.jpg) |
-| [north-window=fair](north-window-fair.jpg) | 404 | 5.96 | [404 / 5.96](../../../design/evidence/baseline/north-window-fair.jpg) |
+| [lake-pier=fair](lake-pier-fair.jpg) | 845 | 8.18 | [845 / 8.18](../../../design/evidence/baseline/lake-pier-fair.jpg) |
+| [lake-pier=blue](lake-pier-blue.jpg) | 565 | 5.24 | [565 / 5.24](../../../design/evidence/baseline/lake-pier-blue.jpg) |
+| [south-window=fair](south-window-fair.jpg) | 283 | 3.98 | [279 / 3.98](../../../design/evidence/baseline/south-window-fair.jpg) |
+| [north-window=fair](north-window-fair.jpg) | 404 | 5.97 | [404 / 5.96](../../../design/evidence/baseline/north-window-fair.jpg) |
 | [meadow-back=gold](meadow-back-gold.jpg) | 736 | 6.38 | [736 / 6.38](../../../design/evidence/baseline/meadow-back-gold.jpg) |
-| [wide=blue](wide-blue.jpg) | 525 | 4.48 | [525 / 4.48](../../../design/evidence/baseline/wide-blue.jpg) |
-| [bridge=1380](bridge-1380.jpg) | 767 | 8.20 | 新增机位 |
-| [plaza=1380](plaza-1380.jpg) | 619 | 6.71 | 新增机位 |
+| [wide=blue](wide-blue.jpg) | 525 | 4.49 | [525 / 4.48](../../../design/evidence/baseline/wide-blue.jpg) |
+| [bridge=1380](bridge-1380.jpg) | 910 | 8.93 | 新增机位 |
+| [plaza=1380](plaza-1380.jpg) | 619 | 6.68 | 新增机位 |

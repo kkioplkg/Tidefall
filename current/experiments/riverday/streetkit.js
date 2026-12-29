@@ -63,19 +63,26 @@ export function part(set,u=0,v=0,angle=0,y=0){
  function pane(x,base,z,w,h,c=0x9eaeb4,mat=35){
     glass.face(F.at(x-w*.5,z),F.at(x+w*.5,z),Y+base,Y+base+h,c,mat)
  }
- function light(x,h,z,power=2.9,radius=4,color=0xffca84,hours){
-    p.streetLights.push([...pt(x,h,z),color,radius,power,1,0,business(hours)])
+ function light(x,h,z,power=2.9,radius=4,color=0xffca84,hours,hood=false){
+    p.streetLights.push([...pt(x,h,z),color,radius,power,1,0,(hood?-1:1)*business(hours)])
  }
  function bulb(x,h,z,w,t,d,hours,c=0xffda9d,g=detail,intensity=1){
     g.box(...pt(x,h,z),w,t,d,linear(c,intensity),60,F.a,business(hours))
  }
  function type(x,h,z,text,height,width,options={}){
-    const {g=detail,hours,color=0xffe2b4,metal=false,...style}=options;
-    const start=g.t.length;
-    word(g,F,x,Y+h,z,text,height,{maxWidth:width,face:color,depth:.008,mat:metal?bronze:60,...style});
-    if(!metal&&hours){
-       const packed=business(hours);
-       for(let i=start;i<g.t.length;i+=2)if(g.t[i]===60)g.t[i+1]=packed
+    const {g=detail,hours,color=0xffe2b4,metal=false,lit=false,...style}=options;
+    word(g,F,x,Y+h,z,text,height,{maxWidth:width,face:color,depth:.016,mat:metal?bronze:wood,...style});
+    if(lit)pictureLight(x,h+height+.106,z,Math.min(width,.314*text.length+.25),hours)
+ }
+ // Enamel and metal reflect light. Only the underside of this hood emits.
+ function pictureLight(x,h,z,width,hours){
+    const n=Math.max(1,Math.ceil(width/1.86));
+    for(let i=0;i<n;i++){
+       const u=x+width*((i+.5)/n-.5),w=Math.min(.871,width/n*.61);
+       trim(u,h+.031,z+.108,.052,.052,.237,brass,bronze);
+       trim(u,h+.014,z+.24,w,.071,.121,ink,49);
+       bulb(u,h-.028,z+.216,w*.864,.014,.044,hours,0xffdc95,detail,.511);
+       light(u,h-.081,z+.364,8.873,1.527,0xffd998,hours,true)
     }
  }
  function stop(x,z,w,d,label=set.tag,a=0){
@@ -92,7 +99,7 @@ export function part(set,u=0,v=0,angle=0,y=0){
     (p.stories??=[]).push(item);return item
  }
  const sub=(x,z,a=0,h=0)=>part({...set,F,Y},x,z,a,h);
- return {p,F,Y,K,shell,detail,tiny,glass,box,trim,bit,pt,post,line,pane,light,bulb,type,stop,sit,story,sub}
+ return {p,F,Y,K,shell,detail,tiny,glass,box,trim,bit,pt,post,line,pane,light,bulb,type,pictureLight,stop,sit,story,sub}
 }
 export function neighbour(q,x,z,a,person='reader',options={}){
  const {hours=[7,22],shelter=false,offset=2.19,range=14,focus=.217,fill=1.24,dy=.007,until=.17}=options;

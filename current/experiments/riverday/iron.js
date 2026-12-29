@@ -102,9 +102,12 @@ export function railing(ctx){
        const u=i*run+origin,[x,z]=f.at(u),a=height(u);
        const old=iris?1:.751;
        if(lamp&&i%lamp===0&&!(iris&&abs(x)<6.35)){
+          // Small frosted lanterns on the landward approach. The central
+          // lookout retains its bright guides facing the river.
           const nearHomes=z>10&&z<88&&x>45&&x<66;
-          lamps(posts,x,a,z,iris?1.026:1.036,0xffcd7c,nearHomes?.818:2.893);
-          light.push([x,a+3.756,z,0xffc77b,nearHomes?5.486:6.447,nearHomes?3.441:6.401,0,nearHomes?.027:.093])
+          const approach=!nearHomes&&x>21&&x<67&&z>-.7&&z<20;
+          lamps(posts,x,a,z,iris?1.026:1.036,0xffcd7c,nearHomes?.354:approach?.611:2.893);
+          light.push([x,a+3.756,z,0xffc77b,nearHomes?4.916:approach?5.121:6.447,nearHomes?2.463:approach?3.463:6.401,0,nearHomes?.009:approach?.021:.093])
        }else if(iris&&abs(x)<2.79)put(0,x,a,z,f.a);else put(2,x,a,z,f.a,old);
        if(!i){prev=a;continue}
        const d=u-run;

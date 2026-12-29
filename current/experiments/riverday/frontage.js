@@ -119,7 +119,7 @@ function fascia(q,bay,w,index){
  for(let s of [-1,1])B(s*(w/2-.099),b+.5*h,.17,.047,h-.043,.046,K.metal,bronze);
  const H=bay.letter??size('letter',index%2?.4:.72);
  if(bay.name)type(0,b+.5*(h-H),.187,bay.name,H,w-.42,{
-    font:bay.font||'narrow',space:bay.space??(bay.font==='brush'?0:12),hours:bay.hours,color:bay.ink??0xffe4b3,metal:bay.paint
+    font:bay.font||'narrow',space:bay.space??(bay.font==='brush'?0:12),hours:bay.hours,color:bay.ink??0xffe8bd,metal:bay.paint,lit:!bay.paint
  })
 }
 export function vitrine(q,bay,w){

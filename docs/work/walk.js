@@ -2,10 +2,13 @@
 const route = [
  ['river','03/bridge-blue','origin','The old bridge','桥上，刚刚亮灯','风从河口上来。隔着铁栏杆，先看见塔顶那一圈暖光，再看见有人还坐在办公室里。沿右手的桥面走到尽头，拐角就是家。','拖动环顾，WASD 行走。途中的椅子可以坐。'],
  ['quay','04/home-gable-gold','willow-quay','Willow Quay','沿河走到柳岸','这里的老房子比沿河的树高不了多少。公寓西翼有一家借阅处，廊子在街角转了个弯。二楼还有人没收走窗台上的花。','朝红砖楼走，绕到面向广场的木廊里。'],
+ ['return','04/bridge-home-blue','bridge-home','On the way home','回过头，灯亮了','桥面上只有脚步声。从这里能看见檐灯落在广场上。沿着那片暖色斜穿过去，正好遇到借阅处的蓝门。','往左前方的亮处走。天气写在门边的黑板上。'],
  ['patio','04/willow-tea-blue','willow-tea','Tea by the river','红伞下的四张桌子','沿河的窗后摆着四盏绿罩灯。在伞下坐一会儿，能看见茶铺里有人等朋友，也能等到河邮车从窗外经过。','走近空椅按 E 坐下。再按 E 起身。'],
  ['books','04/foglight-entry-blue','foglight','Books & letters','门前的天气黑板','门前的小黑板每天都换。今天会不会下雨，傍晚的云会不会散，先看一眼，再决定去河边还是留下来读一会儿。','走近黑板按 E。左侧开着的蓝门通往借阅处。'],
  ['lantern','04/foglight-room-blue','foglight-room','Inside Foglight','桥下第二个花箱','登记簿上最早的地址只有这几个字。往里走，矮桌上有一本《河上来信》。靠窗的位置留给慢慢读的人。','按 E 翻登记簿、借书或看河邮信口。还书箱在门外。'],
+ ['studio','04/willow-shop-blue','willow-shop','The Willow Print Room','四扇窗里的一间工作室','印刷机旁边堆着刚压好的纸。右边的台面上，三张河景小版画正在装框。楼上的阳台就是家。','沿墙向左走，灯罩下的蓝门通往楼梯。'],
  ['stairs','04/willow-step-blue','willow-step','Linn Steps  /  27','今晚，从楼下回家','走进蓝门，穿过灯下的拱廊，到尽头转弯上楼。亮着灯的那扇窗在二层。','进门直走，右转上楼，走到楼梯尽头再右转。'],
+ ['night','04/foglight-room-1380','foglight-room','After closing','最后一盏灯','夜里十一点。穿过已经熄灯的檐廊，河边那张桌子还留着一盏灯。要还的书放进门外的绿箱子就行。','再去看看同一个角落在开灯时的样子。'],
  ['city','02/sapphire-wet','city','Sapphire Avenue','阵雨停在新城','大道上还留着一层浅水。沿着轻轨望过去，铜色的塔夹在楼与楼之间。右手的咖啡馆已经把桌子摆回了檐下。','沿右侧人行道向前走，越过咖啡馆就到研究所。'],
  ['morrow','02/sapphire-cafe-blue','sapphire-cafe','Morrow Coffee','街角最后一桌','Morrow 把灯开到晚上十一点。窗内是木吧台和瓷杯，窗外的树旁有张空桌。','试试在不同时间再来一趟。'],
  ['sapphire','02/sapphire-door-blue','sapphire','Linn Research','有人刚下班','穿过门厅向上看，左边的会议室已经熄灯，右边的阅览室还开着。研究所旁的四个店面也各有作息。','从中间的双扇门进入，靠近接待台按 E。'],
@@ -16,8 +19,8 @@ const route = [
 const $=id=>document.getElementById(id);
 const keyMap=Object.fromEntries(captures.map(q=>[q.id,q]));
 const timeNames={fair:'晴午',gold:'晚霞',blue:'蓝调',dawn:'清晨',rain:'阵雨',wet:'雨后','1380':'深夜'};
-const names={bridge:'旧港桥','lake-pier':'镜湖栈桥','south-window':'环景厅南窗','north-window':'环景厅北窗','meadow-back':'草甸回望','sample-quay':'样街 · 老街','sample-city':'样街 · 新城','sample-near':'样街 · 门口',sapphire:'新城大道','sapphire-door':'研究所正门','sapphire-lobby':'接待台','sapphire-cafe':'街角咖啡馆','sapphire-reading':'二楼阅览角',plaza:'金塔前庭',door:'金塔南门',wide:'从空中看金塔','home-gable':'柳岸山墙','willow-back':'回望旧港','willow-tea':'檐廊茶铺','willow-step':'27 号蓝门','foglight-entry':'借阅处入口','foglight-room':'绿灯长桌','foglight-desk':'写信台'};
-const arrivals={bridge:'origin','lake-pier':'park','south-window':'glass','north-window':'north','meadow-back':'cape',sapphire:'city','sapphire-door':'sapphire','sapphire-reading':'sapphire','sapphire-lobby':'sapphire-lobby','sapphire-cafe':'sapphire-cafe',plaza:'plaza',door:'meridian-door',wide:'origin','home-gable':'willow-quay','willow-back':'origin','willow-tea':'willow-tea','willow-step':'willow-step','foglight-entry':'foglight','foglight-room':'foglight-room','foglight-desk':'foglight-room'};
+const names={'bridge-home':'桥上望家','willow-shop':'柳岸版画室','sapphire-north':'研究所北侧街','sapphire-mews':'咖啡馆侧街','sapphire-corner':'河潮浮雕','sapphire-upper':'二层铜格栅','sapphire-lane':'侧街转角',bridge:'旧港桥','lake-pier':'镜湖栈桥','south-window':'环景厅南窗','north-window':'环景厅北窗','meadow-back':'草甸回望','sample-quay':'样街 · 老街','sample-city':'样街 · 新城','sample-near':'样街 · 门口',sapphire:'新城大道','sapphire-door':'研究所正门','sapphire-lobby':'接待台','sapphire-cafe':'街角咖啡馆','sapphire-reading':'二楼阅览角',plaza:'金塔前庭',door:'金塔南门',wide:'从空中看金塔','home-gable':'柳岸山墙','willow-back':'回望旧港','willow-tea':'檐廊茶铺','willow-step':'27 号蓝门','foglight-entry':'借阅处入口','foglight-room':'绿灯长桌','foglight-desk':'写信台'};
+const arrivals={'bridge-home':'bridge-home','willow-shop':'willow-shop','sapphire-north':'sapphire','sapphire-mews':'sapphire-cafe','sapphire-corner':'sapphire-cafe','sapphire-upper':'sapphire-cafe','sapphire-lane':'sapphire',bridge:'origin','lake-pier':'park','south-window':'glass','north-window':'north','meadow-back':'cape',sapphire:'city','sapphire-door':'sapphire','sapphire-reading':'sapphire','sapphire-lobby':'sapphire-lobby','sapphire-cafe':'sapphire-cafe',plaza:'plaza',door:'meridian-door',wide:'origin','home-gable':'willow-quay','willow-back':'origin','willow-tea':'willow-tea','willow-step':'willow-step','foglight-entry':'foglight','foglight-room':'foglight-room','foglight-desk':'foglight-room'};
 const pad=n=>String(n).padStart(2,'0');
 const clock=q=>pad(Math.floor((q.minute%1440)/60))+':'+pad(q.minute%60);
 let current=0,active=null;

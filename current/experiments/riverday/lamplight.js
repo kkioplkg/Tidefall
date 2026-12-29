@@ -52,8 +52,11 @@ vec3 neighbourhood(vec3 x,vec3 n,vec3 v,float d,vec3 base,float shine){
    float spec=pow(sat(dot(reflect(-l,n),v)),mix(23.,70.,shine));
    vec3 c=watts.rgb*sq(u)/(.836+len2);
    float intensity=r.w<0.?(.26+.73*lamps):(.009+.991*lamps);
-   if(watts.w>1.){
-       intensity*=openShop(watts.w);
+   // A negative schedule is a reflector with a wide downward cone.
+    // Keep the arc of light on the floor, off the roof and flats above it.
+    if(watts.w<0.)intensity*=.043+.957*smoothstep(-.245,.361,l.y);
+    if(abs(watts.w)>1.){
+       intensity*=openShop(abs(watts.w));
        // Wide shop windows reflect at grazing angles even on a bright
        // wet afternoon. Keep their rough reflection local to the pavers.
        if(n.y>.91&&wet>.01&&shine>.02){

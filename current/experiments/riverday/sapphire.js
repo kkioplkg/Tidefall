@@ -41,7 +41,7 @@ function lobby(q){
  doorway(q.sub(0,-.879),{open:true,double:true,w:1.789,h:2.39,c:0x715b42,hours:late});
  pane(0,2.475,-.887,1.81,.617);
  B(0,3.25,-.812,5.59,.482,.245,indigo,49);
- type(0,3.136,-.679,'LINN   RESEARCH',.223,4.157,{space:18,hours:office});
+ type(0,3.136,-.679,'LINN   RESEARCH',.223,4.157,{space:18,hours:office,lit:true});
  B(0,3.901,-.825,5.53,.825,.281,0xb59266,bronze);
  for(let j=-15;j<=15;j++)B(j*.175,3.901,-.659,.036,.786,.091,0x79532e,49);
  counter(q.sub(-2.701,-3.37),2.311);
@@ -61,7 +61,7 @@ function lobby(q){
  box(0,4.924,1.021,8.788,.558,3.066,indigo,49);
  box(0,5.234,1.041,8.946,.086,3.228,brass,bronze);
  box(0,4.612,1.018,8.842,.081,3.169,brass,bronze);
- type(0,4.757,2.579,'SAPPHIRE',.325,4.718,{space:35,hours:late});
+ type(0,4.757,2.579,'SAPPHIRE',.325,4.718,{space:35,hours:late,lit:true});
  // Slats stop at real openings for the recessed lights.
  for(let i=-22;i<=22;i++)B(i*.187,4.491,.243,.079,.086,4.336,0xb18150,wood);
  for(let u of [-2.831,0,2.831])for(let v of [1.686,-1.891,-4.863]){
@@ -118,8 +118,8 @@ function wing(q,side){
     }
     B(0,.897,-.717,4.885,.108,.769,oak,wood);
     for(let j of [-1,1])lamp(A,1.804*j,.954,-.667,late);
-    A.type(0,3.492,.229,'MORROW',.303,3.626,{space:35,hours:late,color:0xffe6cd});
-    A.type(0,2.298,-2.513,'OPEN  EARLY',.168,3.611,{hours:late});
+    A.trim(0,3.701,.201,5.618,.106,.105,brass,bronze);
+    A.type(0,2.298,-2.513,'OPEN  EARLY',.168,3.611,{hours:late,lit:true});
     for(let j of [-1,1]){
        const x=j*1.613;
        A.trim(x,1.981,-2.482,1.138,1.781,.061,0xbe9164,wood);
@@ -133,25 +133,138 @@ function wing(q,side){
     for(const u of [-1.932,0,1.932]){
        A.post(u,2.339,1.446,.237,.144,0x69482b,49,10,.076);
        A.bulb(u,2.319,1.446,.178,.046,.184,late,0xffd68b);
-       A.light(u,2.241,1.473,2.472,4.187,0xffb45e,late);
+       A.light(u,2.241,1.473,1.917,3.876,0xffbc6c,late,true);
     }
     blade(A.sub(2.718,.307),'M',sea,late,3.046);
  }else{
     books(A,0,.749,-1.991,4.467,5,5);
     for(let s of [-1,1])pot(A,s*1.39,.743,-.847,.336,0xa65a3f);
-    A.type(0,3.488,.227,'FIELD  NOTES',.246,3.648,{hours:office})
+    A.type(0,3.488,.227,'FIELD  NOTES',.246,3.648,{hours:office,lit:true})
  }
  A.light(0,2.245,-.927,3.362,4.238,0xffc67d,side===1?late:office);
- for(let i of [-1,1])A.light(1.569*i,2.391,.344,1.914,3.362,0xffbf78,side===1?late:office)
+ for(let i of [-1,1])A.light(1.569*i,2.391,.344,1.349,3.116,0xffc786,side===1?late:office)
 }
 
 // Copper fins and stone returns carry the frontage around the bevel. The
 // far side keeps its service access and a row of high mechanical louvers.
+// The side streets see the corner before the entrance. Continue the
+// string courses through a shallow art case and two deep, occupied bays.
+// The narrow first bay leaves room for the main avenue's window seats.
+function returnFront(q,side,edge){
+ const width=4.179,half=width*.5,hours=side<0?office:late;
+ const along=side>0?1:-1;
+ const start=2.167;
+ const wall=q.sub(edge*side,-start-width*1.5,along*PI/2);
+ const {box,trim:B}=wall;
+ const span=3*width;
+ box(0,4.923,-.134,span,.862,.646,pale,slate);
+ box(0,5.459,-.103,span,.34,.698,0xb3966a,49);
+ box(0,9.123,-.131,span,1.014,.689,sand,slate);
+ B(0,4.415,.259,span,.13,.381,ink,49);
+ B(0,3.512,.259,span,.087,.388,brass,bronze);
+ for(let i=0;i<=3;i++){
+    const x=(i-1.5)*width;
+    box(x,4.562,-.031,.397,9.277,.574,pale,slate);
+    B(x,4.608,.251,.087,9.226,.134,brass,bronze);
+    B(x,.472,.149,.497,.964,.526,0x897c66,slate)
+ }
+ for(let i=0;i<3;i++){
+    const a=wall.sub(side*(i-1)*width,0);
+    const finish=i===0?side>0?sea:indigo:ink;
+    a.box(0,.271,-.065,width,.551,.429,finish,49);
+    a.box(0,3.965,-.126,width,.994,.444,finish,49);
+    for(let r=-6;r<=6;r++)a.trim(r*.276,3.974,.139,.052,.786,.098,brass,bronze);
+    a.trim(0,.514,.17,width-.229,.093,.317,sand,slate);
+    for(let j=0;j<2;j++)a.pane((j-.5)*1.926,.511,-.069,1.922,2.964);
+    a.trim(0,1.956,-.026,.082,2.981,.158,ink,49)
+    a.trim(0,2.944,.008,width,.102,.202,ink,49);
+    a.trim(0,3.497,.815,width,.136,1.71,0x7f5d3c,wood);
+    a.trim(0,3.473,1.667,width,.192,.114,brass,bronze);
+    for(let s of [-1,1]){
+       const x=s*1.071;
+       a.line([x,4.312,.251],[x,3.525,1.563],.017,brass);
+       a.bulb(x,3.417,.894,.189,.042,.189,hours,0xffd78b,a.detail,.748)
+    }
+    a.light(0,3.337,.982,3.611,4.814,0xffcc84,hours,true);
+    if(i===0){
+       // The transom of this bay shares a return with the corner pier.
+       a.box(0,1.828,-1.883,width,3.651,.186,finish,49);
+       a.box(0,.226,-.968,width,.52,1.943,teak,wood);
+       a.box(0,3.46,-.969,width,.161,1.941,teak,wood);
+       for(let s of [-1,1])a.box(s*half,1.736,-.955,.138,3.444,1.916,sand,slate);
+       for(let j=-1;j<=1;j++){
+          const k=a.sub(j*1.041,-.811);
+          k.trim(0,.759,0,.958,.633,.69,side===1?teak:indigo,wood);
+          k.trim(0,1.084,0,.986,.08,.725,pale,slate);
+          if(side>0){
+             pot(k,0,1.133,0,.187+j*.042,j?0xcea574:0xc07652,j===1);
+             for(const x of [-.231,.231])desk(k.sub(x,.194,.17,1.133),'cup',paper);
+          }else if(j)books(k,0,1.139,0,.832,1,2+j);
+          else lamp(k,0,1.141,0,hours,0x497372,.785);
+          k.trim(0,2.283,-.896,.877,1.022,.081,brass,bronze);
+          k.trim(0,2.283,-.841,.754,.912,.046,j===1?0x976448:j===0?paper:0x869789,cloth)
+       }
+       a.light(0,2.668,-.704,2.518,4.023,0xffda97,hours)
+    }else{
+       vitrine(a,{display:side>0?(i===1?'flowers':'still'):(i===1?'shelves':'still'),
+          depth:3.797,back:side>0?0x978163:0x887967,hours},width-.217)
+    }
+    const upstairs=a.sub(0,-.07,0,5.539);
+    if(i===0){
+       upstairs.box(0,1.568,-1.123,width,3.14,.131,side<0?indigo:teak,49);
+       for(let j=-6;j<=6;j++)upstairs.trim(j*.284,1.553,-.092,.077,3.047,.278,0xab8955,49,side*.36);
+       upstairs.pane(0,0,-.319,width,3.094)
+    }else{
+       const R=upstairs;
+       const d=3.725;
+       R.box(0,.024,-d*.5,width,.164,d,teak,wood);
+       R.box(0,3.086,-d*.5,width,.197,d,paper,slate);
+       R.box(0,1.57,-d,width,3.154,.214,i===1?0x815f41:0x998576,wood);
+       for(const s of [-1,1]){
+          R.box(s*half,1.597,-d*.5,.146,3.218,d,sand,slate);
+          R.pane(s*.94,.036,-.046,1.92,3.044)
+       }
+       R.trim(0,1.569,0,.091,3.148,.137,ink,49);
+       if(i===1){
+          table(R.sub(0,-1.364),2.679,.846,.752,oak,false);
+          for(let x of [-.892,0,.892])chair(R.sub(x,-2.139),sea);
+          lamp(R,-.781,.754,-1.158,hours,0xcb8249,.723);
+          R.trim(0,1.891,-3.541,2.197,1.126,.189,indigo,49)
+       }else{
+          sofa(R.sub(.241,-2.229),2.221,0x4b645e,false);
+          pot(R,-1.32,.13,-.622,.348,teak,false)
+       }
+       R.light(.477,2.477,-1.727,3.099,4.16,side>0?0xffdbab:0xf7e7cf,i===1?office:[9,18.5])
+    }
+ }
+}
+// A relief of the flood gauge takes the place of a billboard. Its
+// copper tide lines catch the same raking light as the edge of the case.
+function beaconRelief(corner){
+ for(let s of [-1,1]){
+    let old;
+    for(let j=0;j<=30;j++){
+       const t=PI*j/30,p=[cos(t)*.773,2.584+s*sin(t)*.773,.495];
+       if(old)corner.line(old,p,.021,brass,bronze,6);
+       old=p
+    }
+ }
+ for(let j=-7;j<=7;j++){
+    const x=j*.094,h=.354+.171*cos(x*4.19+1)+.092*sin(x*9.46);
+    corner.trim(x,2.063+.5*h,.486,.041,h,.081,j%3===1?paper:brass,bronze)
+ }
+ for(let i=0;i<3;i++)corner.trim(0,1.768-i*.093,.468,1.264-i*.172,.021,.048,paper,bronze);
+ corner.type(0,1.259,.459,'EST.    68',.13,1.272,{metal:true,color:paper})
+}
+
 function base(q,o,P){
  const {shell:g,detail:d,Y,box,trim:B}=q;
  const H=o.h-.043;
- for(let i=0;i<6;i++){
-    const a=P[i],b=P[i+1],w=Math.hypot(a[0]-b[0],a[1]-b[1]);
+ for(let side of [-1,1])returnFront(q,side,o.span+2.164);
+ for(let i=0;i<5;i++){
+    const a=i===0?q.F.at(-o.span-2.164,-14.704):P[i];
+    const b=i===4?q.F.at( o.span+2.164,-14.704):P[i+1];
+    const w=Math.hypot(a[0]-b[0],a[1]-b[1]);
     g.face(a,b,Y-.173,Y+H,sand,i%4===2?4:45,i*.293+14);
     for(let h of [.32,4.644,H-.319])
        g.beam(a,b,Y+h,h===.32?.733:.451,.53,h===.32?0xa79c85:pale,slate);
@@ -187,6 +300,21 @@ function base(q,o,P){
     // At the end of the avenue the facade is seen at a grazing angle.
     const corner=q.sub((o.span+1.079)*side,-1.084,side*PI*.25);
     corner.box(0,2.38,.098,3.089,4.757,.289,pale,slate);
+    // Both chamfers continue through the roof line. No open triangle
+    // behind the second-storey fins at the end of the return.
+    for(const [y,h,col] of [[4.919,.862,pale],[5.459,.338,brass],[9.083,1.087,sand]])
+       corner.box(0,y,0,3.433,h,.679,col,slate);
+    corner.box(0,7.057,-.714,3.088,3.158,.184,side===1?0x7c593e:indigo,49);
+    corner.box(0,5.661,-.298,3.179,.16,1.097,pale,slate);
+    corner.pane(0,5.697,-.073,3.066,3.043);
+    for(const s of [-1,1]){
+       corner.box(s*1.494,4.752,-.039,.293,9.509,.797,pale,slate);
+       corner.trim(s*1.495,4.746,.372,.089,9.511,.187,brass,bronze)
+    }
+    for(let j=-4;j<=4;j++)corner.trim(j*.279,7.162,.02,.071,3.215,.298,brass,bronze,side*.422);
+    corner.bulb(0,8.439,-.387,2.684,.036,.083,office,0xffd690);
+    corner.light(0,8.393,-.437,3.664,2.419,0xffc988,office,true);
+    corner.trim(0,4.294,.456,3.436,.148,.98,bronzeDark,49);
     for(let i=-5;i<=5;i++)corner.trim(i*.257,2.577,.211,.09,4.016,.17,bronzeDark,49);
     if(side===1){
        corner.trim(0,2.283,.343,2.367,2.629,.114,sea,49);
@@ -196,10 +324,8 @@ function base(q,o,P){
        }
        corner.trim(0,3.819,.412,2.628,.114,.821,0x75452b,49);
        corner.bulb(0,3.732,.629,1.976,.067,.064,late);
-       corner.type(0,2.278,.425,'M',.78,1.721,{font:'brush',hours:late});
-       corner.type(0,1.817,.425,'MORROW',.215,1.966,{hours:late});
-       corner.type(0,1.522,.425,'COFFEE',.126,1.212,{hours:late});
-       for(let i of [-1,1])corner.light(.777*i,3.659,.714,2.411,3.088,0xffca7a,late)
+       beaconRelief(corner);
+       for(let i of [-1,1])corner.light(.777*i,3.659,.714,2.208,3.081,0xffca7a,late,true)
     }
  }
  const back=q.sub(0,-o.w*1.121,PI);
@@ -235,8 +361,10 @@ function avenue(q){
     [-6.83,.986,2.853,'reader',office],[-7.671,1.319,2.346,'elder',office],
     [-2.727,-4.211,.092,'reader',office,true],[1.683,-2.312,-.977,'neighbour',office,true],
     [5.353,1.198,2.388,'neighbour',florist],[6.44,1.033,-1.193,'reader',florist],
-    [10.667,1.714,.842,'elder',late],[11.432,2.303,-2.163,'neighbour',late],
-    [16.056,4.793,-1.731,'reader',[11,17]]
+    [10.667,1.41,.842,'elder',late,true],[11.432,2.303,-2.163,'neighbour',late],
+    [16.056,4.793,-1.731,'reader',[11,17]],
+    [10.897,-1.768,2.483,'neighbour',late,true],
+    [15.825,.898,-1.661,'elder',late,true]
  ];
  for(let [i,[x,z,a,person,hours,shelter]] of locals.entries())
     neighbour(q,x,z,a,person,{hours,shelter,focus:.264,offset:i*1.571,range:13});

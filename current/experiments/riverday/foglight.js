@@ -9,7 +9,7 @@ import {bench,treeGrate,lamp,pot,books,desk,windowThings,streetLamp,fitting} fro
 import {counter,table,sofa,chair,cafeTable,cafeInterior} from './furnish.js';
 const {sin,cos,PI,round,min,max,abs}=Math;
 const green=0x224c43,navy=0x214763,iron=0x293333,red=0x96382a,teak=0x6a3d25,ivory=0xe0c79e;
-const stone=0xbd9e79,brickRed=0x965443,warm=[6.5,23.5],late=[0,24],tea=[7,22.5];
+const stone=0xbd9e79,brickRed=0x965443,warm=[6.5,22],late=[0,24],tea=[7,22.5];
 const west=home.x-13.908,north=home.z+.045,W=6.5,CX=west+W/2;
 const shopFrame=frame(CX,north,PI);
 const inside=(x,z)=>x>west-.046&&x<west+W+.017&&z>north-.049&&z<north+9.035;
@@ -96,7 +96,7 @@ function readingRoom(q){
  chair(q.sub(-.381,-7.619,PI),0x546348,true);
  desk(q.sub(-.423,-8.264,-.026,.75),'news');
  desk(q.sub(-1.002,-8.367,.753,.75),'cup');
- lamp(q,1.397,.751,-8.437,late);
+ lamp(q,1.397,.751,-8.437,warm);
  B(.341,1.587,-8.882,.941,.544,.123,red,49);
  B(.341,1.6,-8.813,.774,.069,.054,iron,49);
  type(.341,1.684,-8.799,'RIVER   POST',.074,.807,{metal:true});
@@ -151,7 +151,17 @@ function porch(q,length,n,{skipStart=false}={}){
  for(let j=0;j<8;j++)B(length*.5,3.421,j*.38+.219,length,.089,.092,0x9a6543,wood);
  for(let i=0;i<=n;i++){
     const x=i*pitch;
-    if(i>0||!skipStart){
+    // The natural diagonal from the bridge passes through bay 2.
+    // A double beam bears on the adjacent posts, leaving the whole
+    // corner open. No invisible collider through the clear span.
+    const wide=n===3&&i===2;
+    if(wide){
+       B(x,3.086,3.074,pitch*2,.224,.197,teak,wood);
+       for(const s of [-1,1]){
+          line([x+s*pitch,2.375,3.074],[x+s*(pitch-1.063),3.016,3.074],.092,green,wood,4);
+          line([x+s*pitch,2.532,3.074],[x+s*(pitch-.796),3.013,3.074],.031,ivory,wood,5)
+       }
+    }else if(i>0||!skipStart){
        box(x,1.648,3.076,.172,3.301,.182,green,wood);
        B(x,.213,3.076,.247,.421,.249,stone,slate);
        for(let y of [.371,.532,2.613,2.884,3.016])
@@ -164,12 +174,17 @@ function porch(q,length,n,{skipStart=false}={}){
     }
     B(x,3.31,1.591,.134,.182,3.101,green,wood);
     if(i===n)continue;
-    const u=x+pitch*.51,z=2.36;
+    const u=x+pitch*.51,z=2.67,hours=n===4&&i===3?tea:warm;
     post(u,2.975,z,.452,.017,brass,bronze,7);
     post(u,2.916,z,.116,.182,iron,49,8,.061);
-    bulb(u,2.785,z,.219,.251,.219,late,0xffdaa1,q.detail,.979);
+    bulb(u,2.785,z,.186,.211,.186,hours,0xffdaa1,q.detail,.49);
     post(u,2.638,z,.042,.154,iron,49,8);
-    light(u,2.521,z,2.193,4.121,0xffc478,warm)
+    light(u,2.521,z,3.197,4.647,0xffbf72,hours);
+    // Frosted reflectors under the outer copper rail throw a second,
+    // wider fan of light across the paving. No point sprites outside.
+    B(u,3.095,3.251,.663,.089,.184,green,wood);
+    bulb(u,3.041,3.287,.527,.026,.067,hours,0xffce8d,q.detail,.69);
+    light(u,2.973,3.429,n===3?6.294:4.132,n===3?5.716:5.311,0xffb668,hours,true)
  }
 }
 function floors(q){
@@ -235,8 +250,75 @@ function houseDoor(p){
     q.stop(.947*s,-.446,.091,.861,'蓝门');
  }
  q.trim(0,2.627,.052,1.818,.344,.149,navy,wood);
+ q.type(0,4.026,.086,'WILLOW   27',.232,2.89,{space:16,hours:late,lit:true});
  q.type(0,2.504,.139,'27',.223,.786,{hours:late});
  entry.finish(123)
+}
+
+// A shallow printmakers' studio, viewed through the four windows under
+// the flat. The red press, racks of paper and harbour study share a room.
+// No extra shop entrance through the opaque stair or collision volume.
+function willowPrints(q){
+ const {box,trim:B}=q;
+ const shop=[8,21.5];
+ box(0,.033,-2.03,12.748,.113,4.061,0x795438,wood);
+ box(0,3.919,-2.017,12.763,.16,4.061,ivory,lime);
+ box(0,1.997,-3.969,12.83,3.993,.12,0xcdb592,lime);
+ B(0,.612,-3.819,12.782,1.218,.266,green,wood);
+ B(0,1.259,-3.812,12.782,.091,.318,teak,wood);
+ const colours=[0x355d65,0x3d6261,0xb45335,0x413842];
+ for(let [i,x] of [-4.56,-1.52,1.52,4.56].entries()){
+    const a=q.sub(x,0),c=colours[i];
+    a.box(0,.293,-.116,3.054,.586,.412,brickRed,brick);
+    a.box(0,3.61,-.139,3.054,1.026,.411,stone,lime);
+    a.pane(0,.609,.014,2.083,2.51);
+    for(const s of [-1,1])a.box(s*1.269,1.849,-.127,.503,2.566,.356,stone,lime);
+    a.type(0,3.321,.268,['THE','WILLOW','PRINT','ROOM'][i],.223,1.87,
+       {space:18,hours:shop,lit:true,color:paper});
+    a.trim(0,2.316,-3.817,1.936,1.596,.081,teak,wood);
+    a.trim(0,2.316,-3.763,1.848,1.508,.041,paper,cloth);
+    a.trim(0,2.316,-3.729,1.651,1.334,.038,c,cloth);
+    a.post(0,2.934,-1.838,.91,.013,brass,bronze,6);
+    a.post(0,2.902,-1.838,.203,.276,c,49,16,.085);
+    a.bulb(0,2.886,-1.838,.341,.034,.301,shop,0xffdda0);
+    a.light(0,2.784,-1.838,3.37,4.181,0xffcf8a,shop);
+    table(a.sub(0,-1.04),2.198,.798,.849,oak,false);
+    // A relief of the river profile, including the old clock, on the wall.
+    for(let j=-4;j<=4;j++){
+       const h=j===i-2?.87:.183+.231*(1+sin(5.61*j+i));
+       a.trim(j*.159,1.847+h/2,-3.692,.127,h,.039,j%2?ivory:brass,wood)
+    }
+    if(i===0){
+       books(a,0,.855,-1.114,1.413,1,4);
+       lamp(a,-.796,.853,-.818,shop,0x346357,.651);
+       pot(a,.677,.594,.015,.127)
+    }else if(i===1){
+       for(const s of [-1,1]){
+          a.trim(s*.422,1.323,-1.149,.119,.956,.132,red,49);
+          a.trim(0,1.346+s*.398,-1.149,.957,.113,.126,red,49)
+       }
+       a.trim(0,1.221,-1.13,.701,.117,.347,ink,49);
+       a.post(0,1.279,-1.153,.762,.043,brass,bronze);
+       a.line([-.453,1.924,-1.153],[.453,1.924,-1.153],.034,brass);
+       for(let j=0;j<5;j++)a.bit(.249,.857+.017*j,-.942,.562,.017,.397,paper,cloth,j*.062)
+    }else if(i===2){
+       chair(a.sub(.671,-1.811,-.512),0x70826a);
+       desk(a.sub(-.237,-.924,.3,.857),'book',paper);
+       desk(a.sub(.255,-.933,0,.857),'cup',navy);
+       lamp(a,-.679,.85,-1.012,[6,23.25],red,.747);
+       windowThings(a.sub(0,-.112,0,.626),'open',2.064,2.477,0x956c4a)
+    }else{
+       for(let j=-1;j<2;j++){
+          const b=a.sub(j*.474,-.947+j*.084,.173*j,.873);
+          b.trim(0,.384,0,.473,.648,.058,teak,wood);
+          b.trim(0,.384,.037,.424,.611,.028,paper,cloth);
+          b.trim(0,.38,.059,.327,.482,.021,colours[2-j],cloth);
+          b.trim(0,.376,-.067,.031,.816,.033,brass,bronze)
+       }
+       pot(a,.625,.589,.034,.184,red);
+       pot(a,.71,.851,-1.119,.295,green,false)
+    }
+ }
 }
 
 function teaAndPorch(set,q){
@@ -248,7 +330,7 @@ function teaAndPorch(set,q){
  ],{h:3.839});
  frontage(set,[3.25,0],[3.25,-12.626],[
     {w:3,name:'FOGLIGHT',space:11,color:green,hours:warm},
-    {w:3,name:'READING',color:green,paint:true},
+    {w:3,name:'READING',color:green,hours:warm},
     {w:3,name:'LETTERS',color:green,hours:warm,blind:true},
     {w:3.626,door:'right',name:'TEA  ROOM',font:'brush',color:red,room:cafeInterior,hours:tea,depth:3.017}
  ],{h:3.831});
@@ -328,6 +410,7 @@ export function foglight(p){
  const set=building(p,shopFrame,'willow','old'),q=part(set);
  p.bookshop={inside,F:shopFrame};
  readingRoom(q);teaAndPorch(set,q);floors(q);
+ willowPrints(q.sub(CX-home.x,north-home.z,0,-.045));
  houseDoor(p);
  for(let [x,z,m] of [[61.99,45.137,.917],[88.628,15.48,1.093]]){
     const tree=q.sub(CX-x,north-z);

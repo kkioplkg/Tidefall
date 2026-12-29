@@ -4,7 +4,7 @@
 
 ## 从河边走回家
 
-[旧港桥的晚霞](WO-04/home-gable-gold.jpg) → [柳岸檐廊](WO-04/willow-tea-blue.jpg) → [FOGLIGHT](WO-04/foglight-entry-blue.jpg) → [临窗阅读桌](WO-04/foglight-room-blue.jpg) → [27 号蓝门](WO-04/willow-step-blue.jpg)
+[从桥上看到家](WO-04/bridge-home-blue.jpg) → [柳岸檐廊](WO-04/willow-tea-blue.jpg) → [FOGLIGHT](WO-04/foglight-entry-blue.jpg) → [临窗阅读桌](WO-04/foglight-room-blue.jpg) → [邻居的版画室](WO-04/willow-shop-blue.jpg) → [27 号蓝门](WO-04/willow-step-blue.jpg)
 
 ![借阅处里的灯](WO-04/foglight-room-blue.jpg)
 
