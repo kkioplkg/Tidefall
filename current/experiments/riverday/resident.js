@@ -9,6 +9,7 @@ import {stops,ridePath} from './salon.js';
 import {fore} from './spires.js';
 import {opening} from './porches.js';
 import {piers,mooring,cruiseTime,stopNear,fromBow} from './channelrun.js';
+const covered=k=>k==='stall'||k==='packing';
 import {indoors} from './inn-plan.js';
 import {aim,rail} from './lens.js';
 const {abs,cos,sin,min,max,PI,hypot,ceil,round,sign,expm1,atan2}=Math;
@@ -37,6 +38,7 @@ export const marks=[
     const [x,z]=shore(jetty.u,.356),[X,Z]=shore(jetty.u,19.932);
     return aim(x,timber.h+eye,z,X,2.92,Z,67,.513)
  })()),
+ marker('farm','晴棚农场','镜湖往西 · 一号温室',aim(-910.212,road+eye,-155,-926.16,5.33,-165.71,65,.67)),
  marker('garden','西岸花房','橙树与棕榈 · 公共温室',aim(-304,road+eye,-409.48,-314.94,10.128,-447.91,54,.84)),
  marker('ship','星航展厅','DUNE · 首航客轮',hallView('Dune',.17)),
  marker('sound','潮汐档案室','PALE QUAY · 河畔声音收藏',hallView('Pale Quay')),
@@ -90,6 +92,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
    a.y=h+eye
  }
  const p={...torso},kept={flower:false,postcard:false,concert:false};
+ if(g.farm)g.farm.walker=p;
  const shoulder=follow(g,p,ground,notice);
  let voyage=null;
  let outing=null;
@@ -150,7 +153,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        Object.assign(p,flight);flight=outing=null;mode='walk';stop();notice('已回到起飞的位置。');return
     }
     stand();
-    if(indoors(p.place)||p.place==='home'||p.place==='boatshed'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
+    if(covered(p.place)||indoors(p.place)||p.place==='home'||p.place==='boatshed'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
        notice('走到室外，再放出飞行相机。');return
     }
     flight={...p};mode='air';stop();
@@ -219,7 +222,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(outing){outing.zoom=clamp(n,19,86)/across(outing.t).fov;return}
     if(!lift&&!warp){g.iris.book.release();p.fov=clamp(n,19,86)}}
  function jump(){
-    if(!walk()||hop>0||velocity||indoors(p.place)||inHome()||p.place==='books'||p.place==='stairs')return;
+    if(!walk()||hop>0||velocity||covered(p.place)||indoors(p.place)||inHome()||p.place==='books'||p.place==='stairs')return;
     velocity=3.979
  }
  function stopAt(){
@@ -418,7 +421,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
    get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,update,view,stop,
-   get shield(){return !flight&&(indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='boatshed')?1:0},
+   get shield(){return !flight&&(covered(p.place)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='boatshed')?1:0},
    get mode(){return mode},get voyage(){return voyage},get moving(){return walking||paddle.active()||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
 

@@ -300,6 +300,26 @@ void main(){
        a*=.712+.448*grain+.157*sin(uv.y*72.+.553*grain);
      }
      #if !defined(LINN_BATCH) && !defined(LINN_WINDOW)
+     if(m==63.){
+       // The tips disappear first at a distance, leaving mottled fields.
+       float straw=stonenoise(P.xz*11.1);
+       float bed=riverNoise(P.xz*.39);
+       float fieldTint=riverNoise(P.xz*.07);
+       a*=.468+.487*fieldTint+.38*bed+.21*straw;
+       shade=mix(shade,ambient*.262+sunlight*.202*max(.2,ray.y)+.288*airFlash,.688);
+     }
+     if(m==62.){
+       // Well drained metalled farm tracks, flecks of pale shell in the gravel.
+       float soil=riverNoise(P.xz*.88);
+       float sand=stonenoise(P.xz*53.+1.93*soil);
+       float cob=stonenoise(P.xz*17.9+vec2(53.,-7.));
+       float water=wet*s01(.47,.16,soil);
+       a*=.67+.544*soil;
+       a*=mix(1.,.572+.667*sand+.214*cob,s01(67.,6.,d));
+       a+=vec3(.139,.118,.083)*s01(.74,.981,cob)*s01(52.,10.,d);
+       a*=1.-.48*water;
+       shade+=skyDiffuse(R)*.221*water;
+     }
      if(m==28.){
        float fieldsA=riverNoise(P.xz*.0366);
        float field=stonenoise(mat2(.00373,.0017,-.0017,.00373)*P.xz);

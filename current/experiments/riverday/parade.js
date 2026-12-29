@@ -6,6 +6,7 @@ import {makeGuest} from '../../migration/People/CafeGuest.mjs';
 import {makeWaiting} from '../../migration/People/Waiting/Waiting.mjs';
 import {makeChessClub} from '../../migration/People/ChessClub/ChessClub.mjs';
 import {Draw,frame,sides,oct,ring,oval,belt,solid,edgeLoop,rng,wood,bronze,cloth,porcelain,slate,glow,plant,grass,street,linear,expand} from './mesh.js';
+import {pearMark,drawing} from './tender.js';
 import {lathe,ellipsoid,arcBoard} from '../highline/detail.js';
 import {word} from '../highline/garden/sign.js';
 import {road as Y,iris,meridian as M,link} from './layout.js';
@@ -218,7 +219,8 @@ const local=(p,g,d,G)=>{
     for(let y of [1.107,1.277])G.box(d,u,Y+y,v,.665,.123,.447,0xb8894e,wood);
     for(let s of [-1,1])G.box(d,u+.292*s,Y+1.201,v+.224,.047,.298,.049,oak,wood);
     G.box(d,u,Y+1.231,v+.241,.483,.127,.018,ivory,wood);
-    word(d,G,u,Y+1.198,v+.259,'WEST FARM',.061,{maxWidth:.441,face:ink,depth:.008,mat:wood})
+    pearMark({pt:(x,h,z)=>G.p(x,Y+h,z)},u-.178,1.223,v+.255,.078,green,d);
+    word(d,G,u+.048,Y+1.198,v+.259,'WEST FARM',.061,{maxWidth:.339,face:ink,depth:.008,mat:wood})
  }
  carton(-1.463,.916);
  d.stick(...G.p(1.456,Y+1.058,.877),.162,.211,0x956332,wood,12,.272);
@@ -234,14 +236,29 @@ const local=(p,g,d,G)=>{
     goods.forEach((box,i)=>{box.visible=box.visible&&serving&&t.m<endAt[i]});
     board.visible=board.visible&&!serving
  });
- p.brio={goods,board,baker:baker.root,open:active};
+ const sketch=drawing(p,G,Y);
+ p.brio={goods,board,baker:baker.root,open:active,sketch};
  for(let [u,v,a,person,j]of [[-.34,2.212,3.121,'reader',0],[-1.025,2.89,2.481,'neighbour',1],[-1.784,3.371,2.206,'elder',2],[-1.963,3.973,3.008,'child',3]]){
     neighbour({p,F:G,Y:E},u,v,a,person,{offset:1.04+2.039*j,fill:1.746,present:q=>q.m>=399+j*11&&q.m<588-j*14&&q.rain<.223})
  }
  p.stories.push({x:G.at(0,1.66)[0],z:G.at(0,1.66)[1],r:2.936,
     get label(){return serving?'问问今天烤的什么':'看看 BRIO 的歇业牌'},id:'brio',visit:(k,tell)=>{
+    if(k.farmDrawing&&sketch.ready&&!k.pearPost){
+       k.pearPost=true;
+       tell('柜台左边，黄油箱下面多了一幅小画。那只梨装上了舷窗，朝着环星飞去。',6580);
+       return
+    }
     if(!serving){
        tell('明早六点见。西岸农场的黄油箱旁边，有张字条写着“给明天留一筐”。',5570);
+       return
+    }
+    if(k.farmPear&&!k.farmDrawing){
+       k.farmDrawing=true;sketch.leave();
+       tell('“呀，跟我们箱子上画的是同一只！画画的人就在窗边。过一刻钟，再来看看？”',5700);
+       return
+    }
+    if(k.farmDrawing&&!sketch.ready){
+       tell('“在给它画窗户呢，马上就好。”',4340);
        return
     }
     k.brio=(k.brio||0)+1;

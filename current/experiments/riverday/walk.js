@@ -2,6 +2,7 @@ import {lookout,pierWalk as pier,plankLevel} from './coast.js';
 import {strandY,strandZone} from './strand.js';
 import {bankHeight,margin,pavilion} from './reserve.js';
 import {road,eye,bandstand as B,home as H,iris as I,meridian as M,link,banks,originWidth,route} from './layout.js';
+import {inFarm,packing,market,yard} from './farm-plan.js';
 import {access} from './slipway.js';
 import {inSuite,inArcade} from './east-plan.js';
 import {crownHouse,deck,rooftop} from './meridian.js';
@@ -135,6 +136,11 @@ export function street(g){
     let y=x<-210&&x>-772&&z<36&&z> -467?bankHeight(x,z):road;
     const dock=access(x,z);
     if(dock)[kind,y]=dock;
+    else if(inFarm(x,z)){
+       if(packing(x,z)){kind='packing';y=yard+.023}
+       else if(market(x,z)){kind='stall';y=yard}
+       else kind='sunnybank'
+    }
     else if(onDeck(x,z)){kind='landing';y=landing.y}
     else if(greenhouse(x,z)){kind='winter';y=road+.078}
     else if(abs(x-B.x)<B.border&&abs(z-B.z)<B.border){
@@ -231,6 +237,9 @@ export function neighbourhood(p){
  if(p.level==='cape')return [bankName,bankLabel];
  if(p.level==='glass')return ['金塔 · 环景厅','MERIDIAN   /   148'];
  if(p.level==='summit')return ['金塔 · 露天星台','MERIDIAN   /   ROOF'];
+ if(place==='stall')return ['晴棚 · 路边自取摊','SUNNYBANK   /   STALL'];
+ if(place==='packing')return ['晴棚 · 一号温室','SUNNYBANK   /   01'];
+ if(place==='sunnybank')return ['晴棚农场','SUNNYBANK'];
  if(place==='margot')return ['玛戈餐馆','MARGOT   /   G'];
  if(place==='innstairs')return ['旅店 · 木楼梯','AURORA   /   INN'];
  if(place==='aurora')return ['河畔旅店 · 茶室','AURORA   /   II'];

@@ -7,6 +7,7 @@ import {stops} from './salon.js';
 import {floorOf} from './walk.js';
 import {reachStudy} from './wind/edition.js';
 import {travelLines} from './reach/path.js';
+import {paths as farmTracks} from './farm-plan.js';
 import {shore,launch} from './slipway.js';
 import {marks} from './resident.js';
 const {abs,min,max,hypot,ceil,round,floor,sqrt,atan2}=Math;
@@ -105,6 +106,7 @@ function make(g,G,level){
     // Preserve the leisurely arc on the walk to the bookseller. Parallel
     // service roads remain useful for returning from side streets.
     for(let p of g.trails)ribbon(p,1.013);
+    for(let p of farmTracks)line(p,5.684);
     for(let u of [-22.5,22.5])line([shore(u,-25.92),shore(u,.323)],5.241);
     line([shore(-30.83,.323),shore(26.8,.323)],5.416);
     line([shore(launch.u,.323),shore(launch.u,21.441)],2.701);

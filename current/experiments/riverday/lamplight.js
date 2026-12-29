@@ -7,9 +7,11 @@ const {max,min,hypot,floor,ceil}=Math;
 // fragment program looks up at most twelve lamps, independent of city size.
 // The outer headland is 3.5 km from the city. Pack its small rectangular
 // lighting grid into the next 12 columns, without allocating for the plain.
+// Five 12 x 64 strips of farmland fit below it, in the same texture.
 const oldW=448,coastW=12,coastH=26,W=oldW+coastW,H=592,TILE=4,K=12;
 const urban={x:-896,z:-1896,w:oldW,h:H,i:0};
 const shore={x:lookout.x-24,z:lookout.z-24,w:coastW,h:coastH,i:oldW};
+const farm={x:-1136,z:-296,w:60,h:64,i:oldW};
 export const streetIllumination=`
 uniform sampler2D places;
 uniform sampler2D bulbs;
@@ -28,11 +30,16 @@ vec3 neighbourhood(vec3 x,vec3 n,vec3 v,float d,vec3 base,float shine){
  if(d>843.||x.y<-.2||x.y>52.)return vec3(0.);
  bool cape=x.z<-3000.;
  if(!cape&&x.y>43.)return vec3(0.);
- vec2 origin=cape?vec2(${shore.x}.,${shore.z}.):vec2(${urban.x}.,${urban.z}.);
+ bool orchard=!cape&&x.x<${urban.x}.;
+ vec2 origin=cape?vec2(${shore.x}.,${shore.z}.):orchard?vec2(${farm.x}.,${farm.z}.):vec2(${urban.x}.,${urban.z}.);
  ivec2 grid=ivec2(floor((x.xz-origin)/${TILE}.));
- if(grid.x<0||grid.x>=(cape?${coastW}:${oldW})||
-    grid.y<0||grid.y>=(cape?${coastH}:${H}))return vec3(0.);
- if(cape)grid.x+=${oldW};
+ if(grid.x<0||grid.x>=(cape?${coastW}:orchard?${farm.w}:${oldW})||
+    grid.y<0||grid.y>=(cape?${coastH}:orchard?${farm.h}:${H}))return vec3(0.);
+ if(orchard){
+    grid.y+=${coastH}+grid.x/${coastW}*${farm.h};
+    grid.x=grid.x%${coastW};
+ }
+ if(cape||orchard)grid.x+=${oldW};
  int ix=grid.x*3;
  int idx=-1;
  vec3 sum=vec3(0.);
@@ -131,13 +138,14 @@ export function lampsOn(p){
  for(let i=0;i<count;i++){
     const [x,y,z,color,radius,power,mode=0]=lights[i];
     const rad=radius*1.568;
-    const {x:lowerX,z:lowerZ,w,h,i:start}=z<-3000?shore:urban;
+    const zone=z<-3000?shore:x<urban.x?farm:urban;
+    const {x:lowerX,z:lowerZ,w,h,i:start}=zone;
     const light=linear(color,(power||4.68)*(radius/4.35)**2);
     const left=max(0,floor((x-lowerX-rad)/TILE)),right=min(w-1,floor((x-lowerX+rad)/TILE));
     const top=max(0,floor((z-lowerZ-rad)/TILE)),bottom=min(h-1,floor((z-lowerZ+rad)/TILE));
     body.set([x,y,z,(mode?-1:1)/(rad*rad),...light,lights[i][8]??1],i*8);
     for(let u=left;u<=right;u++)for(let v=top;v<=bottom;v++){
-       const base=(v*W+u+start)*K;
+       const base=zone===farm?((coastH+v+floor(u/coastW)*h)*W+u%coastW+start)*K:(v*W+u+start)*K;
        const a=hypot((u+.5)*TILE+lowerX-x,(v+.5)*TILE+lowerZ-z);
        let weight=light[0]/(1+a*a)*max(.013,1.-a/rad);
        let value=i+1;

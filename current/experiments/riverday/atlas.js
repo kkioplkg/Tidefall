@@ -1,3 +1,4 @@
+import {paths as farmTracks,plots as fields,houses as glasshouses} from './farm-plan.js';
 import {voyage} from './channelrun.js';
 import {lakeBoundary,trails,pavilion,landing} from './reserve.js';
 import {timber,shore,launch} from './slipway.js';
@@ -16,7 +17,7 @@ import {regionSheet} from './reach/sheet.js';
 import {bankName,bywater,reachStudy} from './wind/edition.js';
 export function plan(g){
  let b='';
- b+='<svg viewBox="-953 -1458 1440 1775" xmlns="http://www.w3.org/2000/svg" aria-label="潮落城河岸导览"><defs><pattern id="squares" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M0 200V0H200" fill="none" stroke="#53777b" stroke-width="2"/></pattern></defs>';
+ b+='<svg viewBox="-1207 -1458 1694 1775" xmlns="http://www.w3.org/2000/svg" aria-label="潮落城河岸导览"><defs><pattern id="squares" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M0 200V0H200" fill="none" stroke="#53777b" stroke-width="2"/></pattern></defs>';
  const river=gauge.filter(v=>v[0]>=-1780&&v[0]<=3361);
  const l=river.map(([q,x])=>[x,-q]),r=river.map(([q,x,y])=>[y,-q]);
  b+='<rect x="-2500" y="-2900" width="4600" height="5300" fill="#2c4947"/>';
@@ -29,6 +30,9 @@ export function plan(g){
  b+='<ellipse cx="-535" cy="-254" rx="24" ry="16" fill="#456654"/>';
  b+='<g opacity=".67">'+trails.map((v,k)=>line(v,k<3?5:3,k<3?'#aec38c':'#83a287','stroke-linecap="round" stroke-linejoin="round"')).join('')+'</g>';
  b+='<g fill="#d3b788">'+block({...pavilion,w:47,d:21})+block(landing)+block({...timber,w:63,d:5.23})+line([shore(launch.u,2.6),shore(launch.u,launch.end)],4,'#efc78d')+'</g>';
+ b+='<g fill="#9a985e" opacity=".78">'+fields.map(([x,z,w,d,a])=>block({x,z,w,d,a})).join('')+'</g>';
+ b+='<g fill="#d3e8dd">'+glasshouses.map(t=>block({...t,x:t.x-15})).join('')+'</g>';
+ for(let [i,path] of farmTracks.entries())b+=line(path,i?2:4,'#ecce8b');
  const sides=a=>line(a,23,'#a69d83')+line(a,13,'#675f56');
  b+=sides([link.at(-4),link.at(link.len+6)])+sides([[banks(9)[0]-7,9],[banks(9)[1]+8,9]]);
  b+=line(voyage.pts,4,'#8fdee3','stroke-dasharray="10 11" stroke-linecap="round"');
@@ -36,7 +40,7 @@ export function plan(g){
  b+=line([[66,5],[97,9],[97,35],[87,35]],5,'#f6c880');
  b+=line([[-350,-1110],[-350,-1176]],5,'#ffe2ae','stroke-dasharray="7,7"');
  b+='<polyline id="previewLine" fill="none" stroke="#f7f4cb" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="18 18" opacity=".93" pointer-events="none"/>';
- const ids=[['origin',-65,79],['willow',69,157],['iris',62,15],['clock',85,58],['bridge',-68,-38],['forum',95,-69],['city',71,3],['lift',91,84],['glass',111,-20],['summit',56,-87],['park',-47,76],['boathouse',-44,-62],['garden',-81,-49],['ship',-81,72],['sound',-91,-29],['quay',-75,40],['ferry',-136,13]];
+ const ids=[['origin',-65,79],['willow',69,157],['margot',84,-169],['iris',92,31],['clock',85,58],['bridge',-68,-38],['forum',95,-69],['city',71,3],['lift',91,84],['glass',111,-20],['summit',56,-87],['park',-47,76],['farm',-51,-173],['boathouse',-44,-62],['garden',-81,-49],['ship',-81,72],['sound',-91,-29],['quay',-75,40],['ferry',-136,13]];
  ids.forEach(([id,u,v])=>{
     const a=stopsById[id],x=a.pose.x,z=id==='summit'?-1207:a.pose.z;
     const cap=id==='lift'?'金塔南门':id==='glass'?'环景厅':a.name;
@@ -124,7 +128,7 @@ export function atlas(g,r,travel,close,notice){
        for(const el of links.querySelectorAll('button'))el.toggleAttribute('data-onward',
           !!walk&&walk.nodes.slice(-walk.left).some(q=>q.id===el.dataset.mark))
     }
-    const outside=pos=>pos.z< -1458||pos.x< -953||pos.x>490||pos.z>320;
+    const outside=pos=>pos.z< -1458||pos.x< -1207||pos.x>490||pos.z>320;
     showMap(reachStudy&&(outside(p)||!!pin&&outside(pin.pose)));
     const near=p.level==='cape'?coastStop:marks.reduce((a,b)=>hypot(a.pose.x-p.x,a.pose.z-p.z,a.pose.y-p.y)<hypot(b.pose.x-p.x,b.pose.z-p.z,b.pose.y-p.y)?a:b);
     container.hidden=false;select(pin?.id||near.id,true);position()

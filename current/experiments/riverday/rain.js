@@ -42,6 +42,15 @@ void main(){
  if(d.x>66.57&&d.x<77.29&&d.z>22.79&&d.z<38.91&&d.y<6.91)f=1.;
  if(d.x>69.84&&d.x<77.29&&d.z>26.07&&d.z<38.91&&d.y<18.72)f=1.;
  if(d.y>grade)f=0.;
+ // Sloping glass roofs and the open-sided stall. Rain continues
+ // beyond the actual door openings, even when looking out through glass.
+ if(d.x< -912.&&d.z< -141.){
+    if(d.x> -975.&&d.x< -945.&&abs(d.z+186.)<4.&&d.y<7.532-.4*abs(d.z+186.))f=1.;
+    if(d.x> -978.&&d.x< -948.&&abs(d.z+203.)<4.&&d.y<7.532-.4*abs(d.z+203.))f=1.;
+    if(d.x> -982.&&d.x< -952.&&abs(d.z+220.)<4.&&d.y<7.532-.4*abs(d.z+220.))f=1.;
+    if(abs(d.x+916.44)<2.79&&abs(d.z+163.49)<1.79&&d.y<6.67-.48*abs(d.z+163.49))f=1.;
+    if(abs(d.x+947.)<3.4&&d.z> -146.56&&d.z< -144.56&&d.y<5.84)f=1.;
+ }
  // Public hall, low colonnades, and the recessed high canopy.
  vec2 m=vec2(abs(d.x+350.),d.z+1180.);
  if(m.x<27.246&&m.y>63.41&&m.y<91.277&&d.y<8.938)f=1.;

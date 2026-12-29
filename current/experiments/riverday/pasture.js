@@ -2,6 +2,7 @@ import * as T from 'three';
 import {banks,road,bandstand as B} from './layout.js';
 import {atmosphere} from './light.js';
 import {bankHeight,greenhouse,onDeck} from './reserve.js';
+import {plots} from './farm-plan.js';
 import {reservedShore} from './slipway.js';
 import {rng} from './mesh.js';
 const {floor,min,max,round,ceil,abs,hypot,sin,cos}=Math;
@@ -9,7 +10,7 @@ const {floor,min,max,round,ceil,abs,hypot,sin,cos}=Math;
 // Each seed bed is allocated on first visit. Both parks use the same
 // instanced mesh and one shader, far enough apart to swap while hidden.
 const X=-922,Z=-866,dim=1024,step=1;
-function soil(p){
+function soil(p,X=-922,Z=-866,dim=1024){
  const raw=new Uint8Array(dim*dim*2);
  for(let j=0;j<dim;j++){
     const z=Z+j*step,[l]=banks(z),end=min(-94,l-12.87);
@@ -34,7 +35,25 @@ function soil(p){
  for(let [j,path] of p.trails.entries()){
     for(let t=0;t<path.len;t+=.783)leave(...path.at(t).at(0,0),j===0?4.117:j===1?3.18:j===9?3.524:2.586)
  }
- for(let pr of p.props)if(pr.x< -120&&pr.z> -907&&pr.z<172&&(!pr.r||pr.r>1))leave(pr.x,pr.z,pr.r||hypot(pr.w,pr.d)*.57);
+ if(X< -922){
+    function mow(x,z,w,d,a=0){
+       const r=ceil(hypot(w,d)*.5)+1,u=cos(a),v=sin(a);
+       for(let j=max(0,floor(z-Z-r));j<min(dim,z-Z+r);j++){
+          for(let i=max(0,floor(x-X-r));i<min(dim,x-X+r);i++){
+             const dx=X+i-x,dz=Z+j-z;
+             if(abs(dx*u-dz*v)<w*.5+.46&&abs(dz*u+dx*v)<d*.5+.46)raw[(j*dim+i)*2+1]=0
+          }
+       }
+    }
+    for(let [j,path] of p.farm.paths.entries()){
+       for(let t=0;t<path.len;t+=.543)leave(...path.at(t).at(0,0),j===0?3.068:j===4?2.017:1.37)
+    }
+    for(let plot of plots)mow(...plot);
+    for(let r of [...p.blocks,...p.props])if(r.x< -884&&r.z> -325&&r.z< -24&&r.w)mow(r.x,r.z,r.w,r.d,r.a);
+    mow(-947,-141,17.5,20.11);mow(-916.44,-162.9,6,4.5);
+    mow(-991,-142,14.3,11.1);
+ }
+ for(let pr of p.props)if(pr.x< -120&&pr.x>=-884&&pr.z> -907&&pr.z<172&&(!pr.r||pr.r>1))leave(pr.x,pr.z,pr.r||hypot(pr.w,pr.d)*.57);
  leave(-366.854,-72.937,1.17);
  const tx=new T.DataTexture(raw,dim,dim,T.RGFormat);
  tx.minFilter=tx.magFilter=T.LinearFilter;tx.needsUpdate=true;return tx
@@ -117,17 +136,21 @@ export function pasture(p){
  v.push(-1.4,.827,1.859,1.4,.827,1.859,.13,1.011,1.859);
  g.setAttribute('position',new T.Float32BufferAttribute(v,3));
  const patchInfo={value:new T.Vector4(256,.227,0,0)},lawn={value:null},bed={value:new T.Vector4()};
- let garden,meadow;
+ let garden,meadow,orchard;
  const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...p.io,lawn,patchInfo,bed},vertexShader:vertex,fragmentShader:frag});
  const o=new T.Mesh(g,m);o.frustumCulled=false;o.name='Meadow and garden · bentgrass';p.scene.add(o);
  p.ticks.push((q,t,quality)=>{
     const {x,z,y}=p.camera.position;
     const willow=x>17&&x<277&&z>61&&z<264;
-    o.visible=y<36.8&&(willow||x< -57&&x> -962&&z<169&&z> -901&&x<banks(z)[0]+23.9);
+    const sunny=x< -857&&x> -1182&&z> -390&&z< 11;
+    o.visible=y<36.8&&(willow||sunny||x< -57&&x> -962&&z<169&&z> -901&&x<banks(z)[0]+23.9);
     if(!o.visible)return;
     if(willow){
        lawn.value=garden??=willowGrass(p);
        bed.value.set(east.x,east.z,1/east.n,.523)
+    }else if(sunny){
+       lawn.value=orchard??=soil(p,-1234,-437,512);
+       bed.value.set(-1234,-437,1/512,.876)
     }else{
        lawn.value=meadow??=soil(p);
        bed.value.set(X,Z,1/dim,1)

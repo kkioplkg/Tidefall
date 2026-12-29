@@ -62,7 +62,7 @@ function sheet(g){
 const ids=[
  ['lantern',141,-128,'西岬航标'],['wester',-225,205,'长风岬'],['strand',-227,-366,'浅滩'],['cape',233,-186],['inland',-233,313],
  ['bend',288,-16],['braids',-260,-131],['lyre',261,-88],['glass',-697,133,'金塔'],['park',-290,-79,'镜湖'],
- ['origin',135,303,'旧港'],['bridge',191,-166,'白榆桥']
+ ['farm',-340,256,'晴棚'],['origin',135,303,'旧港'],['bridge',191,-166,'白榆桥']
 ];
 const title=(x,y,f,s=84)=>'<text x="'+x+'" y="'+y+'" class="minor" style="font-size:'+s+'px">'+f+'</text>';
 export function regionSheet(g,markers){

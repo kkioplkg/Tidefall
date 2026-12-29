@@ -56,6 +56,12 @@
 
 ![镜湖 19:29](WO-09b/ride-astern-blue.jpg)
 
+## 晴棚农场
+
+[离开谷仓](WO-10/farm-cart-316.jpg) → [过桥](WO-10/farm-crossing-350.jpg) → [歪梨的去向](WO-10/farm-drawing-734.jpg) · [温室和路线](WO-10/notes.md) · [从金塔看农场](WO-10/farm-tower-fair.jpg)
+
+![从麦田望向金塔](WO-10/farm-rows-gold.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

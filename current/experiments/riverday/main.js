@@ -100,6 +100,7 @@ function begin(){
     if(m.id==='sound')intro('墙上的黄铜管排列成了河水的波形。走近可以读藏品卡。',5910);
     if(m.id==='park')intro('沿栈桥走到底，可以坐在长椅上。晴天有人在东边的草地放风筝。',6700);
     if(m.id==='boathouse')intro('沿木栈台走到头，按 E 借 01 号艇。转过身去，登记簿在长廊的南端。',7800);
+    if(m.id==='farm')intro('歪梨招牌下可以自取。沿路往前，过了白杨树再向右拐，就到一号玻璃棚。',7970);
     if(m.id==='garden')intro('这里是公共花房。门口右手边的橙树上挂着一块小牌。',6210);
     if(m.id==='willow')intro('把行李收好，或坐在窗边看看河面。',5810);
     if(m.id==='iris')intro('沿拱廊往前，旧书店在左，花店在右。',5300);
@@ -424,7 +425,7 @@ function begin(){
        if(query.has('at')&&Number.isFinite(previewMinute)&&previewMinute>=0&&previewMinute<4320)time.jump(previewMinute);
        else if(windStudy||query.has('fair'))time.jump(sundial[0].m)
     }
-    const placed=visit?who.place(visit[1]):travel(jump);
+    const placed=visit?who.place(visit[1],visit[2]):travel(jump);
     if(visit){
        if(placed){close();notice(visit[0]+'　·　'+stamp(time.t),1820)}
        else travel('origin')
