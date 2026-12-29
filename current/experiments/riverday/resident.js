@@ -131,7 +131,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        Object.assign(p,flight);flight=outing=null;mode='walk';stop();notice('已回到起飞的位置。');return
     }
     stand();
-    if(p.place==='home'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'||abs(p.x-M.x)<27&&p.z<M.door&&p.z>M.door-26){
+    if(p.place==='home'||p.place==='meridian'||p.place==='mailhall'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'){
        notice('走到室外，再放出飞行相机。');return
     }
     flight={...p};mode='air';stop();
@@ -202,7 +202,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  }
  function stopAt(){
     const x=p.x-M.x,z=p.z-M.z;
-    if(p.level==='street')return abs(x)<4.22&&z<=75.712&&z>=69.017?'entrance':null;
+    if(p.level==='street')return abs(x)<2.616&&z<=74.459&&z>=69.017?'entrance':null;
     if(p.level==='glass'&&abs(x)<4.666&&z>24.666)return 'glass';
     if(abs(x+2.18)<4.4&&z> -5.14&&z<1.337)return p.level==='summit'?'summit':'inner';
     return null
@@ -373,7 +373,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  at('origin',true);
  return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,update,view,stop,
-   get shield(){return !flight&&(lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||abs(p.x-M.x)<27.14&&p.z<M.door&&p.z>M.door-23.)?1:0},
+   get shield(){return !flight&&(lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall')?1:0},
    get mode(){return mode},get voyage(){return voyage},get moving(){return walking||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
 

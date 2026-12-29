@@ -18,6 +18,12 @@
 
 [二楼的窗](WO-07/notes.md) · [亮灯前后的同一段街](WO-07/old-row-blue.jpg) · [深夜](WO-07/old-row-1380.jpg)
 
+## 雨后进金塔
+
+[南门](WO-05/door-blue.jpg) → [大厅](WO-05/lobby-fair.jpg) → [接待桌](WO-05/meridian-bell-blue.jpg) → [旧锚](WO-05/meridian-anchor-blue.jpg) → [信箱厅](WO-05/meridian-post-blue.jpg) · [复核记录](WO-05/notes.md)
+
+![钟下的电梯](WO-05/lobby-blue.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

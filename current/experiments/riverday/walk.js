@@ -154,6 +154,13 @@ export function street(g){
     }
     const list=grid.get(address(floor(x/cell),floor(z/cell)));
     if(list)for(let [name,F] of list)if(F(x,z,r))return barrier(name);
+    if(!kind&&Math.abs(x-M.x)<27.2&&z>M.z+63.127&&z<M.z+92.723){
+       const u=x-M.x,v=z-M.z;
+       if(abs(u)<12.07&&v>69.22&&v<87.255)kind='meridian';
+       else if(u>=12.07&&v>64.036&&v<74.092)kind='mailhall';
+       else if(abs(u)<=27.12&&v>79.86&&v<90.916)kind='portico';
+       y=road+.074
+    }
     if(!kind&&g.bookshop?.inside(x,z)){kind='books';y=road+.061}
     if(!kind&&x< -184&&z< -768)for(let hall of g.porticoes){
        if(abs(x-hall.F.x)+abs(z-hall.F.z)>38)continue;
@@ -208,6 +215,8 @@ export function neighbourhood(p){
  if(p.level==='glass')return ['金塔 · 环景厅','MERIDIAN   /   148'];
  if(p.level==='summit')return ['金塔 · 露天星台','MERIDIAN   /   ROOF'];
  if(place==='home')return ['柳岸公寓','WILLOW   /   2F'];
+ if(place==='meridian')return ['金塔 · 滨河门厅','MERIDIAN   /   G'];
+ if(place==='mailhall')return ['金塔 · 住户信箱厅','MERIDIAN   /   EAST'];
  if(place==='stairs')return ['柳岸公寓 · 楼梯间','WILLOW   /   27'];
  if(place==='arcade')return x<I.x-5?['十四行诗旧书店','SONNET   /   BOOKS']:['鸢尾拱廊','IRIS   /   PASSAGE'];
  if(place==='liner')return ['星航展厅','DUNE   /   PORT OF LINN'];

@@ -239,7 +239,7 @@ export function meridian(p){
     solids.push({P,low,height:H,id:'Quarters '+i});
  }
  threshold(g,d);
- panel(g,d,podium,S+.06,S+38.994,{style:5,spacing:14.147,projection:2.122,primary:1.765,seed:876,storey:5.541,fascia:2.272,veranda:true,metal:0xc5a178});
+ panel(g,d,podium,S+11.925,S+38.994,{style:5,spacing:14.147,projection:2.122,primary:1.765,seed:876,storey:5.541,fascia:2.272,veranda:true,metal:0xc5a178});
  floorplate(g,podium,S+38.943,3.057,1.04,1);
  rail(g,podium,S+42,1);
  garden(g,podium,S+42,random,1.42);

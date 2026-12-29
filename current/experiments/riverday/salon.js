@@ -1,12 +1,11 @@
 
-import {metalHall} from './parvis.js';
+import {civicHall} from './civic-hall.js';
 import {Draw,linear,frame,oct,expand,sides,chord,solid,edgeLoop,ring,rng,plant,bronze,glass,glow,slate,wood,cloth,loft,rect,street,porcelain} from './mesh.js';
 import {irisMark,arc,disk} from '../highline/garden/mould.js';
 import {word} from '../highline/garden/sign.js';
 import {arcBoard,ellipsoid,lathe,radiusBox} from '../highline/detail.js';
 import {meridian as M,road} from './layout.js';
 import {deck,rooftop,crownHouse} from './meridian.js';
-import {place} from './row.js';
 import {ease,clamp} from './weather.js';
 const {PI,sin,cos,min,max,hypot,abs,atan2,round,floor}=Math,T=2*PI,X=M.x,Z=M.z,L=M.lounge,U=M.roof;
 const champagne=0xc69863,pine=0x244642,coal=0x29313a,green=0x286757,rose=0x995d3d,flat=0x635453,cedar=0x79462b,ash=0xbea783,stone=0xdeccae,lead=0x5e5a53,tile=0x33343e,frost=0x9ecbe3;
@@ -20,7 +19,6 @@ export const stops={
  inner:{label:'环景厅',short:'148',h:L,x:core.x,z:core.z+2.419,a:0}
 };
 export const ridePath=h=>66.438-4.869*ease(51.,121.,h)-9.918*ease(213.,278.,h)-7.666*ease(373.,443.,h)-9.932*ease(524.,563.,h);
-const lobbyF=frame(X,Z+66.44);
 const elevation=(F,g,u,H,v,n,w=1)=>{
  F.box(g,u,H,v,.43*w,n,1.063*w,champagne,49);
  F.box(g,u,H,v+.564*w,.179*w,n,.193*w,stone,49)
@@ -64,81 +62,6 @@ function liftDoor(g,d,F,y,title,w=1.0){
  }
  F.box(g,0,y+3.416,.586,3.716,.107,.183,filament,2);
  word(d,F,0,y+3.759,.303,title,.343,{font:'narrow',space:15,depth:.056,maxWidth:5.486,face:filament})
-}
-function groundHall(p,g,d,v){
- const A=road,F=centre,B=frame(X,Z+86.322),C=frame(X,Z+73.661);
- const f=(...args)=>F.box(g,...args);
- f(0,A+.024,76.13,53.636,.081,27.889,0xb7b0a4,slate);
- for(let i of [3.327,3.443,6.166,10.788,20.638]){
-    for(let s of [-1,1])F.box(d,i*s,A+.074,75.589,.067,.033,26.435,champagne,bronze)
- }
- for(let s of [1,-1]){
-    f(s*15.36,A+16.543,73.793,24.61,1.738,26.983,0x776955,49);
-    f(s*15.36,A+15.612,73.793,24.49,.314,26.717,cedar,wood);
-    f(s*27.473,A+8.032,73.343,.481,16.064,25.473,0x51515b,49);
-    f(s*13.342,A+7.596,62.396,23.873,15.234,.641,0x51413b,wood);
-    for(let i=0;i<12;i++){
-       const x=s*(4.55+i*1.973);
-       f(x,A+15.18,73.693,.336,.881,23.431,0x916b48,49);
-       if(i%3===0)for(const v of [68,76])d.stick(X+x,A+14.717,Z+v,.05,.226,filament,glow,12);
-       F.box(d,x,A+6.864,62.853,.121,13.646,.698,champagne,bronze)
-    }
-    // A double colonnade across the civic entrance.
-    for(let i of [6.109,14.648,23.917]){
-       const x=X+i*s;
-       for(let z of [Z+84.159,Z+69.811]){
-          const r=i===6.109?.681:.811;
-          g.stick(x,A,z,15.747,r,lead,49,12,r*.744);
-          g.stick(x,A,z,.746,r+.25,stone,slate,12,r+.087);
-          for(let k=0;k<11;k++){
-             const t=k*T/11;
-             const a=sin(t)*r,b=cos(t)*r;
-             d.pin([x+a,A+.477,z+b],[x+a*.74,A+15.419,z+b*.74],.068,k%3?champagne:creamTint(),49,6);
-          }
-          for(let h of [1.019,1.172,14.627,14.822])g.stick(x,A+h,z,.084,r*(h>5?.816:1.09),champagne,bronze,12);
-          p.props.push({x,z,r:r+.218});
-          p.streetLights.push([x,A+3.777,z+.622,0xffbe76,7.1,2.33,1,0])
-       }
-    }
-    for(let i=0;i<6;i++){
-       const x=s*(6.201+i*3.352);
-       v.face([X+x-1.645,Z+83.673],[X+x+1.645,Z+83.673],A+.04,A+14.28,0x556576,35);
-       f(x-1.666*s,A+7.297,83.667,.071,14.618,.198,champagne,49)
-    }
-    f(s*15.379,A+1.199,83.669,21.82,.163,.31,champagne,bronze);
-    f(s*15.379,A+6.186,83.669,21.82,.182,.42,champagne,bronze);
-    place(p,F,s*15.379-10.894,s*15.379+10.894,83.9,83.419,'Meridian · glass',A+14.41);
-    place(p,F,s*27.461-.252,s*27.461+.252,61.375,86.291,'Meridian · hall',A+15.96);
-    place(p,F,13.378*s-11.959,13.378*s+11.959,61.538,62.84,'Meridian · wall',A+16.);
-    for(let u of [21.669,9.314]){
-       plants(d,X+s*u,A+.06,Z+78.169,1.54);
-       p.props.push({x:X+s*u,z:Z+78.169,r:1.266})
-    }
-    const side=frame(X+17.83*s,Z+74.18);
-    side.box(g,0,A+.73,0,7.29,1.441,2.072,0x422f2d,wood);
-    side.box(d,0,A+1.532,0,7.66,.193,2.278,0xd9c0a4,porcelain);
-    side.box(d,0,A+.379,1.065,7.17,.053,.107,filament,glow);
-    word(d,side,0,A+.752,1.066,s===1?'RIVER  HALL':'OBSERVATORY',.237,{maxWidth:5.23,space:21});
-    p.props.push({x:side.x,z:side.z,w:7.614,d:2.26,a:0});
-    p.streetLights.push([...side.p(0,A+4.902,.59),0xffd672,8.7,2.993,1,0])
- }
- f(0,A+16.703,78.236,7.74,1.011,18.758,stone,49);
- f(0,A+15.85,85.726,57.86,2.746,4.605,0x453833,49);
- f(0,A+17.486,85.726,58.236,.734,4.92,champagne,49);
- f(0,A+14.484,85.726,58.016,.242,4.924,cedar,wood);
- metalHall(p,g,d,v);
- for(let x of [-3.082,3.082]){
-    f(x,A+7.368,65.722,1.077,14.634,7.947,0x392e26,49);
-    f(x,A+4.141,69.735,.121,7.638,.133,filament,glow)
- }
- f(0,A+5.083,62.127,6.317,10.026,1.01,coal,49);
- place(p,F,-3.641,3.641,62.283,69.016,'Sky lift',A+17);
- medallion(d,centre,A+.079,3.562,76.428);
- for(let z of [68.794,75.347,81.298]){
-    p.streetLights.push([X,A+5.514,Z+z,0xffcc83,8.14,2.973,1,0])
- }
- function creamTint(){return 0xcca575}
- function brassTint(){return 0xcba467}
 }
 function lampCrown(g,d,v){
  // The glazed gallery is recessed behind the running beams. Leave a
@@ -320,25 +243,28 @@ function car(p,track){
  }
  const gateRoot=p.group('Sky lift · landing gates');
  const panels=[];
- for(let [v,h]of [[69.163,road],[30.815,L]]){
+ for(let [v,h,b,H]of [[69.163,road,1.5,3.2],[30.815,L,2.408,3.487]]){
+    const lower=h===road;
     for(let s of [-1,1]){
        const a=new Draw('Sliding door');
-       a.box(0,1.747,0,2.408,3.487,.211,0x9e8056,49);
-       a.box(-s*1.136,1.746,.123,.056,3.293,.042,filament,2);
-       a.box(-s*1.136,1.746,-.123,.056,3.293,.042,filament,2);
+       a.box(0,H/2,0,b,H,.211,lower?0x9b7147:0x9e8056,49);
+       if(lower){
+          for(let i=-4;i<=4;i++)a.box(i*.153,H/2,.118,.029,H-.287,.046,0xbd925f,bronze);
+          for(const y of [.132,.881,2.669,3.071])a.box(0,y,.127,b-.069,.046,.061,champagne,bronze);
+       }
+       for(const f of [-1,1])a.box(-s*(b*.5-.063),H/2,.123*f,.035,H-.177,.041,filament,2);
        const panel=p.add(a,{parent:gateRoot,role:'gates',cut:Infinity,cast:false,layer:false});
-       panels.push({o:panel,s,v,h})
+       panels.push({o:panel,s,v,h,b})
     }
  }
- for(let [v,h,N]of [[69.167,road,13.782],[30.841,L,9.006]]){
-    track.box(X,h+(N+3.479)/2,Z+v,5.246,N-3.478,.484,coal,49);
-    for(let s of [-1,1]){
-       track.box(X+2.519*s,h+N/2,Z+v,.288,N,.533,champagne,49)
-    }
-    track.box(X,h+3.57,Z+v,4.986,.111,.662,filament,glow)
- }
+ // The street-level casing is modelled in the hall. The upper station
+ // keeps its original, wider aperture facing out onto the gallery.
+ const vTop=30.841;
+ track.box(X,L+(9.006+3.479)/2,Z+vTop,5.246,9.006-3.478,.484,coal,49);
+ for(let s of [-1,1])track.box(X+2.519*s,L+4.503,Z+vTop,.288,9.006,.533,champagne,49);
+ track.box(X,L+3.57,Z+vTop,4.986,.111,.662,filament,glow);
  p.track.gate=(open,h)=>{
-    for(let p of panels)p.o.position.set(X+p.s*(1.206+2.441*open*(p.h===h?1:0)),p.h,Z+p.v)
+    for(let p of panels)p.o.position.set(X+p.s*(p.b*.5+.002+(p.b+.042)*open*(p.h===h?1:0)),p.h,Z+p.v)
  };
  p.track.gate(0,0);
  function ironTint(){return 0x292729}
@@ -436,12 +362,11 @@ import {flueBases} from './crest.js';
 export function salon(p){
  p.upperProps=flueBases.map(([u,v,w,d])=>({x:X+u,z:Z+v+.216,w:w+.467,d:d+.521,level:U}));
  const g=new Draw('Meridian · lantern and observation rooms'),d=new Draw('Meridian · archive'),
- v=new Draw('Meridian · clear panes'),A=new Draw('Meridian · entry'),B=new Draw('Meridian · hanging lights'),
- C=new Draw('Meridian · hall glass'),r=new Draw('Meridian · inset lift track');
- groundHall(p,A,B,C);
+ v=new Draw('Meridian · clear panes'),r=new Draw('Meridian · inset lift track');
+ civicHall(p);
  lampCrown(g,d,v);furniture(p,g,d,v);
  car(p,r);
- for(let [x,c,panel=false,layer=false]of [[g,Infinity,false,true],[d,181],[v,Infinity,true],[A,Infinity,false,true],[B,236],[C,246,true],[r,Infinity,false,true]]){
+ for(let [x,c,panel=false,layer=false]of [[g,Infinity,false,true],[d,181],[v,Infinity,true],[r,Infinity,false,true]]){
     p.add(x,{role:'meridian-life',cut:c,panel,layer})
  }
 }

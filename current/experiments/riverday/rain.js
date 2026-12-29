@@ -39,6 +39,11 @@ void main(){
  if(d.x>66.57&&d.x<77.29&&d.z>22.79&&d.z<38.91&&d.y<6.91)f=1.;
  if(d.x>69.84&&d.x<77.29&&d.z>26.07&&d.z<38.91&&d.y<18.72)f=1.;
  if(d.y>grade)f=0.;
+ // Public hall, low colonnades, and the recessed high canopy.
+ vec2 m=vec2(abs(d.x+350.),d.z+1180.);
+ if(m.x<27.246&&m.y>63.41&&m.y<91.277&&d.y<8.938)f=1.;
+ if(m.x<12.22&&m.y>69.19&&m.y<87.24&&d.y<15.453)f=1.;
+ if(m.x<9.053&&m.y>=87.24&&m.y<92.011&&d.y<15.358)f=1.;
  float end=pos.y*(.072+.174*k+.033*shower.z);
  d+=vec3(-end*wind,end,-.026*end);
  float damp=1.-smoothstep(5.,22.,h);
@@ -86,7 +91,7 @@ export function showers(g){
     else if(hypot(x-O.x,z-O.z)<57){r.set(O.x,O.z,23.5,11);uniforms.grade.value=17.12;uniforms.bearing.value.set(cos(O.a),sin(O.a))}
     else if(hypot(x-H.x,z-H.z)<43){r.set(H.x+.96,H.z+6.66,14.967,6.69);uniforms.grade.value=24}
     else if(hypot(x-I.x,z-I.z)<52){r.set(I.x-4.101,I.z,13.708,19.49);uniforms.grade.value=17}
-    else if(hypot(x-M.x,z-M.z)<119&&y<24){r.set(M.x,M.z+72.41,27.24,11.9);uniforms.grade.value=19}
+    else if(hypot(x-M.x,z-M.z)<119&&y<24){r.set(M.x,M.z+65.41,11.92,4.12);uniforms.grade.value=12.5}
     else if(hypot(x-M.x,z-M.z)<120){r.set(M.x,M.z,31.59,31.59);uniforms.grade.value=M.roof}
     else r.set(1e6,1e6,0,0);
     if(g.track&&g.track.root.position.distanceTo(g.camera.position)<2.76&&y>9&&y<M.lounge+1.68){
