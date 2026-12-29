@@ -41,6 +41,7 @@ export function podiumBase(p){
        box(post,8.19,-.04,.767,4.043,.944,limestone,lime);
        B(post,8.22,.441,.141,4.061,.099,brass,bronze);
        for(let k=0;k<8;k++)upper.trim((k-3.5)*pitch*.125,10.612,.408,.111,.536,.169,brushed,49);
+       if(i>=1&&i<=3)continue; // East arcade cuts in below the original belt.
        // Service doors, vents, and archive windows face the quieter streets.
        const blind=i===0&&j%5===1;
        const height=5.43;
@@ -63,7 +64,7 @@ export function podiumBase(p){
  set.finish(1160)
 }
 
-function stonePost(q,h,large=false){
+export function stonePost(q,h,large=false){
  const W=large?.915:.529;
  const {box,trim:B}=q;
  box(0,h*.5,0,W,h,W,limestone,lime);

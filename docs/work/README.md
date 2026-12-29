@@ -28,6 +28,12 @@
 
 [清早排队](WO-07b/brio-466.jpg) → [最后一批](WO-07b/brio-899.jpg) → [收摊](WO-07b/brio-900.jpg) → [一盏灯](WO-07b/brio-1380.jpg) · [窗的第二次复核](WO-07b/notes.md)
 
+## 金塔东廊
+
+[信箱出来](WO-06/east-arcade-rain.jpg) → [檐下](WO-06/east-length-blue.jpg) → [Opal](WO-06/east-opal-blue.jpg) → [花筒](WO-06/east-vale-blue.jpg) → [托儿所](WO-06/east-small-fair.jpg) · [逐门测试](WO-06/notes.md)
+
+![东廊亮灯](WO-06/east-opal-blue.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

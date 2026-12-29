@@ -1,3 +1,4 @@
+import {eastGarden} from './east-walk.js';
 import {voyagers} from './voyagers.js';
 import {visitors} from './visitors.js';
 import {waterbus} from './waterbus.js';
@@ -43,5 +44,5 @@ export function world(ctx){
  railing(p);arches(p);salon(p);p.elm=arboretum(p);promenade(p);lining(p);homeGeometry(p);forum(p);passage(p);district(p);avenues(p);plaza(p);middle(p);gardenPlan(p);parade(p);dials(p);openGallery(p);foglight(p);commons(p);greenway(p);riverwalk(p);willows(p);headland(p);lowlands(p);
  if(reachStudy){lyre(p);footpath(p);outcrops(p);westLight(p)}
  if(typeof __TIDEFALL_STREET_TEST__!=='undefined'&&__TIDEFALL_STREET_TEST__)testStreet(p);
- p.elm.finish();waterbus(p);visitors(p);voyagers(p);lampsOn(p);atmosphereLights(p);p.water=water(p);showers(p);return p
+ eastGarden(p);p.elm.finish();waterbus(p);visitors(p);voyagers(p);lampsOn(p);atmosphereLights(p);p.water=water(p);showers(p);return p
 }

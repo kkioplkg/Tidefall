@@ -6,6 +6,7 @@ import {building,part,brass,ink,paper,oak,neighbour} from './streetkit.js';
 import {bench,desk,pot,books,lamp} from './belongings.js';
 import {session} from './parade.js';
 import {makeGuest} from '../../migration/People/CafeGuest.mjs';
+import {eastWalk} from './east-walk.js';
 import {origin,copperHall,podiumBase,southDoors,colonnade,roomShell} from './civic-base.js';
 const {PI,sin,cos,sqrt,abs,atan2}=Math;
 const green=0x244440,iron=0x2b393c,blue=0x344658,brushed=0xb38955,teak=0x75422c,ebony=0x493124;
@@ -357,7 +358,7 @@ function years(q){
 }
 
 export function civicHall(p){
- podiumBase(p);
+ podiumBase(p);eastWalk(p);
  const set=building(p,origin,'meridian','city',copperHall);
  const q=part(set);
  roomShell(q);southDoors(q);colonnade(q);

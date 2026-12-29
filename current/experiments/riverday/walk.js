@@ -2,6 +2,7 @@ import {lookout,pierWalk as pier,plankLevel} from './coast.js';
 import {strandY,strandZone} from './strand.js';
 import {bankHeight,margin,pavilion} from './reserve.js';
 import {road,eye,bandstand as B,home as H,iris as I,meridian as M,link,banks,originWidth,route} from './layout.js';
+import {inSuite,inArcade} from './east-plan.js';
 import {crownHouse,deck,rooftop} from './meridian.js';
 import {walkhouse} from './door.js';
 import {oct} from './mesh.js';
@@ -58,7 +59,7 @@ export function street(g){
  for(let t of g.solids){
     if(t.low>road+1.631)continue;
     const f=shape(t.P),a=t.P.map(v=>v[0]),b=t.P.map(v=>v[1]);
-    add(t.id,min(...a),max(...a),min(...b),max(...b),(x,z,r)=>f(x,z,-r)&&!t.opening?.open(x,z,r))
+    add(t.id,min(...a),max(...a),min(...b),max(...b),(x,z,r)=>f(x,z,-r)&&!t.opening?.open(x,z,r)&&!t.admit?.(x,z,r))
  }
  function barrier(n){reason=n;return null}
  function probe(x,z,level='street',height=road,r=pad){
@@ -161,6 +162,12 @@ export function street(g){
        else if(abs(u)<=27.12&&v>79.86&&v<90.916)kind='portico';
        y=road+.074
     }
+    if(!kind&&x>M.x+26&&x<M.x+82&&z>M.z-66&&z<M.z+75){
+       const u=x-M.x,v=z-M.z;
+       if(inSuite(u,v)&&u<76.39)kind='eastshop';
+       else if(inArcade(u,v))kind='eastwalk';
+       if(kind)y=road+.074
+    }
     if(!kind&&g.bookshop?.inside(x,z)){kind='books';y=road+.061}
     if(!kind&&x< -184&&z< -768)for(let hall of g.porticoes){
        if(abs(x-hall.F.x)+abs(z-hall.F.z)>38)continue;
@@ -216,6 +223,8 @@ export function neighbourhood(p){
  if(p.level==='summit')return ['金塔 · 露天星台','MERIDIAN   /   ROOF'];
  if(place==='home')return ['柳岸公寓','WILLOW   /   2F'];
  if(place==='meridian')return ['金塔 · 滨河门厅','MERIDIAN   /   G'];
+ if(place==='eastshop')return ['金塔 · 东廊店内','MERIDIAN   /   EAST'];
+ if(place==='eastwalk')return ['金塔 · 东廊','EAST   WALK'];
  if(place==='mailhall')return ['金塔 · 住户信箱厅','MERIDIAN   /   EAST'];
  if(place==='stairs')return ['柳岸公寓 · 楼梯间','WILLOW   /   27'];
  if(place==='arcade')return x<I.x-5?['十四行诗旧书店','SONNET   /   BOOKS']:['鸢尾拱廊','IRIS   /   PASSAGE'];

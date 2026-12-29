@@ -1,3 +1,4 @@
+import {eastThreshold} from './east-plan.js';
 import {crest} from './crest.js';
 import {Draw,frame,linear,solid,edgeLoop,expand,oct,sides,chord,rng,belt,glow,slate,bronze,plant,beacon,wood,titan,glass} from './mesh.js';
 import {panel,hull,rail,garden,chimney,floorplate,gilt,bronzed,trim,dark,iron,stone,copper} from './spirekit.js';
@@ -243,7 +244,7 @@ export function meridian(p){
  floorplate(g,podium,S+38.943,3.057,1.04,1);
  rail(g,podium,S+42,1);
  garden(g,podium,S+42,random,1.42);
- solids.push({P:podium,low:base,height:S+42,id:'Meridian · civic hall'});
+ solids.push({P:podium,low:base,height:S+42,id:'Meridian · civic hall',admit:eastThreshold.open});
  // The glazed gallery is set between the two plates, inside this profile.
  floorplate(g,deck,M.lounge-1.727,1.727,1,1);
  floorplate(g,rooftop,M.roof-1.699,1.699,1,1);
