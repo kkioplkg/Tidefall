@@ -1,0 +1,101 @@
+import * as T from 'three';
+import {pavilion as O} from './reserve.js';
+import {road,home as H,meridian as M,iris as I,link,banks} from './layout.js';
+import {clamp,ease} from './weather.js';
+const {max,min,exp,hypot,floor,abs,PI,sin,cos}=Math;
+// A single streak pass in world space. Drops wrap at the rim of a cylinder
+// around the eye; no glass-covering overlay when the camera crosses a door.
+const vert=`
+uniform vec4 shower;
+uniform vec4 canopy;
+uniform vec2 bearing;
+uniform float breeze;
+uniform float grade;
+attribute vec4 offset;
+varying float strength;
+#include <common>
+#include <logdepthbuf_pars_vertex>
+void main(){
+ float k=offset.z, wind=shower.y;
+ vec3 pos=position;
+ float fall=shower.x*(13.9+6.85*k);
+ vec3 point=vec3(offset.x+wind*fall,offset.w-fall,offset.y+.026*fall);
+ point=mod(point-cameraPosition+vec3(22.,12.,22.),vec3(44.,24.,44.))-vec3(22.,12.,22.);
+ float h=length(point.xz);
+ vec3 d=point+cameraPosition;
+ vec2 ab=d.xz-canopy.xy;
+ ab=mat2(bearing.x,bearing.y,-bearing.y,bearing.x)*ab;
+ float f=step(max(abs(ab.x)-canopy.z,abs(ab.y)-canopy.w),0.);
+ if(bearing.y>.1){
+    vec2 box=abs(ab);
+    float r=box.x>8.?7.75:8.;
+    float a=box.x>8.?abs(box.x-15.75):box.x;
+    float e=box.x>8.?4.14:6.25;
+    f*=step(box.y,box.x>8.?8.53:11.);
+    f*=step(d.y,3.24+e+e*1.18*sqrt(max(0.,1.-a*a/(r*r))));
+ }
+ if(d.y>grade)f=0.;
+ float end=pos.y*(.072+.174*k+.033*shower.z);
+ d+=vec3(-end*wind,end,-.026*end);
+ float damp=1.-smoothstep(5.,22.,h);
+ strength=(.032+.293*k*k)*damp*(1.-f)*smoothstep(.64,1.911,h)*shower.w*step(d.y,28000.);
+ gl_Position=projectionMatrix*viewMatrix*vec4(d,1.);
+ #include <logdepthbuf_vertex>
+}`;
+const frag=`
+uniform float light;
+varying float strength;
+#include <logdepthbuf_pars_fragment>
+void main(){
+ #include <logdepthbuf_fragment>
+ gl_FragColor=vec4(vec3(.781,.872,1.)*(.411+.446*light),strength);
+}`;
+export function showers(g){
+ const N=21392,pos=new Float32Array(N*6),coef=new Float32Array(N*8),geo=new T.BufferGeometry();
+ let seed=227;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+ for(let i=0;i<N;i++){
+    const data=[rand()*44,rand()*44,rand(),rand()*24];
+    pos[i*6+4]=1;coef.set(data,i*8);coef.set(data,i*8+4)
+ }
+ geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('offset',new T.BufferAttribute(coef,4));
+ const uniforms={shower:{value:new T.Vector4()},canopy:{value:new T.Vector4()},bearing:{value:new T.Vector2()}, grade:{value:0},light:{value:1}};
+ const rain=new T.LineSegments(geo,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false}));
+ rain.frustumCulled=false;rain.name='Summer · rain';rain.renderOrder=120;g.scene.add(rain);
+ g.ticks.push((q,t,quality)=>{
+    rain.visible=q.rain>.0018;
+    if(!rain.visible)return;
+    const {x,y,z}=g.camera.position;
+    const r=uniforms.canopy.value;
+    uniforms.bearing.value.set(1,0);
+    let hall=null,dist2=30.64**2;
+    if(x<-188&&z<-784&&y<27)for(let h of g.porticoes){
+       const d=(x-h.F.x)**2+(z-h.F.z)**2;
+       if(d<dist2){dist2=d;hall=h}
+    }
+    if(hall){
+       const {F,r:width,l,h}=hall;
+       const [c,d]=F.at(0,(2.48-l)*.5);
+       r.set(c,d,width+.25,(l+2.48)*.5);
+       uniforms.bearing.value.set(cos(F.a),sin(F.a));uniforms.grade.value=road+h
+    }
+    else if(hypot(x-O.x,z-O.z)<57){r.set(O.x,O.z,23.5,11);uniforms.grade.value=17.12;uniforms.bearing.value.set(cos(O.a),sin(O.a))}
+    else if(hypot(x-H.x,z-H.z)<43){r.set(H.x+1.51,H.z+6.66,13.87,6.69);uniforms.grade.value=24}
+    else if(hypot(x-I.x,z-I.z)<52){r.set(I.x-4.101,I.z,13.708,19.49);uniforms.grade.value=17}
+    else if(hypot(x-M.x,z-M.z)<119&&y<24){r.set(M.x,M.z+72.41,27.24,11.9);uniforms.grade.value=19}
+    else if(hypot(x-M.x,z-M.z)<120){r.set(M.x,M.z,31.59,31.59);uniforms.grade.value=M.roof}
+    else r.set(1e6,1e6,0,0);
+    if(g.track&&g.track.root.position.distanceTo(g.camera.position)<2.76&&y>9&&y<M.lounge+1.68){
+       let v=g.track.root.position;r.set(v.x,v.z,2.48,1.912);uniforms.grade.value=y+1.89;
+    }
+    uniforms.shower.value.set(t%2973,.037+.0213*q.breeze+.0151*sin(.88*t),q.rain,(.37+.711*q.rain)*(quality>0?.897:.811));
+    uniforms.light.value=q.light;
+    geo.setDrawRange(0,2*floor((quality>0?N:13310)*(.08+.92*q.rain)))
+ })
+}
+export function pulse(q,t){
+ if(!q.storm||q.rain<.468)return 0;
+ const at=(t+3.314+q.seed*.071)%14.774;
+ return q.rain*.323*(ease(.13,.18,at)-ease(.18,.448,at)+.62*(ease(.53,.58,at)-ease(.58,1.151,at)))
+}
+

@@ -1,0 +1,13 @@
+node_modules/
+**/qa/
+dist/
+*.next
+*.partial
+*.log
+*.tmp
+*.blend*
+.env*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

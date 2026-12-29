@@ -1,0 +1,126 @@
+/* A walk is a paper itinerary. Keep the map and the last choice visible
+   together, even while editing the notes for a long walk. */
+.walkMenu{max-height:clamp(102px,16.2vh,178px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.walkMenu button{min-width:0;line-height:1.22;overflow-wrap:anywhere}
+#walkEdit{font-size:12px;border:1px solid #95e0d04d;letter-spacing:.12em;background:#12302f8f;min-height:31px;padding:6px 9px;color:#abecd9;justify-content:center}
+.walkMenu button:nth-child(odd)#walkEdit{grid-column:1/-1}
+.walkMenu.more{max-height:clamp(68px,11.3vh,119px)}
+#chartKicker>#walkEdit{display:flex;margin-top:4px;width:100%;font-weight:500}
+@media(max-height:710px){.walkMenu:not(.more){max-height:114px}}
+.walkMeta{overflow-wrap:anywhere;line-height:1.5}
+.walkMeta button{white-space:nowrap;flex-shrink:0}
+#walkStudio{
+ --border:#344558;--sky:#abc2d2;--sheet:#101f30;
+ padding:clamp(12px,1.76vw,34px);color:#f1efe1;background:linear-gradient(136deg,#172a3a,#0c1828 38%,#0a1624);
+ border:1px solid #55738390;box-shadow:0 27px 92px #0008;
+ width:min(1580px,94vw);height:min(990px,92vh);max-width:100vw;max-height:100dvh;
+ overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#435d71 #091120;
+ font:14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif
+}
+#walkStudio[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:15px}
+#walkStudio::backdrop{background:radial-gradient(ellipse at center,#030913cf,#030914f5)}
+#walkStudio :where(select,textarea,input,button){padding:8px 12px;border:1px solid var(--border);color:#eef5f4;background:#0e1c2d;font:inherit;letter-spacing:.035em;border-radius:2px;min-width:0;line-height:1.5}
+#walkStudio :where(input,textarea,select){user-select:text;outline-offset:-1px;accent-color:var(--line)}
+#walkStudio :where(button,select){cursor:pointer}
+#walkStudio button:disabled{cursor:default;opacity:.38}
+#walkStudio :is(button,select):hover:not(:disabled){background:#1f3746;color:#cfffee;border-color:#6baea8}
+#walkStudio :focus-visible{outline:1.5px solid #b1eadb;outline-offset:-1.5px}
+#walkStudio small,.wsLegend b,#wsList span{font:12px/1.4 Bahnschrift,monospace,"Microsoft YaHei UI";letter-spacing:.125em}
+.wsHead{display:flex;align-items:center;gap:12px}
+.wsBrand{margin-right:auto}
+.wsHead small{color:#a3d3d2}
+.wsHead h2{font-size:clamp(22px,1.71vw,32px);font-weight:500;margin:0;line-height:1.38;letter-spacing:.16em}
+#wsSource{width:clamp(221px,23vw,380px)}
+#walkStudio #wsClose{border-color:transparent;color:var(--sky)}
+.wsBody,.wsLeft,.wsRight{min-width:0;min-height:0;display:grid}
+.wsBody{grid-template-columns:minmax(0,1fr) clamp(329px,30%,448px);gap:clamp(15px,1.71vw,30px)}
+.wsLeft{grid-template-rows:auto minmax(0,1fr) auto}
+#wsTabs{display:flex;align-items:center;gap:3px;border-bottom:1px solid var(--border)}
+#walkStudio #wsTabs button{border:none;border-bottom:2px solid transparent;line-height:1.45;background:none;color:var(--sky);border-radius:0;letter-spacing:.08em;padding:9px clamp(11px,1.54vw,28px)}
+#walkStudio #wsTabs button[aria-pressed=true]{color:var(--line);border-color:var(--line)}
+#walkStudio #wsTabs button:hover{color:white}
+.wsMap{position:relative;min-height:0;overflow:hidden;isolation:isolate;background:#0d1422}
+#wsCanvas{display:block;touch-action:none;width:100%;height:100%;cursor:grab}
+.wsZoom{position:absolute;top:15px;right:13px;display:grid;gap:4px}
+#walkStudio .wsZoom button{font:21px/1 system-ui,sans-serif;height:35px;width:35px;padding:0;background:#102135f2;border-color:#658e9b;color:#ceefed}
+.wsStop{display:flex;align-items:center;background:#122338;gap:clamp(10px,1.12vw,20px);padding-right:16px;border-top:1px solid #365064;min-height:clamp(96px,14vh,146px)}
+#wsPicture{width:31%;align-self:stretch;object-fit:cover;min-height:0;max-height:157px}
+.wsStop>div{flex:1;min-width:0;padding:11px 0}
+#walkStudio #wsPlace{font-weight:500;color:#f8ead6;letter-spacing:.09em;font-size:clamp(15px,1.2vw,19px);border:none;border-bottom:1px solid #63839670;padding:0 3px 3px;width:100%;background-color:var(--sheet)}
+#wsFact{margin:7px 0 1px;font-size:13px;color:#c2d1da;line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#walkStudio :is(#wsAdd,#wsSave){background:var(--line);color:#0a1c28;border-color:transparent;font-weight:650;letter-spacing:.04em;line-height:1.6}
+#walkStudio #wsAdd.included{background:transparent;border-color:#bcd5e137;color:#ccdeeb;font-weight:400}
+#walkStudio :is(#wsAdd,#wsSave):hover:not(:disabled){background:#eefdeb;color:#152433}
+.wsRight{grid-template-rows:auto auto minmax(0,1fr) auto auto auto;gap:13px}
+.wsInfo{display:grid;grid-template-columns:1.1fr 1fr;gap:8px}
+.wsInfo>*{min-width:0}
+#walkStudio label{font-size:12px;letter-spacing:.12em;color:var(--sky)}
+#walkStudio :is(label>input,textarea){font-size:14px;width:100%;margin-top:6px;display:block;padding:9px;resize:none;line-height:1.66}
+#walkStudio textarea:disabled{background-color:transparent}
+#walkStudio textarea::placeholder{color:#92a5b8}
+.wsLegend,.wsNotice{display:flex;gap:8px;justify-content:space-between;align-items:center}
+.wsLegend b{letter-spacing:.06em;font-size:13px;color:var(--line)}
+#wsHue{display:flex;gap:6px}
+#walkStudio #wsHue button{border-radius:100%;height:23px;width:23px;border:1px solid transparent;padding:4px;background:var(--spot);background-clip:content-box}
+#walkStudio #wsHue button[aria-pressed=true],#walkStudio #wsHue button:hover{border-color:var(--spot)}
+.wsShelf{min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-gutter:stable;border-block:1px solid var(--border);background:#08132066}
+#wsList{list-style:none;margin:0;padding:0}
+#wsList li{display:grid;align-items:stretch;grid-template-columns:1fr repeat(3,34px);gap:3px;border-left:2px solid transparent;border-bottom:1px solid #2b3c4c5c}
+#wsList li.current{border-left-color:var(--line);background:#23394b}
+#walkStudio #wsList button{border:none;background:transparent;border-radius:0;padding:10px 3px;color:#a7bfd3;font-size:16px}
+#walkStudio #wsList button:first-child{padding-inline:13px 4px;text-align:left;color:#eeede8;font-size:14px;line-height:1.4}
+#walkStudio #wsList span{color:var(--line);margin-right:14px}
+#walkStudio #wsList button:hover:not(:disabled){color:white;background:#a6e9db21}
+#wsStart{padding:25px 4px;min-height:100%;display:grid;place-content:center;text-align:center}
+#wsStart b{font-size:16px;font-weight:500;color:#e7e4d9;letter-spacing:.1em}
+#wsStart p{font-size:13px;line-height:1.95;margin:11px 0 0;color:var(--sky)}
+#wsCurrent{letter-spacing:.05em;color:var(--line)}
+.wsNotice{min-height:28px}
+#wsStatus{font-size:12px;color:#aec8d1;overflow-wrap:anywhere}
+#wsStatus.error{color:#ffb9a0}
+#walkStudio #wsDelete{font-size:12px;letter-spacing:0;padding:4px;flex-shrink:0;color:#ffbea8;background:transparent;border-color:transparent}
+.wsActions{display:grid;grid-template-columns:1fr 1.5fr;gap:11px}
+#walkStudio .wsActions button{padding-block:11px}
+@media(max-height:820px),(max-width:1060px){
+ #walkStudio{height:96dvh;width:97vw;padding:14px;font-size:13px}
+ #walkStudio[open],.wsRight{gap:8px}
+ #walkStudio .wsBrand small{font-size:10px}
+ #walkStudio .wsHead h2{font-size:21px}
+ #walkStudio :is(label>input,textarea){padding:7px 8px;font-size:13px;margin-top:3px}
+ #walkStudio #wsList button,#walkStudio .wsActions button{padding-block:7px}
+ #walkStudio #wsTabs button{padding:7px 10px}
+ #wsFact{font-size:12px;-webkit-line-clamp:2}
+ .wsStop{padding-right:9px;min-height:89px}
+ #wsPicture{width:28%;max-height:114px}
+}
+@media(max-height:575px) and (min-width:791px){
+ #walkStudio[open]{grid-template-rows:auto 465px}
+}
+@media(max-width:790px){
+ #walkStudio{padding:12px;width:100vw;height:100dvh}
+ #walkStudio[open]{grid-template-rows:auto auto;align-content:start}
+ .wsHead{display:grid;grid-template-columns:1fr auto;gap:8px}
+ .wsBrand{display:flex;align-items:center;gap:10px}
+ .wsBrand small{display:none}
+ #wsClose{grid-column:2;grid-row:1}
+ #wsSource{width:100%}
+ .wsBody{display:flex;flex-direction:column;min-height:max-content;gap:14px}
+ .wsBody>section{flex:0 0 auto;min-height:max-content}
+ .wsLeft{grid-template-rows:auto clamp(221px,43dvh,510px) auto}
+ .wsRight{grid-template-rows:auto auto minmax(135px,29dvh) auto auto auto}
+ .wsStop{padding-right:7px;gap:8px}
+ #wsList li{grid-template-columns:1fr repeat(3,39px)}
+ #wsTabs{display:grid;grid-template-columns:repeat(5,1fr)}
+ #walkStudio #wsTabs button{font-size:12px;padding-inline:0}
+ #walkStudio #wsAdd{padding:8px;font-size:12px}
+ #walkStudio .wsZoom button{height:29px;width:29px;font-size:17px}
+}
+@media(max-width:495px){
+ .wsStop{display:grid;grid-template-columns:32% minmax(0,1fr);padding:8px;gap:7px}
+ .wsStop>div{grid-row:1;grid-column:2;padding:0}
+ #wsPicture{grid-row:1;grid-column:1;height:100%;width:100%;min-height:65px;max-height:94px}
+ #walkStudio #wsPlace{font-size:15px}
+ #wsFact{margin:4px 0 0}
+ #wsAdd{grid-column:1/3}
+ #wsHue{gap:3px}
+}

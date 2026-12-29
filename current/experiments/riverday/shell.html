@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101c2a"><title>潮落城 · 河畔新居　TIDEFALL</title>
+<style>@font-face{font-family:Barlow;src:url('data:font/woff2;base64,#TYPE#')}#STYLE#</style>
+</head>
+<body class="loading">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="crest" viewBox="0 0 60 60">
+ <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M8 36a23 23 0 1 1 44-1M6 38h48M7 44c15-5 29 4 46 0M13 49c11-3 22 4 34 0M23 54l14 .6"/>
+  <path d="M19 38V27l5-3v14m3 0V19l4-6v25m3 0V22l3 2v14m3 0v-8h4v8"/>
+  <path d="M7 34C14 24 32 17 56 19" opacity=".72"/>
+ </g><circle cx="47" cy="24" r="2" fill="currentColor"/>
+</symbol>
+<symbol id="mapIcon" viewBox="0 0 24 24"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Zm6-2v16m6-14v16M5 14c3 0 6-6 13-5" /></symbol>
+<symbol id="infoIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.6 2.5q-1.6 1-1.6 2.4m0 2.6v.4"/></symbol>
+<symbol id="muteIcon" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5Zm4 5 6 6m-6 0 6-6"/></symbol>
+<symbol id="soundIcon" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5Zm4 4c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+<symbol id="radioIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><path d="M8 8c-2.2 2-2.2 6 0 8m8-8c2.2 2 2.2 6 0 8M5 5C1 9 1 15 5 19M19 5c4 4 4 10 0 14"/></symbol>
+<symbol id="shutter" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="arrow" viewBox="0 0 28 20"><path d="M1 10h25M18 2l8 8-8 8"/></symbol>
+<symbol id="cancel" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+</defs></svg>
+<canvas id="world" tabindex="0" aria-label="河畔新居三维场景，按问号查看操作"></canvas>
+<div id="wash" aria-hidden="true"></div>
+<div id="start" hidden>
+ <div class="mast">
+   <div class="ornament"><i></i><svg><use href="#crest"/></svg><i></i></div>
+   <h1>TIDEFALL</h1><div class="letters">潮落城 <em>·</em> 河畔新居</div>
+ </div>
+ <div class="lower">
+   <div class="arrival"><div class="tiny" id="address">WILLOW QUAY　 /　 27</div>
+    <p id="welcome">今日起，旧港桥东边的柳岸公寓就是你的家。</p>
+   </div>
+   <div class="startActions">
+     <button id="openMap" class="line">选个地方</button>
+     <button id="blue" class="line">留在蓝调</button>
+     <button id="startGame" class="primary"><span id="startLabel">午后抵达</span><svg class="ico"><use href="#arrow"/></svg></button>
+   </div>
+ </div>
+</div>
+<div id="hud" hidden>
+ <div id="top">
+   <button id="watch" title="时间与天气  T" aria-label="时间与天气  T"><div id="outside"></div><span id="dayIndex"></span></button>
+   <div id="loc"><div id="area">旧港桥</div><small id="locality" class="tiny"></small></div>
+ </div>
+ <div id="tools">
+   <button id="atlasBtn" title="河岸地图  M"><svg class="ico"><use href="#mapIcon"/></svg><span>地图</span></button>
+   <button id="air" title="河岸电台  R" aria-label="河岸电台"><svg class="ico"><use href="#radioIcon"/></svg></button>
+   <button id="volume" aria-label="环境声" title="环境声　O"><svg class="ico"><use id="soundState" href="#muteIcon"/></svg></button>
+   <button id="photo" title="保存无界面照片  P" aria-label="拍照"><svg class="ico"><use href="#shutter"/></svg></button>
+   <button id="guideBtn" title="操作与设置  ?" aria-label="操作与设置"><svg class="ico"><use href="#infoIcon"/></svg></button>
+ </div>
+ <div id="cross"></div>
+ <div id="info"><div id="intro" hidden></div>
+ <button id="actHere" hidden><kbd>E</kbd><span id="say"></span></button>
+ <div id="heading" hidden><i>↑</i><span></span><button id="unpin" title="取消方向提示">×</button></div>
+ <div id="keys"><b>W A S D</b> 移动　 拖动环顾　 <b>Shift</b> 奔跑　 <b>E</b> 互动　 <b>M</b> 地图　 <b>T</b> 天气　 <b>H</b> 隐藏</div>
+ </div>
+ <div id="moPad"><i></i></div><button id="moFast">跑</button>
+</div>
+<div id="panel" hidden>
+ <section id="atlas" class="sheet" hidden aria-label="地图">
+   <header><div><small class="tiny">THE LINN　 /　 RIVERSIDE</small><h2>沿河而行</h2></div>
+    <button class="close" data-close aria-label="关闭地图"><svg class="ico"><use href="#cancel"/></svg></button></header>
+   <div class="mapBody">
+     <div class="drawing">
+       <div id="plan"></div><div class="legend"><span>所在位置</span><span>滨河步道</span><span class="waterway">渡船</span><span>步行路线</span></div>
+     </div>
+     <div class="mapList">
+       <div id="links"></div>
+       <div id="journey"><div><strong id="point"></strong><span id="description"></span></div>
+        <div class="buttons"><button class="line" id="pin">指路</button><button class="primary" id="travel">直接前往</button></div>
+       </div>
+     </div>
+   </div>
+ </section>
+ <section id="weather" class="sheet" hidden aria-label="时间与天气">
+   <header><div><small class="tiny">LINN RADIO　 /　 <span id="weatherDay"></span></small><h2>河岸天气</h2></div>
+    <button class="close" data-action="dismiss" aria-label="关闭天气"><svg class="ico"><use href="#cancel"/></svg></button></header>
+   <div class="flex"><div id="districts"></div><button id="mic"><svg class="ico"><use href="#radioIcon"/></svg><span id="micText">播报预报</span></button></div>
+   <div id="tabs"></div>
+   <div class="forecast"><div class="flex"><div><b id="timeSelect"></b><span id="condition"></span></div><span id="wind"></span></div>
+    <div class="timeline"><div id="plot"></div><div id="marker"></div><input id="minute" type="range" min="0" max="1439" step="1" aria-label="选择时刻"></div>
+    <div class="flex status"><span id="statusline"></span><div><i>气温</i><i>降雨</i></div></div>
+   </div>
+   <div id="moments"></div>
+   <div class="flex pace"><label>时间流速</label><div><button data-rate="0">暂停</button><button data-rate="1">1×</button><button data-rate="6">6×</button><button data-rate="24">24×</button><button data-rate="60">60×</button></div></div>
+   <p id="regionFlag"></p><button id="act" class="primary" data-action="confirm"></button>
+   <span id="radioRegion" hidden></span>
+ </section>
+ <section id="guide" hidden class="sheet" aria-label="入住指南">
+   <header><div><small class="tiny">WILLOW　 /　 NO. 27</small><h2>入住指南</h2></div>
+    <button class="close" data-close aria-label="关闭指南"><svg class="ico"><use href="#cancel"/></svg></button></header>
+   <p>欢迎搬来潮落城。向右过桥，街角的柳岸公寓给你留了一把钥匙。沿右岸穿过旧书店旁的拱廊，顺着河湾走过钟楼，就能看见通向金塔南门的大道。</p>
+   <p>观光梯停在 148 层。穿过悬挂的星仪，另一部电梯通往露天星台。绕到北窗，那片草原一直铺到天边。</p>
+   <dl>
+    <dt>WASD　·　Shift</dt><dd>移动　·　按住奔跑</dd><dt>拖动 / 方向键</dt><dd>环顾　·　滚轮变焦</dd>
+    <dt>E　·　空格</dt><dd>互动或起身　·　跳跃</dd><dt>M　·　T</dt><dd>地图　·　跳转时间和预报</dd>
+    <dt>R　·　O</dt><dd>播报天气　·　环境声开关</dd><dt>P　·　H</dt><dd>拍照　·　隐藏界面</dd>
+    <dt>V</dt><dd>第一人称　·　跟随视角</dd><dt>F　·　空格 / Ctrl</dt><dd>飞行相机　·　上升 / 下降</dd>
+    <dt>1　·　2　·　3</dt><dd>旧港桥　·　家　·　金塔前庭</dd>
+    <dt>4　·　5　·　6</dt><dd>环景厅　·　镜湖　·　星航展厅</dd><dt>7　·　E</dt><dd>柳岸渡口　·　上船或直接靠岸</dd><dt>8</dt><dd>白崖湾　·　城外观海台</dd><dt>Esc　·　N</dt><dd>返回　·　指路开关</dd>
+   </dl>
+   <div class="flex pace"><label>画质</label><div id="qual"><button data-quality="0">轻盈</button><button data-quality="1">均衡</button><button data-quality="2">精细</button></div></div>
+   <p class="note" id="saving">正常流速下，现实两小时为城中一天。进度自动保存在本机。</p>
+   <div class="buttons"><button id="titles" class="line">回到标题</button><button class="primary" data-close>继续散步</button></div>
+ </section>
+</div>
+<div id="radio" hidden><button id="hush" title="停止播报">×</button><div><b id="speaking"></b><span id="onair"></span></div><p id="bulletin"></p></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="waiting"><svg><use href="#crest"/></svg><div class="tiny">TIDEFALL</div><div class="bar"></div><span>正在抵达旧港</span></div>
+<section id="problem" hidden>无法打开河畔新居。请在支持 WebGL 2、开启硬件加速的桌面浏览器里重新打开。<pre></pre></section>
+<script>#GAME#</script>
+</body>
+</html>

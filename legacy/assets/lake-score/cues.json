@@ -1,0 +1,47 @@
+[
+  {
+    "id": "rivet",
+    "cn": "余热未散",
+    "en": "Residual Heat",
+    "location": "铆湾",
+    "sec": 100.24,
+    "fade": 0.24,
+    "file": "rivet.opus",
+    "loopSeconds": 100.0,
+    "bpm": 96,
+    "bars": 40,
+    "gain": 1,
+    "description": "泵轮慢下来，铜片还在震。低音绕开重拍，工班的四声短哨从远岸传回来。",
+    "sha256": "60c4fc53c05c42c138efbd08203031e45d768b3d5a8655150d7bbdf258ebec27"
+  },
+  {
+    "id": "bloom",
+    "cn": "一筐晨光",
+    "en": "A Basket of Daylight",
+    "location": "晴棚",
+    "sec": 108.24,
+    "fade": 0.24,
+    "file": "bloom.opus",
+    "loopSeconds": 108.0,
+    "bpm": 80,
+    "bars": 36,
+    "gain": 1,
+    "description": "双手轮流敲响木键，拨弦在叶影间错开半拍。第一批蓝筐沿玻璃顶下的小径出发。",
+    "sha256": "0e03d97bf21996d043267a4744b50f6578f779430e54e77037b79f6cf85909ff"
+  },
+  {
+    "id": "shift",
+    "cn": "钟声入湖",
+    "en": "Bells on the Water",
+    "location": "星见湖公园",
+    "sec": 120.24,
+    "fade": 0.24,
+    "file": "shift.opus",
+    "loopSeconds": 120.0,
+    "bpm": 60,
+    "bars": 30,
+    "gain": 1,
+    "description": "北缝总站的钟传过湖面，风把下一声送到码头。弦乐托住余音，给倒影留出空隙。",
+    "sha256": "bcfcb4069ab80dbdef34fb1a2fcfcc53daf1bc14341c8bbbadf77f76088cb3ef"
+  }
+]

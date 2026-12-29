@@ -1,0 +1,208 @@
+/* Printed place guide and continuous north-up survey */
+#chartTabs,#stopTabs{display:flex;gap:0;flex-wrap:wrap;align-items:stretch;justify-content:flex-start;row-gap:6px;max-width:100%;margin:0 0 12px}
+#chartTabs button,#stopTabs button{color:#b5c9d7;position:relative;font-size:clamp(12px,.92vw,15px);padding:10px clamp(9px,1.05vw,18px);background:#1523339c;border:0;border-bottom:1px solid #a7c2d43d;letter-spacing:.05em}
+#chartTabs button[aria-pressed=true],#stopTabs button[aria-pressed=true]{background:#263d48;color:#fff0d2;border-color:#f8c58e}
+#chartTabs button[data-chart=story]{font-family:Bahnschrift,Consolas,monospace;color:#ffd295}
+#chartTabs button:hover,#stopTabs button:hover{background:#1c3040;color:white}
+.panel:has(#planWrap.regional:not([hidden])){max-width:1560px;width:90%;gap:clamp(20px,3.5vw,63px);grid-template-columns:minmax(0,2.5fr) minmax(276px,1fr);align-items:center}
+#planWrap.regional{position:relative;isolation:isolate;box-shadow:0 12px 36px #060b1870;overflow:hidden;border:1px solid #90bed246}
+#planWrap.regional #plan{display:block;width:100%;height:clamp(319px,min(63vh,53vw),812px);max-height:none;background:#102435;touch-action:none;cursor:grab;border:none}
+#planWrap.regional #plan:focus-visible{outline:1px solid var(--aqua);outline-offset:-2px}
+#chartZoom{position:absolute;right:11px;top:12px;display:flex;flex-direction:column;gap:1px;box-shadow:0 6px 23px #0309187d}
+#chartZoom button{background:#0b172bee;border:1px solid #aac7d12e;width:36px;min-height:34px;font-size:17px;letter-spacing:0;color:#d7e1e7}
+#chartZoom #chartLocate{font-size:11px;color:#9aebdc}
+#chartZoom button:hover{background:#244251;color:white}
+#chartZoom button:disabled{cursor:default;color:#657a82}
+.panel:not(:has(#planWrap.regional:not([hidden]))) #chartDocket,.panel:has(#planWrap.regional:not([hidden])) #overview>:not(#chartDocket){display:none}
+#chartDocket{display:flex;flex-flow:column;gap:14px;max-height:min(85vh,930px)}
+#chartKicker{color:#cdb48e;letter-spacing:.28em;padding:0 0 5px;font-size:12px}
+.chartPhoto{overflow:hidden;position:relative;height:clamp(112px,22vh,273px);background:#1f3244}
+.chartPhoto img{width:100%;height:100%;object-fit:cover;display:block}
+.chartName{position:absolute;inset:auto 0 0 0;background:linear-gradient(transparent,#08101cf5);padding:53px 16px 12px;text-shadow:0 1px 5px #030813}
+.chartName small{color:var(--hue);font-size:11px;font-weight:500}
+#chartChoice .chartName h2{font-size:clamp(18px,1.67vw,29px);margin:5px 0 0;letter-spacing:.091em;color:#fff4e2}
+#atlas #chartChoice p{margin:11px 0 14px;font-size:clamp(12px,.91vw,15px);line-height:1.83;letter-spacing:.039em;color:#cbd6df;min-height:3.66em}
+.chartActions{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.chartActions button{padding:10px 12px;border:1px solid #a0bcca50;font-size:13px;letter-spacing:.047em;color:#b5d6de}
+.chartActions .chartHot{border-color:var(--hue);background:var(--hue);color:#121d2c;font-weight:600}
+.chartActions .chartMore{border-color:transparent}
+.chartActions button:is(:focus-visible,:hover){background:#264757;color:white;border-color:var(--hue)}
+#chartPoints{overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));scrollbar-width:thin;scrollbar-color:#8fb6c963 transparent;max-height:26vh;min-height:104px;gap:3px 10px;align-content:start;padding-right:2px}
+#chartPoints button{display:flex;align-items:center;min-width:0;gap:9px;padding:11px 2px 11px 6px;letter-spacing:.028em;text-align:left;font-size:clamp(12px,.923vw,15px);border-top:1px solid #a9bcc538;color:#c3d0dc}
+#chartPoints button[aria-pressed=true]{background:#243344;color:#fff4df}
+#chartPoints button[aria-pressed=true] i{background:var(--hue);color:#102239}
+#chartPoints button:hover{color:var(--hue);background:#152c3a}
+#chartPoints i{font:500 11px/18px Bahnschrift,monospace;width:18px;text-align:center;color:var(--hue);flex:none}
+#chartPoints button.objective i{box-shadow:inset 0 0 0 1px var(--copper)}
+#chartEvent{color:#abbad6;background:#131e32;border-left:2px solid #aaa0e8;padding:11px 12px;letter-spacing:.05em;font-size:12px;text-align:left}
+#chartEvent:hover{background:#252e42;color:white}
+#chartEvent:after{content:'↗';color:#b5e9dd;float:right}
+#rapid #stopTabs{margin-top:14px}
+#rapid #stops{gap:6px;max-height:min(61vh,693px)}
+#stops button{border:1px solid #9bc0d01e;background:linear-gradient(100deg,#17283af5,#152235c9);position:relative}
+#stops img{display:block;flex:none;object-position:center;width:clamp(59px,6.2vw,101px)}
+#stops button[data-floor]:before{content:attr(data-floor);position:absolute;top:10px;left:10px;background:#07101dcf;padding:2px 4px;letter-spacing:.04em;font:10.5px Bahnschrift,monospace;color:#ffdd9f}
+#stops button small{font-size:clamp(9px,.74vw,12px);letter-spacing:.103em}
+#stops button:focus-visible,#chartPoints button:focus-visible{outline-offset:-1px;outline:1px solid var(--aqua)}
+#atlas:has(#chartTabs:not([hidden])) #close{top:2%;right:3.1%;background:#0e1726ed;padding:7px 12px}
+#atlas:has(#chartTabs:not([hidden])) .panel>div:first-child{min-width:0}
+#atlas:has(#planWrap.regional:not([hidden])) .switch{margin-top:15px}
+#atlas:has(#planWrap.regional:not([hidden])) p:has(#mapHint){margin-bottom:0;line-height:1.56}
+@media(min-width:1760px){#chartPoints button{padding:14px 4px}#chartDocket{gap:18px}.chartPhoto{height:min(22vh,272px)}}
+@media(max-width:1200px){
+ .panel:has(#planWrap.regional:not([hidden])){width:92%;gap:3.4vw}
+ #chartTabs button{padding-inline:9px}
+ #chartPoints button{gap:4px;padding-left:2px;letter-spacing:0}
+ #chartPoints{column-gap:4px}
+ .chartActions{gap:6px}.chartActions button{padding:9px;font-size:12px}
+}
+@media(max-height:765px){
+ .panel:has(#planWrap.regional:not([hidden])) #plan{height:60vh}
+ #chartPoints button{padding-block:8px}
+ #chartDocket{gap:8px}
+ #atlas #chartChoice p{margin:8px 0 10px}
+ .chartPhoto{height:18.6vh;min-height:107px}
+ #chartTabs{margin-bottom:8px}
+ .panel:has(#planWrap.ward:not([hidden])) #plan{max-height:62vh}
+}
+@media(max-width:990px){
+ #chartTabs button,#stopTabs button{padding:9px}
+ .panel:has(#planWrap.regional:not([hidden])){grid-template-columns:minmax(0,1.6fr) minmax(265px,1fr)}
+ #stops span{overflow-wrap:anywhere}
+}
+@media(max-width:870px),(max-height:623px){
+ #atlas:has(#planWrap.regional:not([hidden])){align-items:flex-start}
+ .panel:has(#planWrap.regional:not([hidden])){margin-top:49px;margin-bottom:31px;width:94%;display:block}
+ .panel:has(#planWrap.regional:not([hidden])) #plan{height:min(62vh,67vw)}
+ #chartDocket{display:grid;grid-template-columns:1fr minmax(0,1fr);max-height:none;column-gap:18px;margin-top:15px}
+ #chartPoints{max-height:36vh;grid-row:2}
+ #chartKicker{grid-column:1/3}
+ #chartChoice{grid-column:1;grid-row:2/4}
+ #chartEvent{grid-column:2}
+ .chartPhoto{height:18vh}
+ #chartTabs button{font-size:12px;padding:8px}
+ #chartTabs{margin-bottom:9px}
+ #chartPoints button{min-height:34px}
+ .panel:has(#planWrap.ward:not([hidden])){margin-top:47px}
+ #atlas:has(#planWrap.regional:not([hidden])) .switch{margin-top:11px}
+ #chartZoom button{width:32px;min-height:30px}
+}
+@media(max-width:620px){
+ #chartTabs,#stopTabs{column-gap:1px;row-gap:3px}
+ #chartTabs button,#stopTabs button{padding:8px 7px;font-size:12px}
+ #chartDocket{display:flex;gap:11px;margin-top:25px}
+ #chartPoints{min-height:100px;max-height:27vh;grid-auto-rows:minmax(38px,auto)}
+ #chartPoints button{padding-block:9px;gap:6px}
+ #chartEvent{order:-1}#chartKicker{display:none}
+ .chartPhoto{height:18vh}
+ .panel:has(#planWrap.regional:not([hidden])) #plan{height:clamp(272px,48vh,443px)}
+ #chartZoom{right:6px;top:6px}
+ #atlas:has(#chartTabs:not([hidden])) #close{padding:0}
+ #atlas:has(#planWrap.regional:not([hidden])) .switch{gap:10px}
+ #rapid #stops{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #stops button{display:flex;flex-direction:column;padding:5px 6px 8px;align-items:stretch;gap:6px}
+ #stops button span{font-size:12px}
+ #stops img{width:100%;aspect-ratio:2.48}
+ #stops button[data-floor]:before{left:6px;top:6px}
+}
+@media(min-width:621px) and (max-width:870px) and (min-height:530px){
+ .panel:has(#planWrap.regional:not([hidden])) #plan{height:min(59vh,477px)}
+}
+@media(min-width:621px) and (max-height:524px){
+ .panel:has(#planWrap.regional:not([hidden])) #plan{height:68vh}
+ #atlas:has(#planWrap.regional:not([hidden])) .panel{margin-top:39px}
+ #chartTabs{padding-right:64px}
+ #atlas:has(#chartTabs:not([hidden])) #close{top:0;right:1%}
+}
+@media(max-width:460px){
+ #chartTabs button{font-size:11.5px;padding:9px 7px}
+ #stopTabs button{font-size:11.5px;padding:8px 5px}
+ .chartActions button{padding:9px 11px}
+ .chartName{padding:36px 14px 11px}
+}
+
+#wardLinks{grid-template-rows:1.14fr .86fr repeat(14,1fr)}
+#wardLinks button{min-height:26px}
+#wardLinks button[data-ward=narrows] b{background:#a9e8bc}
+#chartTabs button:focus-visible{outline-offset:-1px}
+@media(max-width:650px){
+ #chartTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #chartTabs:has([data-chart=terminal]){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #chartTabs button{padding:8px 1px}
+ #wardLinks{grid-template-rows:auto}
+ .panel:has(#planWrap.regional:not([hidden])){display:flex;flex-direction:column;align-items:stretch;row-gap:9px;margin-top:42px}
+ .panel:has(#planWrap.regional:not([hidden]))>:is(div:first-child,#overview),#chartDocket:not([hidden]){display:contents}
+ #chartTabs{order:1;margin:0}
+ #planWrap{order:2}
+ #chartChoice{order:3;display:grid;grid-template-columns:minmax(84px,.91fr) minmax(160px,1.54fr);align-items:center;gap:7px 11px}
+ #chartChoice .chartPhoto{grid-row:1/3;height:100%;max-height:133px;min-height:97px}
+ .chartName{padding:32px 6px 8px}.chartName small{font-size:9.5px;letter-spacing:.045em}
+ #chartChoice .chartName h2{font-size:14px;letter-spacing:.037em;margin-top:3px}
+ #atlas #chartChoice p{margin:4px 0;font-size:11px;line-height:1.64;min-height:0}
+ .chartActions button{font-size:11px;letter-spacing:.006em;padding:9px 5px}
+ .chartActions{gap:5px}
+ .panel:has(#planWrap.regional:not([hidden])) .switch{order:4;margin:6px 0}
+ #chartPoints{order:6;max-height:37vh}
+ #atlas p:has(#mapHint){order:7;margin:4px 0 0}
+ #chartEvent{order:5}
+}
+@media(min-width:651px) and (max-width:870px){
+ #wardLinks{grid-template-rows:auto}
+}
+@media(min-width:651px) and (max-height:524px){
+ .panel:has(#planWrap.regional:not([hidden])){display:grid;grid-template-columns:minmax(0,1.78fr) minmax(230px,1fr);align-items:start;gap:16px}
+ #atlas:has(#planWrap.regional:not([hidden])) .panel{margin-top:14px}
+ #chartDocket{margin-top:26px;display:flex;gap:6px}
+ #chartKicker{display:none}
+ #chartPoints{min-height:55px;max-height:24vh}
+ #chartChoice .chartPhoto{height:96px;min-height:0}
+ #chartTabs{margin-bottom:8px;padding-right:0}
+ #chartTabs button{padding:7px;font-size:11px}
+ .chartActions button{font-size:11px}
+ #atlas #chartChoice p{font-size:11px;margin:5px 0}
+ #wardLinks{grid-template-rows:repeat(8,minmax(32px,1fr))}
+}
+@media(max-height:700px) and (min-width:871px){
+ #atlas:has(#planWrap.ward:not([hidden])){align-items:flex-start}
+ .panel:has(#planWrap.ward:not([hidden])){margin-top:39px;margin-bottom:20px}
+ #wardLinks button{min-height:24px;padding-block:2px}
+}
+
+/* Free walks. The panel uses the same surveyed canvas, navigation, place
+   names, photo archive and keyboard shortcuts as the full district maps. */
+#chartTabs [data-chart=walks]{color:#bce6d7}
+#chartDocket.onWalk{gap:11px}
+.onWalk #chartKicker{display:block;padding-bottom:0}
+.walkMenu{display:grid;grid-template-columns:1fr 1fr;gap:3px 5px;text-align:left;letter-spacing:0}
+.walkMenu button{display:flex;align-items:center;gap:9px;padding:10px 6px;background:#122035;text-align:left;border-left:2px solid var(--hue);font-size:13px;letter-spacing:.045em;color:#d5e3e6}
+.walkMenu button i{font:12px Bahnschrift,monospace;color:var(--hue)}
+.walkMenu button[aria-pressed=true]{background:var(--hue);color:#0b1523;font-weight:600}
+.walkMenu button[aria-pressed=true] i{color:#122035}
+.walkMenu button:hover{filter:brightness(1.19)}
+.walkMeta{font:12px Bahnschrift,"Microsoft YaHei UI",sans-serif;display:flex;align-items:center;justify-content:space-between;color:var(--route);border-bottom:1px solid #a9bcc538;letter-spacing:.12em;margin-top:4px}
+.walkMeta button{padding:8px 3px;color:white;letter-spacing:.035em;font-size:12px}
+.walkMeta button:hover{color:var(--route)}
+.onWalk #chartPoints button{padding-block:8px}
+.onWalk #chartEvent:after{content:"◎"}
+.onWalk .chartPhoto{height:clamp(110px,19vh,230px)}
+.onWalk .chartActions button{font-size:12px;padding:10px 9px}
+.onWalk .chartActions .chartMore{padding-inline:4px}
+@media(max-height:760px),(max-width:1150px){
+ #chartDocket.onWalk{gap:7px;max-height:95vh}
+ .onWalk .chartActions{gap:2px}
+ .onWalk .chartActions button{padding:9px 7px}
+ .walkMenu button{padding:7px 4px;gap:5px;font-size:12px}
+ .onWalk #chartPoints button{padding-block:7px;font-size:12px}
+}
+@media(max-width:870px),(max-height:623px){
+ #chartDocket.onWalk{max-height:none}
+ .onWalk #chartKicker{grid-column:1/-1}
+ .walkMenu{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ #chartDocket.onWalk{margin-top:14px}
+ .onWalk #chartEvent{order:3}
+ .walkMenu{grid-template-columns:1fr 1fr}
+ .onWalk .chartPhoto{height:142px}
+}
+@media(max-width:420px){.onWalk .chartPhoto{height:105px}}

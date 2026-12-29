@@ -1,0 +1,279 @@
+// The old bank is lived in: the corner oven opens to the quay. Everyone
+// here is a neighbour and conversations are optional, with no quest log.
+import * as T from 'three';
+import {makePatisserie} from '../../migration/People/Patisserie/Patisserie.mjs';
+import {makeGuest} from '../../migration/People/CafeGuest.mjs';
+import {makeWaiting} from '../../migration/People/Waiting/Waiting.mjs';
+import {makeChessClub} from '../../migration/People/ChessClub/ChessClub.mjs';
+import {Draw,frame,sides,oct,ring,oval,belt,solid,edgeLoop,rng,wood,bronze,cloth,porcelain,slate,glow,plant,grass,street,linear,expand} from './mesh.js';
+import {lathe,ellipsoid,arcBoard} from '../highline/detail.js';
+import {word} from '../highline/garden/sign.js';
+import {road as Y,iris,meridian as M,link} from './layout.js';
+import {ease} from './weather.js';
+const {sin,cos,PI,max,min,sqrt,hypot,floor,round,abs}=Math,TAU=2*PI;
+const ink=0x263132,oak=0x82502f,slat=0xae7443,ivory=0xecdbba,antique=0xb08d53,scarlet=0x9f3a2a,green=0x23534a,steel=0x3c5557;
+const sunny=linear(0xffcd7f,1.541),bell=linear(0xffd291,1.056);
+const field=(F,x,z,t=0)=>frame(...F.at(x,z),F.a+t);
+const palette=[0xb54c34,0xbf7740,0x2c6356,0x92772e,0x436e63,0x466273,0xac523f,0x405565];
+export function localBody(p,root,light=.16){
+ // Warm light from the awning, shop windows or overhead canopy. Use
+ // the original skinned material, including its own fabric and normals.
+ const C=new T.Color(0xffbb79).multiplyScalar(light);
+ const shades=new Map();
+ root.traverse(o=>{
+    if(!o.isMesh)return;
+    const m=o.material;
+    if(!m.emissive||m.transparent)return;
+    shades.set(m,m.emissive.clone());o.receiveShadow=true;o.castShadow=true
+ });
+ const hue=new T.Color(),ambience=new T.Color();
+ return q=>{
+    hue.copy(C).multiplyScalar(.126+q.lamps*1.876+.25*q.dark);
+    ambience.setRGB(.028,.04,.069).multiplyScalar(1.-q.light);
+    for(let [m,col]of shades){
+       // Apply the tint to reflected light. Adding emission to skin or
+       // fabric would also light the dark pupil, hair and shoe soles.
+       if(!m.userData.linnFill){
+          const u={value:new T.Color()};m.userData.linnFill=u;
+          m.onBeforeCompile=shader=>{
+             shader.uniforms.linnFill=u;
+             shader.fragmentShader='uniform vec3 linnFill;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',
+                'outgoingLight+=diffuseColor.rgb*linnFill;\n#include <opaque_fragment>')
+          };
+          m.customProgramCacheKey=()=> 'dapple-fill-1'
+       }
+       m.userData.linnFill.value.copy(hue).add(ambience)
+    }
+ }
+}
+export function session(p,factory,F,options={}){
+ const {y=Y+.046,cut=61,offset=0,light=.205}=options;
+ const actor=factory(T),root=actor.root;
+ root.position.set(F.x,y,F.z);root.rotation.y=F.a;p.scene.add(root);
+ const shade=localBody(p,root,light);
+ let last=-500;
+ root.visible=false;
+ p.ticks.push((q,t)=>{
+    const d=p.camera.position.distanceToSquared(root.position);
+    root.visible=d<cut*cut;
+    if(!root.visible)return;
+    if(abs(t-last)<(d>1225?.087:d>316?.049:.01))return;
+    shade(q);actor.tick(t+offset);last=t
+ });
+ return actor
+}
+function seat(g,d,F,upholstery,rad=.222){
+ const v=(i,h,j)=>F.p(i,Y+h,j);
+ for(let a of [1,-1]){
+    for(let b of [-1,1]){
+       g.pin(v(a*.208,.027,b*.216),v(a*.146,.433,b*.164),.0215,ink,49,6,.029);
+       d.pin(v(.167*a,.079,.186*b),v(-.157*a,.333,.169*b),.009,antique,bronze,5)
+    }
+    g.pin(v(a*.161,.414,-.134),v(a*.191,.887,-.233),.021,steel,49,6)
+ }
+ g.stick(F.x,Y+.408,F.z,.038,rad+.01,antique,bronze,12);
+ g.stick(F.x,Y+.446,F.z,.042,rad,upholstery,cloth,12);
+ for(let k=0;k<9;k++){
+    const x=(k-4)*.041,y=.722+.027*cos(x*11);
+    d.pin(v(x,.487,-.177),v(x,y+.034,-.209),.009,ink,49,5)
+ }
+ for(let i=-5;i<=5;i++){
+    const x=i*.038;
+    F.box(g,x,Y+.811+.041*cos(x*9),-.218+.052*(x/.19)**2,.04,.156,.042,upholstery,wood,0)
+ }
+}
+function umbrella(g,d,x,z,R,tint,high=2.343){
+ const m=Y+high,at=(i,r,h)=>[x+r*sin(i*PI/6),m+h,z+r*cos(i*PI/6)];
+ g.stick(x,Y+.09,z,high+.532,.033,oak,wood,7);
+ for(let j=0;j<12;j++){
+    const clr=j%3?tint:ivory;
+    const L=(s,h)=>at(j,s,h),B=(s,h)=>at(j+1,s,h),K=(s,h)=>at(j+.5,s,h);
+    g.polygon([L(.003,.656),L(R*.538,.373),B(R*.538,.373)],clr,cloth);
+    g.polygon([L(R*.538,.373),L(R,-.021),K(R*.977,.039),K(R*.532,.376)],clr,cloth);
+    g.polygon([K(R*.532,.376),K(R*.977,.039),B(R,-.021),B(R*.538,.373)],clr,cloth);
+    g.polygon([L(R,-.018),L(R,-.107),K(R*.976,-.171),B(R,-.107),B(R,-.018),K(R*.976,.039)],clr,cloth);
+    d.pin(L(.017,.601),L(R*1.008,-.057),.0126,oak,wood,5);
+    d.pin([x,m-.294,z],L(R*.617,.247),.0126,antique,bronze,5)
+ }
+ g.stick(x,m+.548,z,.192,.086,antique,bronze,8,.041);
+ g.stick(x,m-.187,z,.209,.081,oak,wood,7,.046)
+}
+function table(p,g,d,F,n,shade,guest=false,wide=1){
+ const {x,z}=F,r=.42*wide,v=(a,h,b)=>F.p(a,Y+h,b),at=F.at;
+ const color=palette[n%palette.length];
+ g.stick(x,Y+.061,z,.087,.24,ink,49,10,.187);
+ g.stick(x,Y+.13,z,.563,.039,ink,49,7,.063);
+ g.stick(x,Y+.69,z,.039,r,antique,bronze,18);
+ g.stick(x,Y+.729,z,.064,r-.014,n%3?ivory:slat,n%3?slate:wood,21);
+ for(let side of [-1,1]){
+    let e=field(F,0,side*(r+.369),side===1?PI:0);
+    seat(g,d,e,color);
+    if(side===-1&&guest){session(p,makeGuest,e,{y:Y+.041,offset:.823,light:.29});continue}
+    const q=e.at(-.205,.59);
+    d.stick(q[0],Y+.795,q[1],.009,.091,0xeedeee,porcelain,14);
+    d.stick(q[0],Y+.806,q[1],.073,.039,0xfff4d7,porcelain,13,.05);
+    d.stick(q[0],Y+.879,q[1],.002,.042,0x502820,4,12);
+    if(side>0&&n%3!==1){
+       p.sitting.push({id:'rue.'+x+'.'+z,label:'在露台坐一会儿',x:e.x,z:e.z,y:Y+1.263,a:e.a+PI,b:-.176,fov:71})
+    }
+ }
+ if(shade)umbrella(g,d,x,z,1.461,color);
+ else{
+    d.stick(x,Y+.796,z,.162,.044,steel,porcelain,7,.031);
+    for(let j=0;j<4;j++){
+       const v=F.p(.091*cos(j*1.57),Y+1.014+j*.027,.081*sin(j*1.57));
+       d.pin([x,Y+.91,z],v,.004,0x567b31,plant,4);
+       ellipsoid(d,...v,.034,.024,j%2?0xef9056:0xffc785,15,5,3)
+    }
+ }
+ p.gardens.take(x,z,1.516);
+ p.props.push({x,z,w:1.059*wide,d:1.343+r*2,a:F.a,label:'露台小桌'})
+}
+function planter(p,g,d,F,w,height=Y+.627,depth=.563,rose=true){
+ F.box(g,0,(Y+height)*.5,0,w,height-Y,depth,0x614a37,wood);
+ for(let i of [-1,1]){
+    F.box(d,0,height-.083,i*(depth/2+.017),w+.043,.061,.064,antique,bronze);
+    F.box(d,i*(w/2-.061),(Y+height)*.5,0,.087,height-Y+.024,depth+.112,0x445041,49)
+ }
+ const R=rng(18480+round(F.x*186));
+ for(let j=0,n=round(w*5);j<n;j++){
+    const x=w*((j+.5)/n-.5),h=.259+.241*R(),z=(R()-.5)*.291;
+    const A=F.p(x,height-.056,z),B=F.p(x+.09*R(),height+h,z);
+    g.pin(A,B,.219,j%2?0x405b24:0x4d6936,plant,5,.114);
+    if(rose){
+       let C=R()>.486?0xef795d:R()>.35?0xf4ae8f:0xffce84;
+       for(let i=0;i<3;i++)ellipsoid(d,...F.p(x+(i-1)*.076,height+h+i*.027,z+.036*sin(i*3.893)),.063,.049,C,15,5,3)
+    }
+ }
+ p.gardens.take(F.x,F.z,w*.5);
+ p.props.push({x:F.x,z:F.z,w,d:depth,a:F.a,label:'花箱'})
+}
+const local=(p,g,d,G)=>{
+ const {x,z}=G,E=Y+.051;
+ const box=(u,y,v,w,h,l,c,t=0)=>G.box(g,u,Y+y,v,w,h,l,c,t);
+ // A compact outdoor bakery window on the river side of the lane.
+ box(0,.039,-.242,3.914,.093,3.06,0x665240,wood);
+ box(0,1.442,-1.279,3.752,2.716,.144,green,27);
+ box(0,.471,.622,2.264,.937,.846,0x69412c,wood);
+ box(0,.966,.657,2.245,.062,.832,ivory,slate);
+ box(0,.431,1.041,2.097,.631,.088,green,27);
+ for(let c of [-1,1]){
+    box(c*1.468,.532,.752,.71,.988,.718,green,27);
+    box(c*1.468,1.025,.751,.773,.061,.797,ivory,slate);
+    for(let t of [-1,1]){
+       const v=t>0?1.052:-1.304;
+       box(c*1.836,1.473,v,.103,2.868,.098,ink,49);
+       box(c*1.836,1.734,v,.126,.108,.129,antique,bronze)
+    }
+    box(c*1.84,.706,-.165,.121,1.372,2.397,green,27);
+    box(c*1.851,1.413,-.091,.183,.093,2.399,antique,bronze);
+    d.truss(G.p(c*1.882,Y+2.212,1.053),G.p(c*1.882,Y+2.481,1.713),.041,.046,ink,49);
+    box(c*1.295,2.126,1.014,.069,.383,.076,oak,wood);
+    g.stick(...G.p(c*1.295,Y+1.948,.995),.147,.166,sunny,glow,9,.072);
+    p.streetLights.push([...G.p(c*1.206,Y+1.732,1.043),0xffc27a,3.712,2.731,1,.057]);
+    for(let j=0;j<6;j++){
+       const u=c*(1.275+.177*(j%3)),v=.594+floor(j/3)*.188;
+       g.stick(...G.p(u,Y+1.066,v),.194,.067,0x9d7852,4,9,.064);
+       g.stick(...G.p(u,Y+1.258,v),.027,.072,antique,bronze,10)
+    }
+ }
+ for(let j=0;j<3;j++){
+    const h=1.15+j*.394;
+    box(0,h,-1.097,3.595,.062,.433,oak,wood);
+    for(let k=-7;k<=7;k++){
+       const c=k%3?0xab6741:0xedaf59,m=k%4===0;
+       const pos=G.p(k*.214,Y+h+.036,-1.069);
+       g.stick(...pos,m?.212:.112,.087,c,wood,7,.071);
+       ellipsoid(d,...G.p(k*.214,Y+h+(m?.24:.155),-1.069),.08,.066,c,wood,8,4)
+    }
+ }
+ box(0,2.63,-.015,3.913,.296,2.993,green,27);
+ const n=17;
+ for(let j=0;j<n;j++){
+    let l=-2.264+j*4.528/n,r=l+4.528/n;
+    const c=j%2?ivory:scarlet;
+    g.polygon([G.p(l,Y+3.18,-1.677),G.p(r,Y+3.18,-1.677),G.p(r,Y+2.55,1.794),G.p(l,Y+2.55,1.794)],c,cloth);
+    box((l+r)/2,2.478,1.79,r-l,.19,.04,c,cloth)
+ }
+ const H=frame(...G.at(0,1.813),G.a);
+ H.box(g,0,Y+2.648,.006,3.717,.536,.071,green,27);
+ H.box(d,0,Y+2.868,.071,3.676,.018,.019,antique,bronze);
+ H.box(d,0,Y+2.43,.071,3.676,.018,.019,antique,bronze);
+ word(d,H,0,Y+2.514,.057,'B R I O',.253,{space:12,face:bell,depth:.041,maxWidth:2.857});
+ word(d,G,0,Y+.357,1.099,'OVEN  07',.141,{face:ivory,depth:.021});
+ p.props.push({x,z,w:3.941,d:2.928,a:G.a,label:'面包亭'});
+ p.gardens.take(x,z,2.87);
+ p.stories.push({x:G.at(0,1.66)[0],z:G.at(0,1.66)[1],r:2.936,label:'问问今天烤的什么',id:'brio',visit:(k,tell)=>{
+    k.brio=(k.brio||0)+1;
+    tell(k.brio===1?'“这是旧港的第一种面包。以前黄油要等船来，现在用西岸农场的。趁热尝尝？”':'“上一炉是对岸学校订的。孩子们这星期学做果酱，约好拿一半来跟我换面包。”',6300)
+ }});
+ session(p,makePatisserie,G,{y:E,offset:1.12,light:.32})
+};
+
+
+function corner(p,F,name='河畔'){
+ const g=new Draw('Porcelain · '+name),d=new Draw('Patisserie · '+name);
+ return {g,d,finish(){
+    p.add(g,{role:'tea',cut:247,layer:false});
+    p.add(d,{role:'jars',cut:59,layer:false})
+ }}
+}
+function chat(p,x,z,bearing,direction){
+ const {x:u,z:v}=frame(x,z,bearing);
+ const G=frame(u,v,bearing);
+ const a=direction==='chess';
+ session(p,a?makeChessClub:makeWaiting,G,{y:Y+.049,cut:a?56:69});
+ p.props.push({x:u,z:v,w:a?2.129:2.743,d:a?1.01:1.249,a:bearing,label:a?'棋桌':'长椅'});
+ p.gardens.take(x,z,1.916);
+ p.stories.push({x:u,z:v,r:3.024,id:direction,label:a?'在旁边看一局':'和长椅边的小狗打招呼',visit:(k,tell)=>{
+    if(a){
+       k.chess=(k.chess||0)+1;
+       tell(k.chess===1?'“有人说机器早就算完了这盘棋。你瞧，她还肯坐在这里，陪我再下一遍。”':'“她倒是不着急。那只马每次回原位，讲的就换了个故事。”',6200)
+    }else{
+       tell('“它一听见过桥的脚步就抬头。等的人今晚才从外环到港呢。”',5260)
+    }
+ }})
+}
+export function parade(p){
+ {
+    const c=corner(p,null,'Rosewater'),{g,d}=c;
+    local(p,g,d,frame(89.054,-61.49,-PI/2+.089));
+    const F=frame(102.28,-61.497,-PI/2-.29);
+    table(p,g,d,F,4,false,true);
+    for(let [j,z] of [-67.138,-55.644,-50.628,-46.877,-39.429,-35.977,-31.732,-26.019].entries()){
+       table(p,g,d,frame(102.017,z,PI*.026*(j%4-1.5)),j,j===0||j===2||j===3||j===5||j===6)
+    }
+    for(let [z,w]of [[-66.79,1.918],[-61.51,4.728],[-55.28,2.417],[-49.17,5.971],[-36.018,4.481],[-30.272,3.761]]){
+       planter(p,g,d,frame(99.897,z,-PI/2),w,Y+.518,.43)
+    }
+    // A coffee terrace where the quay is wider.
+    for(let [j,z] of [-30.69,-35.21,-39.452].entries())table(p,g,d,frame(87.834,z,-.089),j+2,j!==1);
+    c.finish()
+ }
+ {
+    const c=corner(p,null,'Tall Pines'),{g,d}=c;
+    for(let [j,z]of [-119.636,-116.31,-109.433,-105.849,-98.917,-88.419,-83.241].entries()){
+       table(p,g,d,frame(101.841,z,PI*(.294*sin(j*.679))),j+1,j===0||j===1||j===3||j===4)
+    }
+    for(let z of [-120.713,-116.64,-107.732,-99.371,-86.707])planter(p,g,d,frame(99.593,z,PI/2),3.571,Y+.728,.657,z!==-107.732);
+    chat(p,89.775,-84.393,-PI*.537,'dog');
+    c.finish()
+ }
+ {
+    const c=corner(p,null,'Meringue'),{g,d}=c;
+    for(let [j,z]of [-309.886,-306.377,-302.81,-296.115,-292.641,-288.378].entries())table(p,g,d,frame(100.832+(z+300)*.103,z,.108),j+1,j%3!==0);
+    for(let z of [-307.044,-294.106])planter(p,g,d,frame(98.913+(z+300)*.103,z,PI/2+.111),8.359,Y+.594,.591);
+    c.finish()
+ }
+ const kiosks=corner(p,null,'Books under the clock'),{g,d}=kiosks;
+ chat(p,15.453,-587.484,-.348,'chess');
+ for(let [x,z,a]of [[-27.641,-564.326,-.843],[-34.317,-583.042,-.716],[14.728,-579.569,-1.105],[31.878,-557.797,1.531]]){
+    const f=frame(x,z,a);
+    for(let j=-1;j<=1;j++){
+       const Q=field(f,j*3.588,0,.055*j);
+       if(p.gardens.clear(Q.x,Q.z,1.497))table(p,g,d,Q,j+4,j!==0)
+    }
+ }
+ kiosks.finish()
+}
+

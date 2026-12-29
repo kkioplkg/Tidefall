@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.jpg binary
+*.webp binary
+*.png binary
+*.woff2 binary
+*.opus binary
+*.glb binary
+# These pages embed binary assets. Never transcode their line endings.
+play/*.html -text -diff
+# Preserve exact source bytes in both historical snapshots (embedded template strings).
+current/** -text
+legacy/** -text

@@ -1,0 +1,24 @@
+{
+  "name": "tidefall-two-shores",
+  "version": "0.1.0-review.1",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "潮落城 · 河口草甸与旧港双版本对照",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "build:current": "node tools/build.mjs current",
+    "build:legacy": "node tools/build.mjs legacy",
+    "test:walk": "node tools/walk.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "playwright-core": "1.55.0"
+  }
+}

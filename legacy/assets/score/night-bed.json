@@ -1,0 +1,10 @@
+{
+  "rate": 48000,
+  "seconds": 90,
+  "start": 78,
+  "length": 9,
+  "gain": 0.655,
+  "attack": 0.001,
+  "release": 0.005,
+  "sourceCue": "shift"
+}
