@@ -24,6 +24,10 @@
 
 ![钟下的电梯](WO-05/lobby-blue.jpg)
 
+## 一天里的 BRIO
+
+[清早排队](WO-07b/brio-466.jpg) → [最后一批](WO-07b/brio-899.jpg) → [收摊](WO-07b/brio-900.jpg) → [一盏灯](WO-07b/brio-1380.jpg) · [窗的第二次复核](WO-07b/notes.md)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

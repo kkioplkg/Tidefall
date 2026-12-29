@@ -3,7 +3,7 @@
 // reuse the roof and chimney grammar without duplicating the joinery.
 import {Draw,linear,frame,oct,rng,solid,edgeLoop,expand,belt,loft,shop,satin,bronze,glow,plant,timber,cloth,wood,shingle,slate,brick,lime,rect,mix,oct as octagon,glass,grass} from './mesh.js';
 import {arc,disk,bow,strand,irisMark} from '../highline/garden/mould.js';
-import {fitHome,counterCase} from './window-rooms.js';
+import {fitHome,sillLife,counterCase} from './window-rooms.js';
 import {address,windowPlan} from './room-plan.js';
 import {business,part,skins as palette} from './streetkit.js';
 import {road,home,iris,banks} from './layout.js';
@@ -98,6 +98,7 @@ function windowBay(q,level,i,u,arch=false,rail=false){
  inventory.upper.push({name:q.name,group:q.street,level,column:i,kind:plan.kind,
     rank:plan.rank,hours:plan.hours,real,code:plan.code});
  if(real)fitHome(q,plan,u,lo,w,h,rail);
+ else sillLife(q,plan,u,lo,w,h,rail);
  const front=(x,Y,z,a,b,c,C,k=0)=>F.box(j,x,Y,z,a,b,c,C,k);
  const side=(x,Y,z,a,b,c,C,k=0)=>F.box(g,x,Y,z,a,b,c,C,k);
  // Recesses are actual cuts in the front wall. Stone returns keep the

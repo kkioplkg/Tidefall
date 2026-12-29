@@ -1,13 +1,13 @@
 // A three-metre strip of real rooms over the quay. This kit is visual:
 // the rooms have walls, a floor, a sill and an opaque back. The footprint
 // stays solid for pedestrians until that address is opened for play.
-import {wood,bronze,cloth,lime,porcelain,slate,plant} from './mesh.js';
+import {wood,bronze,cloth,gypsum,porcelain,slate,plant} from './mesh.js';
 import {part,skins,ink,oak,paper,brass} from './streetkit.js';
 import {desk,windowThings} from './belongings.js';
 import {chair,sofa,table} from './furnish.js';
 const {PI,sin,min,max}=Math;
 const fabric=[0x52736a,0xb66543,0x39647b,0x975c51,0xd5ad6d,0x4a684c];
-const biscuit=[0xc8b089,0x967455,0x9f795c,0xb88a60,0x9c7767];
+const biscuit=[0xc9beb2,0xb2afa0,0x9caeaa,0xbbac9f,0xb7abae];
 const trim=0x533e2d,ceramic=0xd1ba8b;
 
 // A small surface with a relief of the horizon and a window's reflection.
@@ -140,18 +140,65 @@ function furnish(q,w,plan){
  }
 }
 
+// The distant room is a single surface. At the front of the reveal,
+// pleats, small pots and book spines catch real light and cast shadows.
+// No new draw calls: use the small-object batch of this row of houses.
+export function sillLife({F,d,screen},plan,u,lo,w,h,rail){
+ const r=plan.rank,s=r&1?1:-1;
+ const tint=[0xbcb49b,0x7b9085,0xb48671,0xd3c6b0,0x97775d][(r>>2)%5];
+ if(plan.kind!==5)for(const dir of [-1,1]){
+    const n=dir===s?4:2;
+    const edge=u+dir*(w*.5-.012);
+    for(let i=0;i<n;i++){
+       const a=edge-dir*.056*i,b=a-dir*.056;
+       const front=-.116+(i%2)*.048,rear=-.068-(i%2)*.048;
+       const low=lo+.056+.023*sin(i*.8+dir);
+       const hem=lo+.107+.023*sin(i*.8+dir);
+       const p=(x,y,z)=>F.p(x,y,z);
+       const ribbon=(y,Y,c)=>d.polygon([p(a,y,front),p(b,y,rear),p(b,Y,rear),p(a,Y,front)],c,cloth);
+       ribbon(low,hem,0x7f705a);ribbon(hem,lo+h,tint)
+    }
+ }
+ // A very thin outer sash protects window plants and books.
+ if(!rail&&r%6<=2){
+    const at=(x,y)=>F.p(u+x,lo+y,.203);
+    screen.polygon([at(-w/2,.063),at(w/2,.063),at(w/2,.536),at(-w/2,.536)],0x6b8886,35);
+    F.box(d,u,lo+.545,.206,w,.021,.028,trim,wood);
+    for(let s of [-1,1])F.box(d,u+s*(w*.5-.026),lo+.284,.207,.031,.537,.032,trim,wood)
+ }
+ if(rail||r%6>2)return;
+ const x=u-s*w*.238;
+ if(r%6===2){
+    for(let j=0;j<3;j++)F.box(d,x+j*.038,lo+.036+j*.055,.041,.247-j*.024,.054,.164,[0x503d33,0x997653,0x335756][j],wood);
+    return
+ }
+ const z=.093;
+ d.stick(...F.p(x,lo+.018,z),.159,.096,r%3?0xa66042:0x96825b,porcelain,7,.119);
+ d.stick(...F.p(x,lo+.156,z),.037,.128,0x97583c,porcelain,7);
+ for(let j=-2;j<=2;j++){
+    const base=F.p(x,lo+.18,z);
+    const tip=F.p(x+j*.067,lo+.294+.127*Math.cos(j*1.947+r),z+.083*sin(j+r));
+    const end=F.p(x+j*.038,lo+.441+.036*sin(j+r),z-.02);
+    d.polygon([base,tip,end],j%2?0x536a3b:0x355940,plant)
+ }
+}
+
 export function fitHome(h,plan,u,lo,width,height,balcony){
  const {p,F,first,H,bw,upper,screen,d}=h,r=plan.rank,window=lo-first;
  const q=part({p,F,Y:first,K:skins.old,tag:'upstairs',shell:upper,detail:upper,tiny:d,glass:screen},u);
  const D=3.213;
  const plaster=biscuit[(r>>3)%biscuit.length];
  q.box(0,.034,-D*.5,bw,.076,D,0x885937,wood);
- q.box(0,H-.062,-D*.5,bw,.152,D,0xf7dcb1,lime);
- q.box(0,H*.5,-D,bw,H,.059,plaster,lime);
+ q.box(0,H-.062,-D*.5,bw,.152,D,0xe5dcd1,gypsum);
+ q.box(0,H*.5,-D,bw,H,.059,plaster,gypsum);
+ const line=H-.667;
+ q.trim(0,line,-D+.057,bw,.057,.073,0xbba990,wood);
+ q.trim(0,.181,-D+.112,bw,.213,.084,trim,wood);
  q.trim(0,.483,-D+.047,bw,.936,.094,0x62412e,wood);
  q.trim(0,.965,-D+.11,bw,.044,.088,oak,wood);
  for(let side of [-1,1]){
-    q.box(side*(bw*.5-.028),H*.5,-1.697,.071,H,3.12,plaster,lime);
+    q.box(side*(bw*.5-.028),H*.5,-1.697,.071,H,3.12,plaster,gypsum);
+    q.trim(side*(bw*.5-.081),line,-1.764,.061,.057,2.851,0xbba990,wood);
     q.trim(side*(bw*.5-.071),.116,-1.748,.057,.193,2.781,trim,wood);
  }
  q.pane(0,window,-.152,width,height);

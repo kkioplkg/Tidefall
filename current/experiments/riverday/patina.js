@@ -29,7 +29,7 @@ vec3 galleryInterior(vec3 v,vec3 n,vec2 bay,float seed,float height,float pitch,
  a+=vec3(.326,.376,.409)*ceiling*(.89-.41*hit.z);
  a*=1.-.681*flooring;
  float shelf=innerBox(vec2((p.x-.1)*1.41,p.y),vec2(.07,.35),vec2(.73,.74),vec2(.018));
- a*=1.-opposite*shelf*.737;
+ a*=1.-opposite*shelf*.362;
  vec2 desk=(eye.xy+delta*1.42)/span;
  float table=innerBox(desk,vec2(.152,.204),vec2(.81,.248),vec2(.009));
  float screen=innerBox(vec2(fract(desk.x*2.),desk.y),vec2(.44,.247),vec2(.728,.379),vec2(.012));
@@ -38,13 +38,13 @@ vec3 galleryInterior(vec3 v,vec3 n,vec2 bay,float seed,float height,float pitch,
  float use=floor(mod(floor(seed*4.41+.5)+floor(bay.y)+floor(bay.x*.25),3.));
  if(use<.5){
     // Open workroom, monitors and a pair of pinboards.
-    a*=1.-hitDesk*max(table,screen)*.81;
+    a*=1.-hitDesk*max(table,screen)*.476;
  }else if(use<1.5){
     // Long meeting table, high-backed chairs and projection panel.
     float chairs=innerBox(vec2(fract(desk.x*5.),desk.y),vec2(.32,.053),vec2(.706,.313),vec2(.016));
     float panel=innerBox(p,vec2(.243,.345),vec2(.745,.752),vec2(.019));
-    a*=1.-opposite*panel*.713;
-    a*=1.-hitDesk*max(chairs,table)*.744;
+    a*=1.-opposite*panel*.364;
+    a*=1.-hitDesk*max(chairs,table)*.449;
  }else{
     // A passage seen at an angle. Tall doors replace the desk plane.
     float jamb=innerBox(vec2(fract(p.x*3.),p.y),vec2(.111,.003),vec2(.609,.71),vec2(.016));
@@ -222,6 +222,18 @@ vec3 riverOffice(vec3 a,vec3 p,vec3 n,vec3 v,float d,float seed,float h,vec3 lig
  if(d<174.&&facing>.12&&abs(n.y)<.372){
     vec3 interior=galleryInterior(v,n,bay,u+area,floorPitch,mullion,halfDay,lampUse*live,warmth,room);
     lit=mix(lit,interior*blinds,(1.-s01(89.,171.,d))*(1.-interp)*s01(.126,.53,facing));
+ }
+ // A closed shop shade sits behind the glass, so street and sky
+ // reflections survive. Dedicated walk-in frontages use real panes (35).
+ if(podium&&p.y<9.15){
+    float shutBy=1061.+138.*room;
+    float closed=max(1.-s01(349.,397.,local),s01(shutBy-13.,shutBy+5.,local));
+    float fabric=closed*s01(9.15,8.016,p.y);
+    float amount=.71+.245*floorMood;
+    float mask=fabric*s01(.98-amount,.98-amount+.029,f.y);
+    float seams=.061*cos(92.*f.y)*(1.-interp);
+    vec3 shadeCloth=mix(vec3(.243,.216,.179),vec3(.113,.146,.141),strip);
+    lit=mix(lit*(1.-.842*fabric),shadeCloth*(light*.284+.012+seams*.097),mask);
  }
  portal=portal*divider+lit+glow;
  vec3 frame=light*a*.681+.043*silver;

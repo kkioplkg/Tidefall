@@ -104,7 +104,7 @@ function begin(){
     if(m.id==='iris')intro('沿拱廊往前，旧书店在左，花店在右。',5300);
     if(m.id==='sonnet')intro('按 E 翻阅桌上的书。右前方还有一本金塔立体书。',5700);
     if(m.id==='clock')intro('池内的小球每天走一圈。铜线标出今天的日出和日落。',6060);
-    if(m.id==='pier')intro('BRIO 面包亭在河边。走近可以和店主聊几句。',5660);
+    if(m.id==='pier')intro('BRIO 在河边，每天早六点出炉，下午三点收摊。',5660);
     if(m.id==='plaza')intro('从前方的南门进，观光梯就在门厅尽头。',5680);
     if(m.id==='glass')intro('转身经过星仪，换乘电梯前往露天星台。',5530);
     if(reachStudy&&m.id==='cape')intro('向前下坡到浅滩，往左沿小径去长风岬。按 M 选目的地，可以一路走回旧港。',7500);

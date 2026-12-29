@@ -10,9 +10,9 @@ import {lathe,ellipsoid,arcBoard} from '../highline/detail.js';
 import {word} from '../highline/garden/sign.js';
 import {road as Y,iris,meridian as M,link} from './layout.js';
 import {ease} from './weather.js';
+import {business,neighbour,within} from './streetkit.js';
 const {sin,cos,PI,max,min,sqrt,hypot,floor,round,abs}=Math,TAU=2*PI;
 const ink=0x263132,oak=0x82502f,slat=0xae7443,ivory=0xecdbba,antique=0xb08d53,scarlet=0x9f3a2a,green=0x23534a,steel=0x3c5557;
-const sunny=linear(0xffcd7f,1.541),bell=linear(0xffd291,1.056);
 const field=(F,x,z,t=0)=>frame(...F.at(x,z),F.a+t);
 const palette=[0xb54c34,0xbf7740,0x2c6356,0x92772e,0x436e63,0x466273,0xac523f,0x405565];
 export function localBody(p,root,light=.16){
@@ -152,6 +152,7 @@ const local=(p,g,d,G)=>{
  const {x,z}=G,E=Y+.051;
  const box=(u,y,v,w,h,l,c,t=0)=>G.box(g,u,Y+y,v,w,h,l,c,t);
  // A compact outdoor bakery window on the river side of the lane.
+ const hours=[6,15],bakes=Array.from({length:4},(_,i)=>new Draw('BRIO · batch '+i));
  box(0,.039,-.242,3.914,.093,3.06,0x665240,wood);
  box(0,1.442,-1.279,3.752,2.716,.144,green,27);
  box(0,.471,.622,2.264,.937,.846,0x69412c,wood);
@@ -169,13 +170,10 @@ const local=(p,g,d,G)=>{
     box(c*1.851,1.413,-.091,.183,.093,2.399,antique,bronze);
     d.truss(G.p(c*1.882,Y+2.212,1.053),G.p(c*1.882,Y+2.481,1.713),.041,.046,ink,49);
     box(c*1.295,2.126,1.014,.069,.383,.076,oak,wood);
-    g.stick(...G.p(c*1.295,Y+1.948,.995),.147,.166,sunny,glow,9,.072);
-    p.streetLights.push([...G.p(c*1.206,Y+1.732,1.043),0xffc27a,3.712,2.731,1,.057]);
-    for(let j=0;j<6;j++){
-       const u=c*(1.275+.177*(j%3)),v=.594+floor(j/3)*.188;
-       g.stick(...G.p(u,Y+1.066,v),.194,.067,0x9d7852,4,9,.064);
-       g.stick(...G.p(u,Y+1.258,v),.027,.072,antique,bronze,10)
-    }
+    g.stick(...G.p(c*1.295,Y+1.948,.995),.147,.166,antique,bronze,9,.072);
+    const always=c===1;
+    g.box(...G.p(c*1.295,Y+1.947,.995),.2,.035,.193,linear(0xffd498,always?.491:.793),60,G.a,always?1:business(hours));
+    p.streetLights.push([...G.p(c*1.206,Y+1.732,1.043),0xffc27a,always?2.923:3.712,always?1.631:2.731,1,0,always?-1:-business(hours)]);
  }
  for(let j=0;j<3;j++){
     const h=1.15+j*.394;
@@ -183,8 +181,9 @@ const local=(p,g,d,G)=>{
     for(let k=-7;k<=7;k++){
        const c=k%3?0xab6741:0xedaf59,m=k%4===0;
        const pos=G.p(k*.214,Y+h+.036,-1.069);
-       g.stick(...pos,m?.212:.112,.087,c,wood,7,.071);
-       ellipsoid(d,...G.p(k*.214,Y+h+(m?.24:.155),-1.069),.08,.066,c,wood,8,4)
+       const goods=bakes[(k+7+j*3)%4];
+       goods.stick(...pos,m?.212:.112,.087,c,wood,7,.071);
+       ellipsoid(goods,...G.p(k*.214,Y+h+(m?.24:.155),-1.069),.08,.066,c,wood,8,4)
     }
  }
  box(0,2.63,-.015,3.913,.296,2.993,green,27);
@@ -199,15 +198,55 @@ const local=(p,g,d,G)=>{
  H.box(g,0,Y+2.648,.006,3.717,.536,.071,green,27);
  H.box(d,0,Y+2.868,.071,3.676,.018,.019,antique,bronze);
  H.box(d,0,Y+2.43,.071,3.676,.018,.019,antique,bronze);
- word(d,H,0,Y+2.514,.057,'B R I O',.253,{space:12,face:bell,depth:.041,maxWidth:2.857});
- word(d,G,0,Y+.357,1.099,'OVEN  07',.141,{face:ivory,depth:.021});
+ word(d,H,0,Y+2.514,.057,'B R I O',.253,{space:12,face:ivory,mat:wood,depth:.041,maxWidth:2.857});
+ word(d,G,0,Y+.357,1.099,'OVEN  07',.141,{face:ivory,depth:.021,mat:wood});
  p.props.push({x,z,w:3.941,d:2.928,a:G.a,label:'面包亭'});
  p.gardens.take(x,z,2.87);
- p.stories.push({x:G.at(0,1.66)[0],z:G.at(0,1.66)[1],r:2.936,label:'问问今天烤的什么',id:'brio',visit:(k,tell)=>{
+ // Separate the loaves from the counter and fixed woodwork. Clock jumps
+ // select a shelf state directly, including opening the following morning.
+ const goods=bakes.map((draw,i)=>p.add(draw,{role:'brio-stock',cut:78,layer:false}));
+ const closed=new Draw('BRIO · see you tomorrow');
+ G.box(closed,0,Y+1.284,1.044,1.138,.511,.082,slat,wood);
+ G.box(closed,0,Y+1.284,1.097,1.069,.445,.042,green,27);
+ for(const [msg,yy,size]of [['BACK AT SIX',1.337,.08],['06   -   15',1.151,.12]])
+    word(closed,G,0,Y+yy,1.127,msg,size,{maxWidth:.915,face:ivory,depth:.016,mat:wood});
+ const board=p.add(closed,{role:'brio-board',cut:71,layer:false});
+ // Leave the butter box on the counter. The west bank is only a
+ // morning's delivery away. The lidded basket goes to the next service.
+ function carton(u,v){
+    G.box(d,u,Y+1.203,v,.628,.273,.416,oak,wood);
+    for(let y of [1.107,1.277])G.box(d,u,Y+y,v,.665,.123,.447,0xb8894e,wood);
+    for(let s of [-1,1])G.box(d,u+.292*s,Y+1.201,v+.224,.047,.298,.049,oak,wood);
+    G.box(d,u,Y+1.231,v+.241,.483,.127,.018,ivory,wood);
+    word(d,G,u,Y+1.198,v+.259,'WEST FARM',.061,{maxWidth:.441,face:ink,depth:.008,mat:wood})
+ }
+ carton(-1.463,.916);
+ d.stick(...G.p(1.456,Y+1.058,.877),.162,.211,0x956332,wood,12,.272);
+ for(let j=0;j<5;j++)d.stick(...G.p(1.456,Y+1.077+j*.036,.877),.013,.219+j*.014,0xb78651,wood,12);
+ d.stick(...G.p(1.456,Y+1.221,.877),.048,.281,slat,wood,12,.182);
+ d.stick(...G.p(1.456,Y+1.267,.877),.048,.041,oak,wood,8);
+ const endAt=[533,662,781,900];
+ let serving=false;
+ const active=t=>within(t.m,hours);
+ const baker=session(p,makePatisserie,G,{y:E,offset:1.12,light:.32,present:active});
+ p.ticks.push(t=>{
+    serving=active(t);
+    goods.forEach((box,i)=>{box.visible=box.visible&&serving&&t.m<endAt[i]});
+    board.visible=board.visible&&!serving
+ });
+ p.brio={goods,board,baker:baker.root,open:active};
+ for(let [u,v,a,person,j]of [[-.34,2.212,3.121,'reader',0],[-1.025,2.89,2.481,'neighbour',1],[-1.784,3.371,2.206,'elder',2],[-1.963,3.973,3.008,'child',3]]){
+    neighbour({p,F:G,Y:E},u,v,a,person,{offset:1.04+2.039*j,fill:1.746,present:q=>q.m>=399+j*11&&q.m<588-j*14&&q.rain<.223})
+ }
+ p.stories.push({x:G.at(0,1.66)[0],z:G.at(0,1.66)[1],r:2.936,
+    get label(){return serving?'问问今天烤的什么':'看看 BRIO 的歇业牌'},id:'brio',visit:(k,tell)=>{
+    if(!serving){
+       tell('明早六点见。西岸农场的黄油箱旁边，有张字条写着“给明天留一筐”。',5570);
+       return
+    }
     k.brio=(k.brio||0)+1;
     tell(k.brio===1?'“这是旧港的第一种面包。以前黄油要等船来，现在用西岸农场的。趁热尝尝？”':'“上一炉是对岸学校订的。孩子们这星期学做果酱，约好拿一半来跟我换面包。”',6300)
  }});
- session(p,makePatisserie,G,{y:E,offset:1.12,light:.32})
 };
 
 

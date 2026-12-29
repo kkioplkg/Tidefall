@@ -236,6 +236,12 @@ void main(){
   }else if(m==22.||m==23.||m==33.){
      c=facade(a,N,V,d,P,seed,shade,sh,m);
   #endif
+  }else if(m==61.){
+     // Interior lime wash. Very little relief, no masonry, no rain film.
+     vec2 plane=vec2(P.x*.814+P.z*.524,P.y+.362*P.z);
+     float tint=riverNoise(plane*1.412)-.5;
+     float sand=riverNoise(plane*19.73)-.5;
+     c=a*(shade*.842+ambient*.123)*(.976+.038*tint+.019*sand);
   }else if(m==60.){
      float lit=openShop(seed);
      c=a*(.014+.186*shade+lit*(.374+1.421*lamps));
@@ -568,7 +574,7 @@ void main(){
      }
   }
   if(m!=2.&&m!=29.&&m!=6.&&m!=20.){
-     float polish=m==1.||m==3.||m==13.?.761:m==24.?.033+.511*wet:m==17.?.021:.112;
+     float polish=m==61.?.019:m==1.||m==3.||m==13.?.761:m==24.?.033+.511*wet:m==17.?.021:.112;
      c+=neighbourhood(P,N,V,d,a,polish);
   }
   if(P.y>${(towerDatum.lounge-.86).toFixed(2)}&&P.y<${(towerDatum.roof-.34).toFixed(2)}&&abs(P.x+350.)<32.&&abs(P.z+1180.)<32.&&m!=35.){

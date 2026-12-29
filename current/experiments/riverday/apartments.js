@@ -11,7 +11,9 @@ float homeLife(float rank){
 }
 float roomRect(vec2 p,vec2 centre,vec2 radius,float aa){
  vec2 gap=abs(p-centre)-radius;
- return 1.-smoothstep(-aa,aa,max(gap.x,gap.y));
+ float rad=min(.019,.47*min(radius.x,radius.y));
+ float sd=length(max(gap+rad,0.))+min(0.,max(gap.x,gap.y)+rad)-rad;
+ return 1.-smoothstep(-aa,aa,sd);
 }
 vec3 townRoom(vec2 uv,vec3 v,vec3 n,float key,float d){
  float addr=floor(key+.43);
@@ -23,7 +25,7 @@ vec3 townRoom(vec2 uv,vec3 v,vec3 n,float key,float d){
  float power=hour*(.002+.637*lamps)*(.689+.501*k);
  vec3 warmLight=mix(vec3(1.,.463,.169),vec3(1.,.752,.443),fract(rank*.427));
  vec2 p=clamp(uv,0.,1.);
- float aa=clamp(.00074*d,.007,.174);
+ float aa=clamp(.00082*d+.018,.023,.183);
  float fall=smoothstep(84.,207.,d);
  float lit=power*(.384+.504*k);
  vec3 distant=warmLight*lit+vec3(.028,.023,.02)*(.089+halfDay);
@@ -46,8 +48,11 @@ vec3 townRoom(vec2 uv,vec3 v,vec3 n,float key,float d){
  float art=roomRect(at,vec2(.522,.592),vec2(.173,.117),aa);
  float books=roomRect(at,vec2(.255,.429),vec2(.206,.361),aa);
  vec3 wall=mix(vec3(.393,.337,.273),vec3(.213,.297,.276),k*.794);
- wall*=.79+.369*at.y-.323*rail;
- wall=mix(wall,vec3(.049,.036,.026)+vec3(.031,.074,.086)*art,frame);
+ wall*=.84+.261*at.y-.224*rail;
+ // A framed print with a sinusoidal skyline broken up by the glass.
+ float paint=1.-smoothstep(.5,.557,at.y+.037*sin(at.x*23.+k*19.));
+ vec3 printColour=mix(vec3(.259,.273,.269),vec3(.139,.188,.179),paint);
+ wall=mix(wall,mix(vec3(.116,.092,.071),printColour,art),frame*.813);
  float nearZ=1.374+.19*k;
  vec2 nearP=(start+slope*nearZ)/span;
  vec2 mid=(start+slope*2.32)/span;
@@ -59,14 +64,16 @@ vec3 townRoom(vec2 uv,vec3 v,vec3 n,float key,float d){
    silhouette=max(midHit*roomRect(mid,vec2(.505,.158),vec2(.351,.149),aa),nearHit*roomRect(nearP,vec2(.524,.173),vec2(.196,.026),aa));
    wall=mix(wall,vec3(.11,.065,.036),roomRect(at,vec2(.19,.445),vec2(.023,.23),aa)*end);
  }else if(kind<1.5){ // high cupboards, hob, pendant over an island
-   float doors=roomRect(vec2(fract(at.x*5.),at.y),vec2(.5,.612),vec2(.473,.154),aa);
+   float doors=roomRect(vec2(fract(at.x*3.),at.y),vec2(.5,.612),vec2(.481,.154),aa+.019);
    wall=mix(wall,vec3(.128,.107,.077),max(doors,1.-smoothstep(.254,.273,at.y)));
    bright+=roomRect(at,vec2(.557,.432),vec2(.32,.009),aa)*.527;
    silhouette=midHit*roomRect(mid,vec2(.513,.135),vec2(.376,.144),aa);
  }else if(kind<2.5){ // books and a writing desk
-   float stripes=step(.19,fract(at.y*7.32))*(.629+.273*sin(floor(at.x*27.)*13.91));
-   wall*=1.-books*(.925-.331*stripes);
+   float spines=.587+.137*sin(at.x*63.+3.12*sin(at.y*4.1));
+   float stripes=smoothstep(.061,.463,abs(fract(at.y*7.32)-.5));
+   wall*=1.-books*(.438+.119*stripes-.18*spines);
    float table=roomRect(nearP,vec2(.438,.258),vec2(.319,.024),aa);
+   table+=.754*roomRect(nearP,vec2(.246,.325),vec2(.012,.064),aa);
    float chair=roomRect(nearP,vec2(.631,.231),vec2(.095,.119),aa);
    silhouette=nearHit*max(table,chair);
    bright+=nearHit*roomRect(nearP,vec2(.245,.408),vec2(.065,.045),aa);
@@ -80,16 +87,18 @@ vec3 townRoom(vec2 uv,vec3 v,vec3 n,float key,float d){
  float shade=roomRect(nearP,vec2(.419+.188*k,.754),vec2(.084,.044),aa)*nearHit;
  float cable=roomRect(nearP,vec2(.419+.188*k,.894),vec2(.004,.123),aa)*nearHit;
  float glow=1.-smoothstep(.06,.61,distance(nearP,vec2(.419+.188*k,.746)));
- wall*=1.-.774*max(silhouette,cable);
- vec3 room=wall*(.035+.334*halfDay)+warmLight*power*(wall*(.986+.684*glow)+vec3(.823*shade+.491*bright));
+ float spanEdge=min(min(at.x,1.-at.x),min(at.y,1.-at.y));
+ wall*=.817+.183*smoothstep(.01,.21,spanEdge);
+ wall=mix(wall,vec3(.109,.085,.071)+.034*k,.634*max(silhouette,cable));
+ vec3 room=wall*(.035+.334*halfDay)+warmLight*power*(wall*(.916+.706*glow)+vec3(.443*shade+.282*bright+.076*glow));
  // The near fabric is attached to the reveal. It moves very little
  // against the glass, even when the furniture slips out of sight.
  vec2 gauze=p+slope*.048;
- float folds=.698+.154*cos(gauze.x*49.)+.074*cos(gauze.x*26.+.448);
- float fringe=kind==4.?.035:.223+.221*k;
+ float folds=.713+.098*cos(gauze.x*49.)+.076*cos(gauze.x*26.+.448);
+ float fringe=kind==4.?.058:.181+.189*k;
  float curtain=smoothstep(fringe-aa,fringe+aa,abs(gauze.x-.5));
  vec3 drape=vec3(.774,.619,.459)*(.026+.137*halfDay)+warmLight*power*.73;
- room=mix(room,drape*folds,curtain*.944);
+ room=mix(room,drape*folds,curtain*.794);
  if(kind==5.){
     float slat=smoothstep(.48-aa,.48+aa,gauze.y)*(.715+.192*cos(gauze.y*86.));
     room=mix(room,drape*.381,slat);

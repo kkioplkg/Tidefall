@@ -4,7 +4,7 @@ import {frame,ring,tube,oval,band} from '../highline/detail.js';
 import {colours as C,pave,skin,rect,block} from '../highline/garden/base.js';
 import {chord} from './layout.js';
 export {Draw,C,frame,linear,rng,ring,tube,oval,band,bronze,brick,wood,slate,porcelain,glow,plant,cloth,shingle,pane,glass,satin,pave,skin,rect,block,chord};
-export const office=22,gold=23,street=24,lime=25,titan=26,timber=27,grass=28,beacon=29,silk=30,siding=31,shop=32,loft=33;
+export const office=22,gold=23,street=24,lime=25,titan=26,timber=27,grass=28,beacon=29,silk=30,siding=31,shop=32,loft=33,gypsum=61;
 const {PI,sin,cos,min,max,abs,hypot,atan2}=Math;
 export function sides(P){
  return P.map((p,i)=>[p,P[(i+1)%P.length],i])
