@@ -7,6 +7,7 @@ import {blade,doorway} from './frontage.js';
 import {bench,trough,bicycle,fitting,treeGrate,streetLamp} from './belongings.js';
 import {origin,stonePost,throughDoor,copperHall} from './civic-base.js';
 import {bayWidth as W,face,eastBays,endShops,lining} from './east-plan.js';
+import {eastReturn} from './east-return.js';
 import {tenancy} from './east-life.js';
 const {PI,sin,cos,hypot,atan2}=Math;
 const stone=0xc5b195,teak=0x845b3a,verde=0x304945,coal=0x323234,day=[0,24];
@@ -102,6 +103,30 @@ function bay(q,bay,w=W){
  light(.607,2.931,-1.086,4.379,4.187,use==='clinic'?0xe3f3fd:0xffd793,hours,true);
  if(open)light(-1.809,2.671,-1.636,2.636,3.246,0xffcc8f,hours,true);
  tenancy(q,bay)
+}
+
+// Beyond the opaque back of the east suites, the podium completely
+// hides the arcade from some points. Project each batch's AABB onto
+// a rectangle INSIDE the solid plinth. If even one of the eight corners
+// peeks around a chamfer or over the roof, render the whole batch.
+function streetBehind(p,start){
+ const plane=origin.x+68;
+ const fixed=p.lod.slice(start).filter(({o,b})=>b.min.x>plane&&o.parent===p.scene);
+ function screened(c,b){
+    for(let edge of [b.min,b.max]){
+       const t=(plane-c.x)/(edge.x-c.x);
+       const v=c.z-origin.z;
+       if(v+(b.min.z-c.z)*t< -56.9||v+(b.max.z-c.z)*t>56.9)return false;
+       if(c.y+(b.min.y-c.y)*t<2.995||c.y+(b.max.y-c.y)*t>38.1)return false
+    }
+    return true
+ }
+ p.ticks.push(()=>{
+    const c=p.camera.position;
+    if(c.x>=plane)return;
+    // pool.tick has already restored distance visibility for this frame.
+    for(const {o,b} of fixed)if(o.visible&&screened(c,b))o.visible=false
+ })
 }
 
 function faceWalk(p){
@@ -214,9 +239,10 @@ function mailPassage(p){
 // Offset benches and small hornbeams make the service pavement legible.
 // Keep the 2 m route next to the shop doors and the crosswalk clear.
 export function eastGarden(p){
+ eastReturn(p);
  const set=building(p,origin,'east-trees','city',copperHall);
  const q=part(set,face,0,PI/2);
- for(const [i,[s,z]] of [[-42.6,10.8],[-29.7,10.7],[-16.749,9.93],[-7.873,9.74],[5.669,9.57],[17.06,9.101],[27.336,8.947],[39.31,8.725]].entries()){
+ for(const [i,[s,z]] of [[-42.6,10.8],[-29.7,10.7],[-20.429,9.93],[-7.873,9.74],[5.669,9.57],[17.06,9.101],[27.336,8.947],[39.31,8.725]].entries()){
     const a=q.sub(s,z,PI);
     const {x,z:v}=a.F;
     treeGrate(a,.907);
@@ -239,7 +265,9 @@ export function eastGarden(p){
  set.finish(219)
 }
 export function eastWalk(p){
+ const start=p.lod.length;
  faceWalk(p);
+ streetBehind(p,start);
  for(const south of [true,false])corner(p,south);
  mailPassage(p)
 }

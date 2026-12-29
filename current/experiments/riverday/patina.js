@@ -108,7 +108,15 @@ vec3 facadeMetal(vec3 a,vec3 p,vec3 n,vec3 v,float dist,float seed,float h,vec3 
     c+=lamps*green*(vec3(.019,.011,.004)+a*.077)*(.387+f)*k;
     if(h==50.)c*=.294;
  }else{
-    c+=a*vec3(.281,.193,.102)*lamps*exp(-max(0.,p.y-18.)/61.);
+    // MERIDIAN's metal surrounds reflect the street uplight, not an
+    // orange wall wash. Fade the plinth above the 6 m eave. Leave
+    // the high tower, neighbours and the far river view independent.
+    vec2 delta=abs(p.xz-vec2(-350.,-1180.));
+    float nearWing=(1.-s01(79.,81.7,delta.x))*(1.-s01(64.,65.8,delta.y))
+       *(1.-s01(43.,46.5,p.y))*(1.-s01(291.,616.,dist));
+    vec3 warm=vec3(.281,.193,.102)*exp(-max(0.,p.y-18.)/61.);
+    vec3 low=vec3(.174,.119,.063)*exp(-max(0.,p.y-9.24)/5.94)+vec3(.018,.023,.036);
+    c+=a*mix(warm,low,nearWing)*lamps;
  }
  return c;
 }
@@ -234,6 +242,18 @@ vec3 riverOffice(vec3 a,vec3 p,vec3 n,vec3 v,float d,float seed,float h,vec3 lig
     float seams=.061*cos(92.*f.y)*(1.-interp);
     vec3 shadeCloth=mix(vec3(.243,.216,.179),vec3(.113,.146,.141),strip);
     lit=mix(lit*(1.-.842*fabric),shadeCloth*(light*.284+.012+seams*.097),mask);
+ }
+ // Private street entrances opposite East Walk. The mezzanine shares
+ // the household's warm blinds. Preserve sky and sun in the glass.
+ if(podium && p.x> -274. && p.x< -231. && p.z> -1253. && p.z< -1121.){
+    float family=h1(vec2(floor(ij.x/2.),u+ij.y));
+    float reading=s01(.18,.73,family);
+    float screen=1.-s01(.29+.59*family,.34+.59*family,f.y);
+    vec3 innerLight=lit*vec3(.815,.502,.237)*(.17+.463*reading);
+    lit=mix(lit,innerLight,s01(7.82,8.62,p.y));
+    float pleat=.902+.071*sin(f.x*29.6)+.032*cos(f.x*112.);
+    lit+=vec3(.231,.177,.113)*(light+.009)*(.149+.831*family)*screen*pleat;
+    portal*=.669+.227*reading;
  }
  portal=portal*divider+lit+glow;
  vec3 frame=light*a*.681+.043*silver;

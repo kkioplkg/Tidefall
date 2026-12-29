@@ -10,7 +10,7 @@
 
 ## 新城
 
-[雨后的人行道](WO-02/sapphire-wet.jpg) → [街角咖啡馆](WO-02/sapphire-cafe-blue.jpg) → [研究所](WO-02/sapphire-door-blue.jpg) → [金塔前庭](WO-03/plaza-blue.jpg)
+[雨后的人行道](WO-02/sapphire-wet.jpg) → [街角咖啡馆](WO-02/sapphire-cafe-blue.jpg) → [研究所](WO-02/sapphire-door-blue.jpg) → [金塔前庭](WO-06b/plaza-blue.jpg)
 
 ![咖啡馆的转角](WO-02/sapphire-cafe-blue.jpg)
 
@@ -20,7 +20,7 @@
 
 ## 雨后进金塔
 
-[南门](WO-05/door-blue.jpg) → [大厅](WO-05/lobby-fair.jpg) → [接待桌](WO-05/meridian-bell-blue.jpg) → [旧锚](WO-05/meridian-anchor-blue.jpg) → [信箱厅](WO-05/meridian-post-blue.jpg) · [复核记录](WO-05/notes.md)
+[南门](WO-06b/steps-sign-blue.jpg) → [大厅](WO-05/lobby-fair.jpg) → [接待桌](WO-05/meridian-bell-blue.jpg) → [旧锚](WO-05/meridian-anchor-blue.jpg) → [信箱厅](WO-05/meridian-post-blue.jpg) · [复核记录](WO-05/notes.md)
 
 ![钟下的电梯](WO-05/lobby-blue.jpg)
 
@@ -33,6 +33,10 @@
 [信箱出来](WO-06/east-arcade-rain.jpg) → [檐下](WO-06/east-length-blue.jpg) → [Opal](WO-06/east-opal-blue.jpg) → [花筒](WO-06/east-vale-blue.jpg) → [托儿所](WO-06/east-small-fair.jpg) · [逐门测试](WO-06/notes.md)
 
 ![东廊亮灯](WO-06/east-opal-blue.jpg)
+
+## 等人回家
+
+[门楣的外灯](WO-06b/steps-sign-blue.jpg) · [对街的 24 号](WO-06b/courtyard-24-blue.jpg) · [北端的 16 号](WO-06b/courtyard-16-blue.jpg) · [对图与步行验证](WO-06b/notes.md)
 
 ## 施工与复核
 

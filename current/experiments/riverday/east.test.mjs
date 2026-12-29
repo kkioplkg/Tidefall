@@ -61,6 +61,17 @@ try{
        }
     }
     dry(78.997,-49.99);dry(77.274,-52.827);dry(71.095,-58.719);dry(65.023,-64.198);
+    // Between the two rows of doorsteps a clear route stays outside
+    // the benches and the cafe seats. Both private vestibules stop feet.
+    start(-267.331,-1133.528);
+    const gates=g.props.filter(o=>o.label?.startsWith('楼宇门禁')).sort((a,b)=>b.z-a.z);
+    check(gates.length===2,'missing residence');
+    for(const o of gates){
+       check(!ground.probe(o.x,o.z,'street',3.31),'locked door open');
+       const x=o.x+1.933*Math.sin(o.a),z=o.z+1.933*Math.cos(o.a);
+       walk(-267.331,z);walk(x,z);walk(-267.331,z)
+    }
+    walk(-267.331,-1225);
     const blocked=[];
     for(const [i] of doors){
        const v=-(i-7.5)*W;

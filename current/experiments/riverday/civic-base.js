@@ -4,6 +4,7 @@ import {frame,wood,bronze,slate,lime,cloth,porcelain,linear} from './mesh.js';
 import {meridian as M,road} from './layout.js';
 import {podium} from './meridian.js';
 import {building,part,brass,ink,paper,oak,neighbour} from './streetkit.js';
+import {southFrieze} from './civic-frieze.js';
 import {doorway} from './frontage.js';
 const {cos,sin,PI,atan2,hypot,max,round}=Math;
 const limestone=0xcab799,pearl=0xe4d6bc,brushed=0xb58b56,iron=0x47433e;
@@ -101,6 +102,7 @@ function lantern(q,y){
 export function southDoors(q){
  // Three pedestrian double doors are set into the larger civic opening.
  // The compass pavement and the true lift share the central sightline.
+ southFrieze(q);
  const open=q.sub(0,87.135);
  for(let i of [-1,0,1]){
     const a=open.sub(i*3,0);
@@ -121,7 +123,7 @@ export function southDoors(q){
  open.box(0,5.224,.051,9.416,1.163,.487,green,49);
  open.trim(0,5.224,.283,8.951,.964,.086,brushed,bronze);
  open.trim(0,5.224,.342,8.878,.899,.081,0x3e3834,49);
- open.type(0,5.033,.403,'MERIDIAN',.35,5.56,{space:58,lit:true,color:0xffe0ae});
+ open.type(0,5.033,.403,'SOUTH  HALL',.35,5.56,{space:58,lit:true,color:0xffe0ae});
  for(let s of [-1,1]){
     open.trim(3.28*s,5.203,.406,1.452,.028,.038,brass,bronze);
     open.trim(3.28*s,5.306,.406,1.016,.024,.037,brass,bronze);
