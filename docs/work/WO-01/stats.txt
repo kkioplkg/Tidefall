@@ -1,0 +1,12 @@
+bridge=blue 分钟 1169 绘制 670 三角面 6.40M
+lake-pier=fair 分钟 2174 绘制 845 三角面 8.19M
+south-window=fair 分钟 2174 绘制 279 三角面 3.98M
+north-window=fair 分钟 2174 绘制 404 三角面 5.96M
+meadow-back=gold 分钟 1116 绘制 736 三角面 6.38M
+sample-quay=fair 分钟 2174 绘制 781 三角面 5.72M
+sample-quay=blue 分钟 1169 绘制 566 三角面 3.60M
+sample-city=fair 分钟 2174 绘制 751 三角面 5.40M
+sample-city=blue 分钟 1169 绘制 544 三角面 3.41M
+sample-near=fair 分钟 2174 绘制 573 三角面 4.17M
+sample-near=blue 分钟 1169 绘制 444 三角面 2.85M
+sample-near=1380 分钟 1380 绘制 292 三角面 2.00M

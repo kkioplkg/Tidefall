@@ -135,6 +135,9 @@ function party(p){
        residents.push({person,spot:key})
     }
  }
+ // A shop can contribute a few timed encounters without owning a
+ // permanent character rig. Only nearby, on-duty people enter the pool.
+ for(const role of p.neighbours||[])(role.spot?residents:jobs).push(role);
  return {jobs,residents,pool,nearby}
 }
 export function visitors(p){
@@ -156,7 +159,7 @@ export function visitors(p){
  const show=(visitor,o,q,t,room,d)=>{
     const {actor,root,bodies,far,shade,shadeFloor}=visitor;
     root.visible=true;
-    const detail=d<(room?36:21)**2;
+    const detail=d<(o.job.range??(room?36:21))**2;
     root.position.set(o.x,o.y,o.z);root.rotation.y=o.yaw;
     shadeFloor.visible=d<48**2;
     shadeFloor.position.set(o.x,o.y+.008,o.z);
@@ -165,11 +168,11 @@ export function visitors(p){
     if(abs(visitor.last-t)>(detail?.008:d>63**2?.099:.047)||visitor.job!==o.job||visitor.detail!==detail){
        shade(q);
        if(room){
-          o.look=(o.job.person==='elder'?.956:-.956)*(.064+.936*ease(.12,.71,sin(t*.612+.295)));
+          o.look=(o.job.focus??(o.job.person==='elder'?.956:-.956))*(.064+.936*ease(.12,.71,sin(t*.612+.295)));
           // Warm light from the boat vitrine.
-          for(let m of bodies)m.material.userData.linnFill?.value.multiplyScalar(2.078)
+          for(let m of bodies)m.material.userData.linnFill?.value.multiplyScalar(o.job.fill??2.078)
        }
-       actor.tick(room?t+3.42:t+o.job.offset,o);
+       actor.tick(room?t+(o.job.offset??3.42):t+o.job.offset,o);
        visitor.last=t;visitor.job=o.job;visitor.detail=detail;
     }
     visitor.shadow.place(q,o.y,!!o.job.height,room);
@@ -182,9 +185,9 @@ export function visitors(p){
           const d=(o.x-eye.x)**2+(o.y-eye.y)**2+(o.z-eye.z)**2;
           if(d<(room?59:131)**2)nearby.push({job,d,o:{...o,job},room})
        };
-       for(let k of residents)consider(k.spot,k,true);
+       for(let k of residents)if(!k.present||k.present(q))consider(k.spot,k,true);
        if(q.m>292&&q.m<1419)for(let [i,k]of jobs.entries()){
-          if((q.rain>.065||q.m<373||q.m>1357)&&i%4!==1)continue;
+          if(k.present?!k.present(q):(q.rain>.065||q.m<373||q.m>1357)&&i%4!==1)continue;
           consider(promenadePosition(k,t),k)
        }
     }

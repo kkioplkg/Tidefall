@@ -13,6 +13,17 @@ const shore={x:lookout.x-24,z:lookout.z-24,w:coastW,h:coastH,i:oldW};
 export const streetIllumination=`
 uniform sampler2D places;
 uniform sampler2D bulbs;
+// Hours travel with each shop light in the existing texture's spare channel.
+// Both the lampshade and reflected pool follow the same clock after a jump.
+float openShop(float packedHours){
+ if(packedHours<2.)return 1.;
+ float slot=floor(packedHours+.5);
+ float start=floor(slot/300.)*5.;
+ float end=mod(slot,300.)*5.;
+ float elapsed=mod(timeLocal-start,1440.);
+ float span=mod(end-start,1440.);
+ return .017+.983*smoothstep(0.,4.,elapsed)*(1.-smoothstep(span-4.,span,elapsed));
+}
 vec3 neighbourhood(vec3 x,vec3 n,vec3 v,float d,vec3 base,float shine){
  if(d>843.||x.y<-.2||x.y>52.)return vec3(0.);
  bool cape=x.z<-3000.;
@@ -41,7 +52,8 @@ vec3 neighbourhood(vec3 x,vec3 n,vec3 v,float d,vec3 base,float shine){
    float spec=pow(sat(dot(reflect(-l,n),v)),mix(23.,70.,shine));
    vec3 c=watts.rgb*sq(u)/(.836+len2);
    float intensity=r.w<0.?(.26+.73*lamps):(.009+.991*lamps);
-   sum+=intensity*c*(base*(light+.18)+shine*spec*(.68+wet*1.91));
+   if(watts.w>1.)intensity*=openShop(watts.w);
+    sum+=intensity*c*(base*(light+.18)+shine*spec*(.68+wet*1.91));
  }
  return sum*(1.-s01(500.,843.,d));
 }
@@ -111,7 +123,7 @@ export function lampsOn(p){
     const light=linear(color,(power||4.68)*(radius/4.35)**2);
     const left=max(0,floor((x-lowerX-rad)/TILE)),right=min(w-1,floor((x-lowerX+rad)/TILE));
     const top=max(0,floor((z-lowerZ-rad)/TILE)),bottom=min(h-1,floor((z-lowerZ+rad)/TILE));
-    body.set([x,y,z,(mode?-1:1)/(rad*rad),...light,1],i*8);
+    body.set([x,y,z,(mode?-1:1)/(rad*rad),...light,lights[i][8]??1],i*8);
     for(let u=left;u<=right;u++)for(let v=top;v<=bottom;v++){
        const base=(v*W+u+start)*K;
        const a=hypot((u+.5)*TILE+lowerX-x,(v+.5)*TILE+lowerZ-z);
