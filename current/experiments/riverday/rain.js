@@ -34,6 +34,10 @@ void main(){
     f*=step(box.y,box.x>8.?8.53:11.);
     f*=step(d.y,3.24+e+e*1.18*sqrt(max(0.,1.-a*a/(r*r))));
  }
+ // The bookseller's L-shaped arcade shelters the reader, including the
+ // return around the west wall. Above the eaves the rain is still visible.
+ if(d.x>66.57&&d.x<77.29&&d.z>22.79&&d.z<38.91&&d.y<6.91)f=1.;
+ if(d.x>69.84&&d.x<77.29&&d.z>26.07&&d.z<38.91&&d.y<18.72)f=1.;
  if(d.y>grade)f=0.;
  float end=pos.y*(.072+.174*k+.033*shower.z);
  d+=vec3(-end*wind,end,-.026*end);
@@ -80,7 +84,7 @@ export function showers(g){
        uniforms.bearing.value.set(cos(F.a),sin(F.a));uniforms.grade.value=road+h
     }
     else if(hypot(x-O.x,z-O.z)<57){r.set(O.x,O.z,23.5,11);uniforms.grade.value=17.12;uniforms.bearing.value.set(cos(O.a),sin(O.a))}
-    else if(hypot(x-H.x,z-H.z)<43){r.set(H.x+1.51,H.z+6.66,13.87,6.69);uniforms.grade.value=24}
+    else if(hypot(x-H.x,z-H.z)<43){r.set(H.x+.96,H.z+6.66,14.967,6.69);uniforms.grade.value=24}
     else if(hypot(x-I.x,z-I.z)<52){r.set(I.x-4.101,I.z,13.708,19.49);uniforms.grade.value=17}
     else if(hypot(x-M.x,z-M.z)<119&&y<24){r.set(M.x,M.z+72.41,27.24,11.9);uniforms.grade.value=19}
     else if(hypot(x-M.x,z-M.z)<120){r.set(M.x,M.z,31.59,31.59);uniforms.grade.value=M.roof}

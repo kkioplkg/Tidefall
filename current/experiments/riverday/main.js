@@ -42,6 +42,7 @@ function begin(){
  const pinned=Number.parseInt(query.get('seed'),10);
  const seed=Number.isSafeInteger(pinned)?pinned:(saved?.seed??(still||!storeMode?331:Math.floor(1+Math.random()*2147483645)));
  const cal=calendar(seed),time=clock(arrival);
+ g.calendar=cal;g.clock=time;g.kept=who.kept;
  const zone=()=>area(p.x,p.z),sample=(v,t)=>cal.sample(t,area(v.x,v.z),drift(v.x,v.z));
  function draw(v,m,t=12,o={}){
     const q=sample(v,m);return model.paint(v,q,t,{flash:pulse(q,t),...o})

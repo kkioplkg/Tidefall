@@ -154,6 +154,7 @@ export function street(g){
     }
     const list=grid.get(address(floor(x/cell),floor(z/cell)));
     if(list)for(let [name,F] of list)if(F(x,z,r))return barrier(name);
+    if(!kind&&g.bookshop?.inside(x,z)){kind='books';y=road+.061}
     if(!kind&&x< -184&&z< -768)for(let hall of g.porticoes){
        if(abs(x-hall.F.x)+abs(z-hall.F.z)>38)continue;
        const [u,v]=hall.local(x,z);

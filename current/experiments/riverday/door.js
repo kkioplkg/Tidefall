@@ -96,7 +96,9 @@ export function homeGeometry(p){
     }
     cottage(g,frame(h.x+(a+b)/2,h.z,PI),w,depth,y1,3.486,2,skins[1],()=>.53,d)
  }
- apartments(-13.908,-6.578,Y,Y+15.477,12.639,0x996356);
+ // Foglight has a walkable ground floor and hollow side windows. Keep
+ // the original roof line, including dormers and its random sequence.
+ cottage(g,frame(h.x-10.243,h.z,PI),7.33,12.639,Y+15.477,3.486,2,skins[1],()=>.53,d);
  apartments(6.553,12.726,Y,Y+15.477,10.845,0xc2a07c);
  apartments(12.762,16.321,Y+4.27,Y+15.477,10.845,0xb88663);
  cottage(g,inv,12.914,10.894,cap,4.172,2,skins[0],()=>.527,d);
@@ -190,7 +192,9 @@ export function homeGeometry(p){
  }
  trim(4.777,v+.003,10.831,1.531,.031,.17,timber,wood);
  p.add(g,{role:'door'});p.add(d,{role:'stairs',cut:134,layer:false});
- place(p,F,-13.959,12.694,13.6,.01,'Willow',cap+4);
+ place(p,F,-6.578,12.694,13.6,.01,'Willow',cap+4);
+ place(p,F,-13.959,-6.578,13.6,9.094,'Willow · tea',cap+4);
+ place(p,F,-13.959,-6.578,9.094,.01,'Willow · upper',cap+4,Y+3.89);
  place(p,F,14.99,16.359,13.669,.001,'Willow',cap);
  place(p,F,12.606,15.104,13.79,13.487,'Willow',cap);
  

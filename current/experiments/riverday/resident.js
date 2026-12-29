@@ -131,7 +131,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        Object.assign(p,flight);flight=outing=null;mode='walk';stop();notice('已回到起飞的位置。');return
     }
     stand();
-    if(p.place==='home'||p.place==='portico'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'||abs(p.x-M.x)<27&&p.z<M.door&&p.z>M.door-26){
+    if(p.place==='home'||p.place==='portico'||p.place==='books'||p.place==='arcade'||p.place==='stairs'||p.level==='glass'||abs(p.x-M.x)<27&&p.z<M.door&&p.z>M.door-26){
        notice('走到室外，再放出飞行相机。');return
     }
     flight={...p};mode='air';stop();
@@ -197,7 +197,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(outing){outing.zoom=clamp(n,19,86)/across(outing.t).fov;return}
     if(!lift&&!warp){g.iris.book.release();p.fov=clamp(n,19,86)}}
  function jump(){
-    if(!walk()||hop>0||velocity||inHome()||p.place==='stairs')return;
+    if(!walk()||hop>0||velocity||inHome()||p.place==='books'||p.place==='stairs')return;
     velocity=3.979
  }
  function stopAt(){
@@ -260,12 +260,22 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     }
     let best=2.246,A=null;
     for(let s of g.sitting){
+       if((s.zone||p.place==='books')&&s.zone!==p.place)continue;
        const d=hypot(s.x-p.x,s.z-p.z,s.y-p.y);
        if(d<best){best=d;A=s}
     }
+    // In a furnished room the next seat can be behind the glass or
+    // across a counter. Prefer the nearest object on this side of the wall.
+    let near=null;
+    for(let item of g.stories||[]){
+       if(!item.local||abs(p.y-item.y)>1.61||item.zone&&item.zone!==p.place)continue;
+       const d=dist(p,item.x,item.z);
+       if(d<item.r&&d<best){best=d;near=item}
+    }
+    if(near)return option(typeof near.label==='function'?near.label(kept):near.label,()=>near.visit(kept,notice),near.id);
     if(A)return option(A.label,()=>sit(A),A.id);
     for(let item of g.stories||[]){
-       if(abs(p.y-(item.y??4.91))<2.31&&dist(p,item.x,item.z)<item.r)return option(item.label,()=>item.visit(kept,notice),item.id)
+       if(!item.local&&abs(p.y-(item.y??4.91))<2.31&&dist(p,item.x,item.z)<item.r)return option(item.label,()=>item.visit(kept,notice),item.id)
     }
     return null
  }

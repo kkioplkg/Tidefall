@@ -61,7 +61,7 @@ function barRun(){
  turned(g,[[.021,.022],[.098,.023],[.164,.015],[.782,.012],[.914,.017],[1.004,.024]],6,blue);
  return g.geometry()
 }
-export function lamps(g,x,y,z,m=1,shade=0xffcd7c){
+export function lamps(g,x,y,z,m=1,shade=0xffcd7c,power=2.893){
  const U=(l,h,a,b,color,k=0,n=7)=>g.stick(x,y+l*m,z,(h-l)*m,a*m,color,k,n,b*m);
  U(-.029,.18,.176,.167,black);
  U(.17,.438,.145,.119,blue);
@@ -70,7 +70,7 @@ export function lamps(g,x,y,z,m=1,shade=0xffcd7c){
  U(2.972,3.1,.087,.079,blue);
  U(3.361,3.438,.096,.203,black);
  U(3.433,3.52,.23,.209,bronzed,bronze,6);
- U(3.508,3.989,.172,.244,linear(shade,2.893),glow,6);
+ U(3.508,3.989,.172,.244,linear(shade,power),glow,6);
  U(3.983,4.023,.309,.302,black);
  U(4.011,4.232,.296,.079,blue);
  U(4.223,4.39,.059,.014,bronzed,bronze);
@@ -102,8 +102,9 @@ export function railing(ctx){
        const u=i*run+origin,[x,z]=f.at(u),a=height(u);
        const old=iris?1:.751;
        if(lamp&&i%lamp===0&&!(iris&&abs(x)<6.35)){
-          lamps(posts,x,a,z,iris?1.026:1.036);
-          light.push([x,a+3.756,z,0xffc77b,6.447,6.401,0,.093])
+          const nearHomes=z>10&&z<88&&x>45&&x<66;
+          lamps(posts,x,a,z,iris?1.026:1.036,0xffcd7c,nearHomes?.818:2.893);
+          light.push([x,a+3.756,z,0xffc77b,nearHomes?5.486:6.447,nearHomes?3.441:6.401,0,nearHomes?.027:.093])
        }else if(iris&&abs(x)<2.79)put(0,x,a,z,f.a);else put(2,x,a,z,f.a,old);
        if(!i){prev=a;continue}
        const d=u-run;

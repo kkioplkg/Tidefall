@@ -88,7 +88,8 @@ export function part(set,u=0,v=0,angle=0,y=0){
  }
  function story(x,z,label,visit,r=1.89){
     const [i,j]=F.at(x,z);
-    p.stories.push({id:'street.'+set.tag+'.'+i.toFixed(2)+'.'+j.toFixed(2),label,x:i,z:j,r,visit})
+    const item={id:'street.'+set.tag+'.'+i.toFixed(2)+'.'+j.toFixed(2),label,x:i,z:j,y:Y+1.67,r,visit,local:true};
+    (p.stories??=[]).push(item);return item
  }
  const sub=(x,z,a=0,h=0)=>part({...set,F,Y},x,z,a,h);
  return {p,F,Y,K,shell,detail,tiny,glass,box,trim,bit,pt,post,line,pane,light,bulb,type,stop,sit,story,sub}

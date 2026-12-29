@@ -1,0 +1,17 @@
+bridge=blue 分钟 1169 绘制 679 三角面 6.47M
+home-gable=gold 分钟 1116 绘制 459 三角面 4.02M
+home-gable=blue 分钟 1169 绘制 437 三角面 3.81M
+lake-pier=fair 分钟 2174 绘制 845 三角面 8.18M
+south-window=fair 分钟 2174 绘制 283 三角面 3.98M
+north-window=fair 分钟 2174 绘制 404 三角面 5.97M
+meadow-back=gold 分钟 1116 绘制 736 三角面 6.38M
+home-gable=fair 分钟 2174 绘制 439 三角面 3.86M
+willow-back=blue 分钟 1169 绘制 430 三角面 4.82M
+willow-tea=blue 分钟 1169 绘制 294 三角面 2.81M
+willow-tea=fair 分钟 2174 绘制 433 三角面 3.52M
+foglight-entry=blue 分钟 1169 绘制 380 三角面 3.44M
+foglight-entry=fair 分钟 2174 绘制 384 三角面 3.49M
+foglight-room=fair 分钟 2174 绘制 240 三角面 3.07M
+foglight-room=blue 分钟 1169 绘制 373 三角面 3.67M
+foglight-desk=blue 分钟 1169 绘制 111 三角面 1.46M
+willow-step=blue 分钟 1169 绘制 215 三角面 2.28M

@@ -110,14 +110,51 @@ function foliage(p){
 function stock(mode,cheaper,grove=false){
  const tree=new Draw('Linden · limbs'),green=new Draw('Linden · crown');
  const draw=rng(47+mode*1341),r=rng(2413+mode*534),high=mode===1,broad=mode===0,tall=high?1.298:1.;
- function card(P,azimuth,elev,diam,v,m){
+ function card(P,azimuth,elev,diam,v,m,aspect=1){
     const u=cos(azimuth),w=sin(azimuth),a=cos(elev),b=sin(elev),R=diam*.5;
-    const c=(i,j)=>[P[0]+R*(i*u+j*b*w),P[1]+R*a*j,P[2]+R*(i*w-j*b*u)];
+    const c=(i,j)=>[P[0]+R*(i*u*aspect+j*b*w),P[1]+R*a*j,P[2]+R*(i*w*aspect-j*b*u)];
     const Np=green.n.length;
     green.polygon([c(-1,-1),c(1,-1),c(1,1),c(-1,1)],v,plant,m,[[0,0],[1,0],[1,1],[0,1]]);
     const q=[P[0]*.736+u*.861,P[1]-6.591*tall+.846+b*.931,P[2]*.74-w*.831];
     const n=max(.0001,hypot(...q));
     for(let j=Np;j<green.n.length;j++)green.n[j]=q[(j-Np)%3]/n;
+ }
+ if(mode===3){
+    // Pollarded willows. Trace the uprights out into low arches, then
+    // hang narrow sprays under each tip. The same foliage pass bends and
+    // lights them in the wind as the rest of the quay.
+    tree.pin([0,0,0],[.159,2.69,.142],.346,0x594a38,wood,9,.245);
+    for(let i=0;i<21;i++){
+       const a=i*2.399+.281*r(),t=i/20;
+       const radius=(3.6+.63*r())*(1-.658*t);
+       const H=5.47+t*3.291+.767*r();
+       const base=[.159,2.592,.142],mid=choose(base,radius*.485,1.491+t*2.43,a);
+       const tip=[radius*cos(a),H,radius*sin(a)];
+       if(!cheaper){
+          tree.pin(base,mid,.127,0x574638,wood,6,.083);
+          tree.pin(mid,tip,.086,0x60523e,wood,5,.034)
+       }
+       for(let j=0;j<7;j++){
+          const x=j/6,angle=a+1.74*(j%2?1:-1);
+          const fork=mid.map((v,k)=>v+(tip[k]-v)*(.31+.72*x));
+          const pos=choose(fork,.367+.777*r(),.513+.799*r(),angle);
+          if(!cheaper)tree.pin(fork,pos,.037,0x665440,wood,5,.008);
+          for(let u=0;u<(grove?1:cheaper?2:4);u++){
+             if(grove&&j%2===0)continue;
+             const size=grove?3.69:cheaper?2.49:1.9;
+             const tint=linear(0x6d873f,.53+.61*draw()+.24*t);
+             card(choose(pos,.683*draw(),draw()*.7-.484,draw()*TAU),draw()*TAU,2.21*draw()-.937,size,tint,.47+t*.33)
+          }
+          if(j<2||grove)continue;
+          const len=1.391+r()*2.042;
+          for(let k=0;k<(cheaper?1:4);k++){
+             const theta=a+(draw()-.5)*.97;
+             const hanging=choose(pos,.246+draw()*.733,-len*.436+(draw()-.5)*.43,theta);
+             card(hanging,theta+PI*.5,.097+.176*draw(),len*1.27,linear(0x7e9b49,.567+.573*draw()),.366+t*.32,cheaper?.349:.159)
+          }
+       }
+    }
+    return {tree:tree.geometry(),green:green.geometry()}
  }
  const trunk=[[0,0,0],[.052,.377,.093],[.056,2.105,-.061],[-.162,3.26,-.053],[.217,4.49,.098],[.237,6.635,.226],[-.364,8.593,.252],[.14,10.771,.074]];
  const radius=[.503,.353,.271,.254,.207,.14,.083,.019];
@@ -220,7 +257,7 @@ function treesInRange(p,data,materials){
        const o=new T.InstancedMesh(stock[type],leaf?materials.lit:p.wall,limit);
        o.instanceMatrix.setUsage(T.DynamicDrawUsage);
        if(color){o.setColorAt(0,tmp);o.instanceColor.setUsage(T.DynamicDrawUsage)}
-       o.name=['Linden','Lombardy','Hornbeam'][id]+' · '+dial+' '+type;
+       o.name=['Linden','Lombardy','Hornbeam','Willow'][id]+' · '+dial+' '+type;
        o.count=0;o.frustumCulled=false;
        o.castShadow=dial===0;o.receiveShadow=dial<2;
        if(leaf)o.customDepthMaterial=materials.shadow;
@@ -229,7 +266,7 @@ function treesInRange(p,data,materials){
     }
     return {limit,objects}
  }
- for(let id=0;id<3;id++){
+ for(let id=0;id<4;id++){
     const group=data.filter(v=>v.id===id),n=group.length;
     if(!n)continue;
     const levels=[batch(id,0,stock(id,false),min(n,137)),batch(id,1,stock(id,true),min(n,755)),batch(id,2,reachStudy?stock(id,true,true):distantStock(id),n)];
