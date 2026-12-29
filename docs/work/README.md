@@ -14,6 +14,10 @@
 
 ![咖啡馆的转角](WO-02/sapphire-cafe-blue.jpg)
 
+## 老街的窗
+
+[二楼的窗](WO-07/notes.md) · [亮灯前后的同一段街](WO-07/old-row-blue.jpg) · [深夜](WO-07/old-row-1380.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

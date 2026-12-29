@@ -2,6 +2,8 @@
 // shop into a destination pin, and never accept an arbitrary map position.
 import {aim} from './lens.js';
 export const strolls={
+ 'rosewater':['老街 · Rosewater',aim(99.67,4.91,-52.838,105.069,8.553,-48.091,63,0.623)],
+ 'pier-shop':['旧港码头的橱窗',aim(96,4.91,-56,106,5,-70,62,0.8)],
  'bridge-home':['桥上望柳岸',aim(30,4.91,3,75,7,26,62,.75)],
  'willow-shop':['柳岸版画室',aim(84.264,4.91,18.198,83.833,5.811,26.491,57,.659)],
  'willow-quay':['柳岸广场',aim(52,4.91,6,84,11,26,62,.8)],

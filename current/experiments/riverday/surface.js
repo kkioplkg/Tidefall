@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {meridian as towerDatum} from './layout.js';
 import {outerShadow} from './horizon.js';
+import {apartments} from './apartments.js';
 import {curtainWall} from './patina.js';
 import {streetIllumination} from './lamplight.js';
 import {atmosphere} from './light.js';
@@ -69,7 +70,7 @@ vec3 finishAir(vec3 color,float d,vec3 p,vec3 cam,vec3 v){
  return aerial(color,-v,d,.5*(p.y+cam.y));
 }
 `;
-const stem=attributes+atmosphere+surfaceLib+streetIllumination+outerShadow+curtainWall+`
+const stem=attributes+atmosphere+surfaceLib+streetIllumination+outerShadow+apartments+curtainWall+`
 #include <common>
 #include <packing>
 #include <shadowmap_pars_fragment>
@@ -94,10 +95,13 @@ vec3 facade(vec3 al,vec3 n,vec3 v,float d,vec3 p,float seed,vec3 diffuse,float s
   float k=h1(addr+seed);
   float section2=h1(floor(addr*vec2(.248,.323))+seed*3.17);
   float work=fract(seed*78.393);
+  // Quantise the household key before sampling a virtual room.
+  float rowKey=mod(floor(seed*23.+.49)+addr.x*599.+addr.y*309.,1024.);
   float live=.253+.211*section2+.128*work+.203*layer;
   float eve=1.-.22*s01(1244.,1366.,mod(timeLocal,1440.));
   eve*=mix(.52,1.,s01(292.,409.,mod(timeLocal,1440.))+.48*(1.-s01(1.,71.,mod(timeLocal,1440.))));
   float lit=s01(.835,.984,(.448*section+.312*k+.24*layer)+.48*live*eve);
+  if(small)lit=homeLife(rowKey);
   float frame=innerBox(f,lo-vec2(.018,.019),hi+vec2(.018,.016),aa);
   float reveal=clamp(frame-win,.0,1.);
   float louvre=innerBox(f,vec2(.0,.011),vec2(1.,.049),aa);
@@ -120,10 +124,23 @@ vec3 facade(vec3 al,vec3 n,vec3 v,float d,vec3 p,float seed,vec3 diffuse,float s
   float duct=.581+.217*section+.21*layer;
   float rooms=(.266+.514*section+.373*layer+slats+inside*1.4)*desk*duct;
   pane+=C*lit*(.016+.403*lamps)*max(.019,rooms)*(.336+k*k*.681);
+  // Light-weight distant blocks retain a shaded reveal at the sides and
+  // a pale sill. Only resolve the room while there is enough screen area.
+  if(d<155.&&win>.01){
+     vec2 slope=vec2(dot(v,cross(n,vec3(0.,1.,0.))),v.y)/max(dot(n,v),.16);
+     vec2 back=f-slope*.154/vec2(wide,yy);
+     float cut=innerBox(back,lo,hi,aa);
+     vec2 insideUV=(back-lo)/(hi-lo);
+     vec3 interior=small?townRoom(insideUV,v,n,1024.+1024.*mod(addr.x*5.+addr.y+floor(seed*.7+.33),6.)+rowKey,d):
+        galleryInterior(v,n,c,section*17.36,yy,wide,halfDay,lamps*lit,C,k);
+     vec3 glassLayer=interior+band*refl*.831+sunlight*pow(sat(dot(R,sunDir)),171.)*sh*.36;
+     pane=mix(pane,mix(al*diffuse*.372,glassLayer,cut),1.-s01(68.,155.,d));
+  }
   vec3 shell=diffuse*al*(.814+.206*section2)*(.84+.206*layer)*(1.-.65*louvre);
   shell=mix(shell,vec3(.021,.021,.027)*diffuse,reveal);
   float sill=s01(.094,.024,abs(f.y-.952));
   shell+=.361*diffuse*al*sill;
+  shell+=diffuse*al*innerBox(f,vec2(lo.x-.031,lo.y-.033),vec2(hi.x+.031,lo.y-.011),aa)*.54;
   float fade=s01(1200.,4261.,d);
   win=mix(win,(hi.x-lo.x)*(hi.y-lo.y),fade);
   vec3 aura=al*(.114+.854*s01(166.,8.,p.y))*lamps*(amber?.873:.32);
@@ -213,23 +230,9 @@ void main(){
      c+=sunlight*pow(sat(dot(R,sunDir)),97.)*.616;
   }else if(m==32.){
      vec2 p=fract(uv);
-     float k=h1(vec2(seed,seed+2.34));
-     vec3 r=skyDiffuse(R);
-     vec2 f=uv-vec2(dot(V,cross(vec3(0.,1.,0.),N)),V.y)*.271/max(.437,dot(N,V));
-     float curtain=s01(.23+.204*k,.375+.23*k,abs(p.x-.5));
-     float folds=sin(p.x*57.)*.086+.783;
-     float line=1.-smoothstep(.0,.029,abs(fract(f.x*2.4)-.437));
-     float shade=s01(.548,.033,distance(f,vec2(.438+k*.18,.596)));
-     float inside=(1.-curtain)*(.45+.72*shade-.286*line)+curtain*folds;
-     float blind=step(.74,h1(vec2(seed*71.,13.776)));
-     inside*=1.-.624*blind*s01(.341,.397,p.y);
-     float life=s01(.234,.382,k+.104*sin(timeLocal*.012+seed*37.));
-     vec3 lamp=mix(vec3(1.,.543,.198),vec3(1.,.827,.531),h1(vec2(seed*3.,67.114)));
-     vec3 room=.176*ambient*vec3(.703,.472,.365)*inside;
-     float turn=lamps*(.418+.71*h1(vec2(17.,seed*303.)));
-     room+=lamp*(turn+.024)*life*inside;
-     c=room+(.058+.424*fres)*r;
-     c+=sunlight*pow(sat(dot(R,sunDir)),203.)*sh;
+     vec3 interior=townRoom(p,V,N,seed,d);
+     c=interior+(.047+.413*fres)*skyDiffuse(R);
+     c+=sunlight*pow(sat(dot(R,sunDir)),203.)*sh*.683;
   }else if(m==22.||m==23.||m==33.){
      c=facade(a,N,V,d,P,seed,shade,sh,m);
   #endif

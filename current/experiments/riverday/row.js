@@ -3,7 +3,9 @@
 // reuse the roof and chimney grammar without duplicating the joinery.
 import {Draw,linear,frame,oct,rng,solid,edgeLoop,expand,belt,loft,shop,satin,bronze,glow,plant,timber,cloth,wood,shingle,slate,brick,lime,rect,mix,oct as octagon,glass,grass} from './mesh.js';
 import {arc,disk,bow,strand,irisMark} from '../highline/garden/mould.js';
-import {word} from '../highline/garden/sign.js';
+import {fitHome,counterCase} from './window-rooms.js';
+import {address,windowPlan} from './room-plan.js';
+import {business,part,skins as palette} from './streetkit.js';
 import {road,home,iris,banks} from './layout.js';
 const {PI,sin,cos,floor,round,hypot,min,max,abs}=Math;
 const coal=0x1f3134,lead=0x3c474c,stone=0xbcb09a,marble=0xdbcab1,ochre=0xbba67f,white=0xf2eadb,brass=0xbe955b,oak=0x714432;
@@ -18,7 +20,6 @@ const skins=[
  [0xb9785b,brick,0xf4d8b3,0x325b57,0x344939],
  [0xc8b998,lime,0xe6d2ad,0x364c54,0x5c2c28]
 ];
-const whiteLight=linear(0xffdda9,.987),warmLight=linear(0xffb862,1.773);
 const gum=0x263533;
 const groupAt=(F,u,v,a=0)=>frame(...F.at(u,v),F.a+a);
 export function place(p,F,l,r,f,b,label,height=180,floor=road-.6){
@@ -90,7 +91,13 @@ function windowBay(q,level,i,u,arch=false,rail=false){
  const center=y+1.653,h=rail?2.516:2.049,w=bw*(arch?.639:.563),l=u-w*.5,r=u+w*.5;
  const lo=y+(rail?.255:.699),hi=lo+h,yh=(lo+hi)/2;
  const hue=mix(frameCol,0x513628,.227);
- const sd=rand()*100+.014;
+ rand(); // Keep the roof, awning and flower-box random stream stable.
+ const plan=windowPlan(q.block,level,i);
+ const real=q.fitted&&level===0;
+ const inventory=q.p.windowStock;
+ inventory.upper.push({name:q.name,group:q.street,level,column:i,kind:plan.kind,
+    rank:plan.rank,hours:plan.hours,real,code:plan.code});
+ if(real)fitHome(q,plan,u,lo,w,h,rail);
  const front=(x,Y,z,a,b,c,C,k=0)=>F.box(j,x,Y,z,a,b,c,C,k);
  const side=(x,Y,z,a,b,c,C,k=0)=>F.box(g,x,Y,z,a,b,c,C,k);
  // Recesses are actual cuts in the front wall. Stone returns keep the
@@ -100,7 +107,8 @@ function windowBay(q,level,i,u,arch=false,rail=false){
  side(u,(hi+y+H)*.5,-.184,w,y+H-hi,.368,paint,kind);
  side(u,(lo+y)*.5,-.184,w,lo-y,.368,paint,kind);
  const at=(x,y)=>F.p(x,y,-.152);
- g.polygon([at(l,lo),at(r,lo),at(r,hi),at(l,hi)],0x41413b,shop,sd,[[0,0],[1,0],[1,1],[0,1]]);
+ const proxy=real?q.distant:g;
+ proxy.polygon([at(l,lo),at(r,lo),at(r,hi),at(l,hi)],0x41413b,shop,plan.code,[[0,0],[1,0],[1,1],[0,1]]);
  front(u,yh,-.076,.061,h,.119,marble);
  front(u,hi-h*.32,-.062,w,.054,.123,marble);
  front(u,lo-.059,.022,w+.374,.156,.48,trim);
@@ -155,6 +163,10 @@ function establish(q){
  const depth=3.117;
  const bays=max(2,round(w/3.645)),run=w/bays,lo=l;
  const heritage=mode%3===0,parlour=mode%4===1;
+ const terms=[[6.5,21.5],[8,22],[8.5,20.75],[7,23.25],[9,19],[8,21]];
+ const hours=name==='Margot'?[6,23.75]:terms[q.block%terms.length];
+ const shopSeed=business(hours);
+ const showroom=part({p:q.p,F,Y:A,K:palette.old,tag:'linn',shell:g,detail:joint,tiny:d,glass:q.screen});
  row(0,A+G*.5,-depth-.12,w,G,.267,mix(ink,0xb66b44,.31),wood);
  row(0,A+.078,-1.59,w,.165,3.416,stone,slate);
  row(0,B-.347,-1.282,w,.691,3.982,ink);
@@ -193,58 +205,66 @@ function establish(q){
           detail(x+j*.123,A+1.133,.038,.038,.512,.054,brass,bronze)
        }
     }
-    let at=(a,y)=>F.p(a,y,-.208);
+    let at=(a,y)=>F.p(a,y,-.172);
     q.screen.polygon([at(x-W/2,Y-H/2),at(x+W/2,Y-H/2),at(x+W/2,Y+H/2),at(x-W/2,Y+H/2)],0x51636a,13);
-    row(x,A+2.912,-.961,W*.728,.04,.137,whiteLight,glow);
-    q.p.streetLights.push([...F.p(x,A+2.746,-1.293),0xffbb77,4.764,2.487,1,0]);
-    const floor=A+.176;
+    const kind=name==='Margot'?[4,3,3,1][i%4]:(q.block+i*3)%5;
+    const active=q.fitted&&!door;
+    const lampX=door?.169:.581;
+    showroom.bulb(x,2.958,-1.611,W*lampX,.042,.136,hours,0xffdc9e,g,.894);
+    q.p.streetLights.push([...F.p(x,A+2.613,-1.495),0xffc587,4.448,door?1.843:3.016,1,0,shopSeed]);
     if(!door){
+       q.p.windowStock.ground.push({name,group:q.street,column:i,kind});
+       if(active)counterCase(q,x,W,kind,hours);
+       else{
+          row(x,A+.621,-1.176,W*.71,1.091,.622,oak,wood);
+          row(x,A+1.202,-1.176,W*.73,.073,.678,marble);
+          for(let j=0;j<7;j++){
+             const u=x+(j-3)*W*.091;
+             d.stick(...F.p(u,A+1.261,-1.169),.133+rand()*.297,.084,j%2?ink:trim,0,7,.064)
+          }
+       }
        for(let s of [-1,1]){
-          let a=x+s*W*.238,u=rand();
-          const shade=parlour?0xffdfa3:0xffc87c;
-          d.stick(...F.p(a,A+2.657,-1.56),.772,.017,coal,0,4);
-          d.stick(...F.p(a,A+2.276,-1.56),.388,.282,linear(shade,2.271),glow,8,.098);
-          d.stick(...F.p(a,A+2.172,-1.56),.112,.14,linear(shade,2.141),glow,8,.163);
-          if(parlour||heritage){
-             d.stick(...F.p(a,floor,-1.168),.864,.063,coal,0,5);
-             d.stick(...F.p(a,floor+.862,-1.168),.068,.446,oak,wood,10);
-             d.stick(...F.p(a,floor+.932,-1.168),.206,.096,marble,10,7,.064);
-             d.stick(...F.p(a,floor+1.118,-1.168),.237,.061,0x7e9844,plant,6,.134)
-          }
-       }
-       row(x,A+1.71,-2.93,W,.094,.28,marble);
-       for(let j=0;j<11;j++){
-          let u=x+W*(j-5)*.079,r=rand(),C=[0x71463b,0x576446,0x865a37,0x768b85,0xcca77b];
-          d.stick(...F.p(u,A+1.77,-2.91),.141+r*.381,.081,C[floorInt(rand()*5)],0,6,.055)
-       }
-       if(!parlour&&!heritage)for(let i=0;i<3;i++){
-          detail(x,A+.837+i*.427,-.654,W-.147,.053,.554,oak,wood);
-          for(let j=0;j<5;j++){
-             const y=A+.966+i*.427,u=x+(j-2)*W*.141;
-             detail(u,y,-.643,.264,.182,.184,j%2?q.pigment[4]:marble)
-          }
+          const a=x+s*W*.24;
+          d.stick(...F.p(a,A+2.736,-1.146),.619,.013,coal,0,5);
+          d.stick(...F.p(a,A+2.534,-1.146),.256,.219,parlour?ink:oak,49,9,.078);
+          showroom.bulb(a,2.522,-1.146,.271,.036,.261,hours,0xffd490,d,1.206)
        }
     }
-    if(!heritage&&(i!==entry||parlour))awning(q,x,B-.721,W+.126,ink,mode%2===1)
+    if(!heritage&&(i!==entry||parlour))awning(q,x,B-.721,W+.126,ink,mode%2===1);
+    if(door||active&&i%2===0){
+       // A covered pool at the threshold gives the pavement a rhythm
+       // without tracing the entire cornice with an emissive strip.
+       detail(x,B-.752,.534,.661,.076,.212,brass,bronze);
+       showroom.bulb(x,G-.801,.582,.497,.036,.114,hours,0xffd795,joint,.686);
+       showroom.light(x,G-.866,.868,door?4.686:3.128,door?5.596:5.207,0xffc681,hours,true)
+    }
  }
  if(name){
     const logo=mode%4===1||mode%5===2;
-    word(joint,F,0,B-.567,.724,logo?name:name.toUpperCase(),logo?.381:.329,
-       {font:logo?'brush':mode%3===1?'mono':'narrow',maxWidth:w*.7,space:logo?1:21,face:linear(0xffdaa4,.972),depth:.04});
+    const ht=logo?.343:.306;
+    // Raised enamel sits against the fascia beneath short brass hoods.
+    row(0,B-.406,.564,w-.129,.613,.517,ink,wood);
+    showroom.type(0,G-.579,.842,logo?name:name.toUpperCase(),ht,
+       min(w*.7,name.length*.367+.233),{font:logo?'brush':mode%3===1?'mono':'narrow',
+       space:logo?1:21,color:0xffebbd,lit:true,hours});
     for(let side of [-1,1]){
        const x=side*(w*.5-.843);
        detail(x,B-.69,.827,.068,.529,.091,coal);
-       d.stick(...F.p(x,B-1.21,.846),.532,.198,linear(0xffce92,1.42),2,7,.149);
+       d.stick(...F.p(x,B-1.21,.846),.532,.181,linear(0xffd598,.558),2,7,.129);
        d.stick(...F.p(x,B-.731,.846),.163,.251,ink,0,7,.046);
-       q.p.streetLights.push([...F.p(x,B-.966,.847),0xffbf79,4.44])
+       q.p.streetLights.push([...F.p(x,B-.966,.847),0xffc081,3.886,2.376,1,.013,shopSeed])
     }
  }
 }
-const floorInt=Math.floor;
 
 const shops=['Margot','Rosewater','Vela','Tall Pines','Album','Riverside','Helio','Paola','June','Tertulia','Tide Times','The Parlour','Cleo','Romy','Auburn','Meringue','Tess','Breezes','Cirrus','Merlotte','Cider House','The Blake','Aureole','Faro','Mara','Sundae','Rosemary','Lute','Trio','Stella','Velvet','Sunbeam','Thorn','Vista','Concord','Adria','Earl Grey','Lino','Old Station','The Ferryman'];
-const make=(p,n)=>({p,g:new Draw('Linn · '+n),joint:new Draw('Sashes · '+n),screen:new Draw('Showcases · '+n),d:new Draw('Tables · '+n)});
-const finish=(p,{g,joint,screen,d})=>{
+const make=(p,n)=>({p,street:n,upper:new Draw('Flats · '+n),distant:new Draw('Room lights · '+n),g:new Draw('Linn · '+n),joint:new Draw('Sashes · '+n),screen:new Draw('Showcases · '+n),d:new Draw('Tables · '+n)});
+const finish=(p,{g,joint,screen,d,upper,distant})=>{
+ // A row changes representation as a unit. Proxy panes and interiors
+ // have different bounds, so a single distance check switches both.
+ const near=p.add(upper,{role:'quay-flats',cut:87,layer:false});
+ const far=p.add(distant,{role:'quay-lights',cast:false});
+ if(near&&far)p.ticks.push(()=>{far.visible=!near.visible});
  p.add(g,{role:'mansards'});
  p.add(joint,{role:'joinery',cut:118,layer:false});
  p.add(screen,{role:'arcade-glass',panel:true,layer:false,cut:92});
@@ -258,9 +278,14 @@ export function house(set,F,w,e,type,mode,i,depth=15.634,name=shops[i%shops.leng
  const top=first+e*H,[wall,k,trim,tile,ink]=q.pigment;
  const superstructure=type===2||type===0||type===7;
  q.bw=bw;
+ q.block=address(F);
+ q.fitted=/^(Water court|Dyers|Bank|Press|Pavilion|Whitby|Yard|School Lane|Parade )/.test(q.street);
+ p.windowStock??={ground:[],upper:[]};
  // Rear flats have separate windows and their own chimney stacks.
  F.box(g,0,(top+road)*.5,-depth*.5-1.6369,w-.02,top-road,depth-3.213,wall,loft);
- F.box(g,0,(top+first)*.5,-1.91,w-.02,top-first,3.027,wall,k);
+ const back=first+(q.fitted?H:0);
+ if(top>back)F.box(g,0,(top+back)*.5,-1.91,w-.02,top-back,3.027,wall,k);
+ if(q.fitted)for(let s of [-1,1])F.box(g,s*(w*.5-.069),first+H*.5,-1.836,.128,H,3.38,wall,k);
  for(let s of [-1,1]){
     F.box(g,(w/2-.112)*s,(first+road)/2,-1.7,.209,first-road,3.48,wall,k);
     F.box(g,(w/2-.11)*s,(top+first)/2,.053,.246,top-first,.175,trim);

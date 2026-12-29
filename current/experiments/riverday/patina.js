@@ -34,8 +34,24 @@ vec3 galleryInterior(vec3 v,vec3 n,vec2 bay,float seed,float height,float pitch,
  float table=innerBox(desk,vec2(.152,.204),vec2(.81,.248),vec2(.009));
  float screen=innerBox(vec2(fract(desk.x*2.),desk.y),vec2(.44,.247),vec2(.728,.379),vec2(.012));
  float divider=1.-smoothstep(.005,.034,abs(desk.x-.583));
- float hitDesk=smoothstep(1.411,1.49,travel)*step(.14,phase);
- a*=1.-hitDesk*max(table,screen)*.81;
+ float hitDesk=smoothstep(1.411,1.49,travel);
+ float use=floor(mod(floor(seed*4.41+.5)+floor(bay.y)+floor(bay.x*.25),3.));
+ if(use<.5){
+    // Open workroom, monitors and a pair of pinboards.
+    a*=1.-hitDesk*max(table,screen)*.81;
+ }else if(use<1.5){
+    // Long meeting table, high-backed chairs and projection panel.
+    float chairs=innerBox(vec2(fract(desk.x*5.),desk.y),vec2(.32,.053),vec2(.706,.313),vec2(.016));
+    float panel=innerBox(p,vec2(.243,.345),vec2(.745,.752),vec2(.019));
+    a*=1.-opposite*panel*.713;
+    a*=1.-hitDesk*max(chairs,table)*.744;
+ }else{
+    // A passage seen at an angle. Tall doors replace the desk plane.
+    float jamb=innerBox(vec2(fract(p.x*3.),p.y),vec2(.111,.003),vec2(.609,.71),vec2(.016));
+    a*=1.-opposite*jamb*.491;
+    spots*=.37;
+    spots+=.63*ceiling*step(.61,fract(hit.z*3.))*step(.121,hit.x)*step(hit.x,.818);
+ }
  a*=1.-(1.-step(2.199,travel))*divider*.48;
  a*=.692+.308*smoothstep(.0,.18,min(min(local.x,1.-local.x),abs(local.y)));
  vec3 c=a*(.16+.158*day)+lamp*on*(a*1.86+vec3(2.431*spots+.163*ceiling));
@@ -109,6 +125,13 @@ vec3 riverOffice(vec3 a,vec3 p,vec3 n,vec3 v,float d,float seed,float h,vec3 lig
  float wide=home?.148:hotel?.211:marble?.085:main?.046:.036;
  vec2 lo=vec2(wide,home?.218:hotel?.184:main?.167:.123),hi=vec2(1.-wide,home?.851:hotel?.875:main?.852:.916);
  float pane=innerBox(f,lo,hi,aa);
+ // At walking range resolve a 15 cm glass setback in metres. The
+ // exposed reveal stays opaque even when viewing at a grazing angle.
+ vec2 viewShift=vec2(dot(v,cross(vec3(0.,1.,0.),n)),v.y)/max(.184,dot(v,n));
+ vec2 inner=f-.151*viewShift/vec2(mullion,floorPitch);
+ float thickness=(1.-s01(51.,149.,d))*(1.-innerBox(inner,lo,hi,aa));
+ float recess=thickness*pane;
+ pane-=recess;
  float box=innerBox(f,lo-.026,hi+.025,aa);
  float casing=max(0.,box-pane);
  // The face attribute is interpolated. Round it before hashing so that a
@@ -202,6 +225,9 @@ vec3 riverOffice(vec3 a,vec3 p,vec3 n,vec3 v,float d,float seed,float h,vec3 lig
  }
  portal=portal*divider+lit+glow;
  vec3 frame=light*a*.681+.043*silver;
+ frame*=1.-.634*thickness;
+ float sill=innerBox(f,vec2(lo.x-.021,lo.y-.034),vec2(hi.x+.021,lo.y+.008),aa);
+ frame+=sill*(light*a*.637+.087*silver);
  float approx=(hi.x-lo.x)*(hi.y-lo.y);
  pane=mix(pane,approx,interp);casing*=1.-interp;
  vec3 diffuse=mix(wall,portal,pane);
