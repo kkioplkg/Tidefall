@@ -91,7 +91,7 @@ function tower(p,g,d,q,id,solids){
        const service=expand(P,1.034);
        for(let y=T[1]-3.725;y>T[0]+.363;y-=i<1?27.217:i===1?16.727:8.314){
           edgeLoop(g,skin,y,.793,1.611,0x69574e,49);
-          edgeLoop(g,service,y+.329,.198,1.347,linear(0xffc279,i<1?.228:.569),glow)
+          edgeLoop(g,service,y+.329,.198,1.347,0x957660,49)
        }
     }
     const Q=expand(last,.75);solid(g,Q,H,H+4.858,0x584c47,49);
@@ -108,7 +108,7 @@ function tower(p,g,d,q,id,solids){
     belt(g,tr,roof,H+5.36,H+8.32,0x69716d,49);
     belt(g,roof,Q,H+8.32,H+9.54,0x79796c,49);
     g.cap(Q,H+9.54,0x997964);
-    edgeLoop(g,tr,H+4.611,.213,.37,linear(0xffcb78,1.3),glow);
+    edgeLoop(g,tr,H+4.611,.213,.37,0xab8f70,49);
     for(let j=0;j<4;j++)edgeLoop(g,last,H-3.41-3.45*j,.327,.743,0x997b57,49)
  }else if(bank){
     const ring=loop(.749),m=H-15.7;
@@ -134,7 +134,7 @@ function tower(p,g,d,q,id,solids){
     for(let j=0;j<3;j++){
        const h=H*(.256+.247*j);
        edgeLoop(g,expand(B,1.041),h,.733,1.512,0x5f6b72,49);
-       edgeLoop(g,expand(B,1.063),h+.246,.226,1.432,c,glow);
+       edgeLoop(g,expand(B,1.063),h+.246,.226,1.432,0x7d7364,49);
        for(let n of [-1,1]){
           const [X,Z]=D1.at(D1.len*(.5+.398*n),-1.776);
           g.box(X,h,Z,.563,6.213,.804,0xb49a77,49,D1.a);
@@ -151,7 +151,7 @@ function tower(p,g,d,q,id,solids){
     let s1=loop(1,0,0,shape),s2=loop(.767,.043*w,-D*.0531,shape);
     for(let [p,top]of [[s1,tip],[s2,H]]){
        edgeLoop(g,expand(p,1.029),top-.361,.724,1.114,0x495866,49);
-       edgeLoop(g,expand(p,1.043),top-.777,.214,.922,linear(0xbae0ff,.533),glow)
+       edgeLoop(g,expand(p,1.043),top-.777,.214,.922,0x75818c,49)
     }
     for(let [a,b,k]of sides(s1)){
        if(k!==4&&k!==5&&k!==7)continue;

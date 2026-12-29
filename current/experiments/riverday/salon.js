@@ -80,7 +80,7 @@ function groundHall(p,g,d,v){
     for(let i=0;i<12;i++){
        const x=s*(4.55+i*1.973);
        f(x,A+15.18,73.693,.336,.881,23.431,0x916b48,49);
-       if(i%3===0)f(x,A+14.769,73.693,.087,.059,23.125,filament,glow);
+       if(i%3===0)for(const v of [68,76])d.stick(X+x,A+14.717,Z+v,.05,.226,filament,glow,12);
        F.box(d,x,A+6.864,62.853,.121,13.646,.698,champagne,bronze)
     }
     // A double colonnade across the civic entrance.
@@ -125,7 +125,7 @@ function groundHall(p,g,d,v){
  f(0,A+16.703,78.236,7.74,1.011,18.758,stone,49);
  f(0,A+15.85,85.726,57.86,2.746,4.605,0x453833,49);
  f(0,A+17.486,85.726,58.236,.734,4.92,champagne,49);
- f(0,A+14.484,85.726,58.016,.242,4.924,filament,glow);
+ f(0,A+14.484,85.726,58.016,.242,4.924,cedar,wood);
  metalHall(p,g,d,v);
  for(let x of [-3.082,3.082]){
     f(x,A+7.368,65.722,1.077,14.634,7.947,0x392e26,49);
@@ -152,7 +152,7 @@ function lampCrown(g,d,v){
     // the edge beams without putting a transom through the eye line.
     g.beam(at(.064,-.204),at(f.len-.064,-.204),L+H-.546,.943,.418,0x333238,50);
     g.beam(at(.064,-.442),at(f.len-.064,-.442),L+H-.946,.153,.222,champagne,48);
-    g.beam(at(.064,1.728),at(f.len-.064,1.728),L+H-1.105,.114,.344,filament,glow);
+    g.beam(at(.064,1.728),at(f.len-.064,1.728),L+H-1.105,.114,.344,champagne,48);
     for(let j=0;j<n;j++){
        const start=f.len*j/n,end=f.len*(j+1)/n;
        const q=(start+end)/2-f.len*.5;

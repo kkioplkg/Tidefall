@@ -183,7 +183,11 @@ void main(){
         float line=P.y-${towerDatum.lounge.toFixed(2)};
         float rim=.71+.29*s01(.2,2.21,line)*s01(10.11,7.494,line);
         c=mix(c,(upper*vec3(.18,.242,.306)+vec3(.016,.041,.069)*halfDay+vec3(.017,.016,.024)*lamps)*rim,outer);
-        alpha=mix(alpha,.374+.356*fres,outer);
+        // The gallery reads as a lantern from across the water. No veil over the view out.
+         float hr=mod(timeLocal,1440.);
+         float bright=.5+.5*s01(314.,447.,hr)*(1.-s01(1221.,1378.,hr));
+         c+=outer*lamps*bright*vec3(.369,.192,.062)*(.3+.7*s01(2.,6.,line));
+         alpha=mix(alpha,.374+.356*fres,outer);
      }
   #ifndef LINN_SMALL
   }else if(m>=40.&&m<48.){
@@ -231,6 +235,10 @@ void main(){
   #endif
   }else if(m==2.||m==20.||m==29.){
      float on=.328+1.411*lamps;
+     if(m==2.&&abs(P.y-${(towerDatum.lounge-1.61).toFixed(2)})<1.34&&max(abs(P.x+350.),abs(P.z+1180.))<33.){
+        float t=mod(timeLocal,1440.);
+        on*=.5+.5*s01(314.,447.,t)*(1.-s01(1221.,1378.,t));
+     }
      if(m==29.)on= .016+4.417*pow(sat(cos(3.083*wavePhase+seed*9.023)),17.);
      if(m==20.)on=.704+1.75*lamps;
      c=a*on+shade*a*.19;
@@ -572,7 +580,7 @@ void main(){
      float layer=exp(-dot(relative,relative))*s01(15.,873.,d)*lamps;
      float foot=exp(-max(0.,P.y-19.)*.0168);
      float beam=s01(216.,57.,abs(P.x+350.));
-     c+=vec3(1.,.396,.132)*layer*foot*(.083+.221*beam)*(.837+.163*twilight);
+     c+=vec3(1.,.396,.132)*layer*foot*(.029+.061*beam)*(.837+.163*twilight);
   }
   gl_FragColor=vec4(max(vec3(.0),c),alpha);
 }`;

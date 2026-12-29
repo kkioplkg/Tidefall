@@ -46,19 +46,14 @@ float galleryKey(vec3 p){
  return 1.-s01(85.,119.,max(q.x,q.y));
 }
 vec3 eveningWash(vec3 p,vec3 n){
- vec2 xz=p.xz-vec2(-350.,-1180.);
+ // Reflected light on bronze. The four lit reveals themselves are geometry.
  float y=p.y-3.24;
- float u=abs(n.z)>.515?xz.x:xz.y;
- float a=min(min(abs(u+47.1),abs(u-24.89)),min(abs(u+1.12),abs(u+25.077)));
- a=min(a,min(abs(u+65.036),abs(u+43.122)));
-  float h=max(1.,y-(y>556.?556.:y>521.?521.:y>368.?368.:y>202.?202.:y>42.?42.:0.));
- float gate=1.-s01(127.,182.,h);
- float beam=exp(-sq(a/(.632+.0736*h)))*(.238+1.677*exp(-h*.022));
- float peak=exp(-a*.735)*.699;
- float base=.468*exp(-y*.0081)+.022;
- float lit=beam*gate*(1.-.72*s01(350.,595.,y))+peak+base;
- vec3 col=vec3(1.,.49,.136);
- return col*lit*lamps*(.74+.25*abs(n.z));
+ float u=abs(n.z)>.515?p.x+350.:p.z+1180.;
+ float ridge=min(abs(u+1.1),abs(u-24.4));
+ float root=.108*exp(-max(0.,y-11.)*.029);
+ float accent=.086*exp(-ridge*.48)*(1.-s01(490.,555.,y));
+ float crown=.415*s01(580.,615.,y);
+ return vec3(1.,.579,.264)*(root+accent+crown+.029)*lamps*(.58+.38*abs(n.z));
 }
 vec3 facadeMetal(vec3 a,vec3 p,vec3 n,vec3 v,float dist,float seed,float h,vec3 light,float shadow){
  vec3 r=reflect(-v,n);
@@ -92,7 +87,7 @@ vec3 facadeMetal(vec3 a,vec3 p,vec3 n,vec3 v,float dist,float seed,float h,vec3 
   }
   if(h==48.||h==50.){
     float index=fract(seed);
-    float hair=index<.214?.112:index<.82?.472:3.931;
+    float hair=index<.214?.24:index<.82?.54:1.126;
     c+=eveningWash(p,n)*hair*green*.721;
     c+=lamps*green*(vec3(.019,.011,.004)+a*.077)*(.387+f)*k;
     if(h==50.)c*=.294;
@@ -116,9 +111,11 @@ vec3 riverOffice(vec3 a,vec3 p,vec3 n,vec3 v,float d,float seed,float h,vec3 lig
  float pane=innerBox(f,lo,hi,aa);
  float box=innerBox(f,lo-.026,hi+.025,aa);
  float casing=max(0.,box-pane);
- float u=seed*167.237;
+ // The face attribute is interpolated. Round it before hashing so that a
+ // change of viewpoint cannot change which suite is occupied.
+ float u=mod(floor(seed*17.+.491),991.);
  float floorMood=h1(vec2(ij.y,u*2.043));
- float room=h1(vec2(floor((ij.x+.081)*.243),ij.y)+u);
+ float room=h1(vec2(floor(ij.x*.25),ij.y)+vec2(u,u*.375));
  float strip=h1(floor((ij+u*3.41)*vec2(.111,.184)));
  float area=h1(floor(ij*vec2(.087,.077))+u*13.);
  float grain=h1(ij+u);
@@ -158,17 +155,20 @@ vec3 riverOffice(vec3 a,vec3 p,vec3 n,vec3 v,float d,float seed,float h,vec3 lig
  float jamb=s01(.0,.174,f.x)*(1.-s01(.83,1.,f.x));
  float lintel=1.-.671*(1.-s01(.042,.199,f.y));
  float baseOnly=sat((31.-p.y)*.037);
- float groups=.423*room+.251*floorMood+.204*strip+.122*area;
+ float groups=(home||hotel)?.40:podium?.30:marble?.16:.202;
  float local=mod(timeLocal,1440.);
- float awake=.18*(1.-s01(42.,226.,local))+s01(287.,441.,local)*(1.-s01(1234.,1428.,local));
- float live=s01(.528,.707,groups+.131*(awake-.714)+.08*baseOnly);
- if(marble)live*=.702;
- float lampUse=lamps*(.821+.193*awake)+.007;
+ float evening=s01(308.,446.,local)*(1.-s01(1206.,1380.,local));
+ float quiet=(home||hotel)?.10:podium?.10:.03;
+ float useRate=mix(quiet,groups,evening);
+ float live=1.-s01(useRate-.009,useRate+.009,room);
+ // Keep an occasional staffed floor in the business district overnight.
+ if((tower||main)&&mod(ij.y+floor(u*.063),57.)==7.)live=max(live,.86*(1.-evening));
+ float lampUse=lamps+.007;
  vec3 warmth=mix(vec3(1.,.483,.204),vec3(.778,.853,1.),smoothstep(.37,.86,area));
  if(main)warmth=mix(vec3(1.,.514,.143),vec3(1.,.823,.557),strip);
  if(water)warmth=mix(vec3(.131,.439,.871),vec3(.569,.795,1.),floorMood);
  if(home||hotel)warmth=mix(vec3(1.,.331,.119),vec3(1.,.744,.427),strip);
- float shade=sat((.418+.521*room+.048*strip)+.074*(grain-.5));
+ float shade=.637+.174*floorMood+.091*strip+.123*grain;
  vec2 parallax=vec2(dot(cross(n,vec3(0.,1.,0.)),v),v.y)/max(.27,facing);
  vec2 inside=f-parallax*vec2(.431,.317);
  float ceiling=innerBox(vec2(fract(inside.x*.796),inside.y),vec2(.14,.614),vec2(.729,.749),min(.349*px+.001,.198));
@@ -176,13 +176,14 @@ vec3 riverOffice(vec3 a,vec3 p,vec3 n,vec3 v,float d,float seed,float h,vec3 lig
  float blinds=mix(1.,.22+.128*sin(f.y*46.22),blind*(1.-interp));
  float furniture=.774+.195*s01(.16,.46,inside.y)+.18*(grain-.5);
  float roomLight=shade*(.443+.236*floorMood+.472*ceiling)*blinds*furniture;
- float attention=mix(live*roomLight,.156*(.697+.629*area),interp*.828);
+ float filtered=mix(live,useRate,s01(1.3,3.24,max(px.x*.25,px.y)));
+ float attention=mix(live*roomLight,filtered*(.397+.211*area),interp);
  float courtyard=mix(.364,.103,s01(5.,146.,p.y));
- vec3 lit=warmth*lampUse*attention*(courtyard+(main?.119:home?.262:.175));
+ vec3 lit=warmth*lampUse*attention*(courtyard+(main?.295:home?.32:.225));
  vec3 glow=vec3(.0);
  if(water||lamp){
     float band=water?(.056+.286*sq(sin(bay.x*.151))):.316;
-    glow=vec3(.143,.397,.815)*(.127+.826*band)*lamps*(.256+.763*exp(-p.y*.009));
+    glow=vec3(.143,.397,.815)*(.037+.414*band)*lamps*(.256+.763*exp(-p.y*.009));
     glow*=.648+.337*strip+.117*floorMood;
     glow+=vec3(.003,.018,.031)*halfDay;
  }

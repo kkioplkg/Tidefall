@@ -31,7 +31,10 @@ export function metalHall(p,g,d,v){
  for(let j=-45;j<=45;j++){
     const u=j*.716;
     detail(u,14.179,86.721,.379,.335,9.846,0x805236,wood);
-    if(j%6===1||(-j)%6===1)detail(u+.363,14.288,86.709,.128,.201,9.615,drop,glow)
+    if(j%12===0){
+       d.stick(X+u+.358,Y+13.931,Z+88,.294,.374,deep,49,16);
+       d.stick(X+u+.358,Y+13.912,Z+88,.038,.257,drop,glow,16)
+    }
  }
  for(let s of [-1,1]){
     sill(s*32.003,16.204,86.322,.473,2.576,10.106,deep);
@@ -42,7 +45,7 @@ export function metalHall(p,g,d,v){
        let P=oct(X+x,Z+z,2.69,2.631,.47);
        solid(g,P,Y,Y+.316,dark,49,stone);
        solid(g,expand(P,.856),Y+.314,Y+.529,0xb29d81,4,brass);
-       for(let [y,rr,h,c,k]of [[.55,1.236,.314,brass,48],[.826,1.242,.143,deep,49],[1.278,1.194,.081,drop,2],[1.36,1.101,.151,husk,49],[12.73,.961,.151,husk,49],[13.03,1.049,.151,drop,2],[13.224,1.379,.191,brass,49],[13.45,1.571,.261,brass,48]]){
+       for(let [y,rr,h,c,k]of [[.55,1.236,.314,brass,48],[.826,1.242,.143,deep,49],[1.278,1.194,.081,brass,48],[1.36,1.101,.151,husk,49],[12.73,.961,.151,husk,49],[13.03,1.049,.151,brass,48],[13.224,1.379,.191,brass,49],[13.45,1.571,.261,brass,48]]){
           d.stick(X+x,Y+y,Z+z,h,r*rr,c,k,24,r*(rr+.038))
        }
        sill(x,13.964,z+.752,2.334,.681,4.561,brass,49);
@@ -53,7 +56,7 @@ export function metalHall(p,g,d,v){
        }
     }
     for(let x of [8.087,17.181,25.356]){
-       p.streetLights.push([X+x*s,Y+9.384,Z+85.884,0xffcf88,11.774,2.276,1,.029])
+       p.streetLights.push([X+x*s,Y+9.384,Z+85.884,0xffcf88,10.673,1.947,0,.022])
     }
     // Raking light from small apertures behind the colonnade.
     for(let i=0;i<7;i++){
@@ -88,7 +91,7 @@ export function metalHall(p,g,d,v){
        for(let j=0;j<2;j++){
           let h=Y+5.48+j*6.24;
           F.box(g,a,h,62.117,11.6,.678,1.813,husk,49);
-          F.box(d,a,h-.396,62.881,11.353,.091,.389,drop,glow)
+          for(let e of [-2.87,2.87])d.stick(X+a+e,h-.396,Z+62.611,.068,.222,drop,glow,12)
        }
     }
  }
@@ -111,13 +114,13 @@ export function metalHall(p,g,d,v){
  const board=frame(X,Z+69.941);
  sill(0,7.132,69.753,9.871,2.689,.427,0x624532,48);
  sill(0,7.173,70.031,9.467,2.336,.154,deep,49);
- detail(0,5.955,70.09,9.882,.076,.213,drop,glow);
+ detail(0,5.955,70.09,9.882,.076,.213,brass,48);
  for(let x of [-3.973,3.973])for(let y of [6.231,8.141])detail(x,y,70.188,.068,.068,.061,brass,bronze);
  word(d,board,0,Y+6.821,.219,'SKY     148',.899,{space:17,maxWidth:7.242,face:halo,depth:.079});
  for(let k=0;k<7;k++)detail(0,8.766+k*.343,69.923,8.873,.121,.616,0x9e835e,48);
  for(let x of [-9.271,9.271]){
     sill(x,7.371,63.164,2.389,14.43,.37,0x836249,48);
-    for(let j=0;j<7;j++)detail(x+(j-3)*.299,7.496,63.473,.169,13.94,.497,j===3?drop:brass,j===3?2:49)
+    for(let j=0;j<7;j++)detail(x+(j-3)*.299,7.496,63.473,.169,13.94,.497,j===3?ivory:brass,49)
  }
 }
 

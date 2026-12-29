@@ -41,7 +41,7 @@ export function openGallery(p){
     }
     g.cap(P,Y+h-.037,stone,49,0,true);
     edgeLoop(g,expand(P,1.019),Y+h-.138,.447,1.211,metal,49);
-    edgeLoop(g,expand(P,1.021),Y+h-.399,.078,1.219,milk,glow);
+    edgeLoop(g,expand(P,1.021),Y+h-.399,.078,1.219,0x938463,49);
     box(g,0,-.078,-l*.5+1.615,r*2+.156,.164,l+3.374,0xab9681,street);
     box(g,0,h*.5,-l-.219,r*2+.67,h,.447,stone,slate);
     box(g,0,h-.147,-l*.5+shield*.492,r*2+.216,.249,l+shield,oak,wood);
@@ -54,13 +54,13 @@ export function openGallery(p){
        let a=-l+i*.3326;
        box(d,0,h-.276,a,r*2,.083,.102,0x5c4332,wood)
     }
-    for(let z of [.37,-l*.842])box(g,0,h-.378,z,r*2,.053,.158,honey,glow);
+    for(let z of [.37,-l*.842])box(g,0,h-.378,z,r*2,.053,.158,0xb49d73,49);
     for(let s of [-1,1]){
        const u=s*(r+span)*.5;
        box(g,u,h*.5,-.171,span-r,h,.481,stone,slate);
        box(g,s*(r+.063),h*.5,-l*.5,.227,h,l,0xaf9f88,slate);
        box(g,s*r,h*.5,.085,.352,h,.513,trim,49);
-       box(d,s*(r-.441),h-.393,-l*.388,.081,.108,l*1.21,milk,glow);
+       box(d,s*(r-.441),h-.393,-l*.388,.081,.108,l*1.21,0x99836d,49);
        for(let t=0;t<2;t++){
           let i=(r-.42)*s,v=t?1.886:-l+.644;
           const [x,z]=F.at(i,v);

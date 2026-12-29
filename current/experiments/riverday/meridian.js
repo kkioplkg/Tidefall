@@ -1,6 +1,6 @@
 import {crest} from './crest.js';
 import {Draw,frame,linear,solid,edgeLoop,expand,oct,sides,chord,rng,belt,glow,slate,bronze,plant,beacon,wood,titan,glass} from './mesh.js';
-import {panel,hull,rail,garden,chimney,floorplate,gilt,bronzed,trim,dark,iron,stone,champagne,copper} from './spirekit.js';
+import {panel,hull,rail,garden,chimney,floorplate,gilt,bronzed,trim,dark,iron,stone,copper} from './spirekit.js';
 import {meridian as M,road} from './layout.js';
 const {abs,sin,cos,floor,round,min,max,PI}=Math;
 export const x=M.x,z=M.z;
@@ -82,7 +82,7 @@ function crown(g,d){
  const upperPlan=[[-22.53,-17.546],[-15.11,-21.783],[.34,-23.27],[16.64,-21.418],[22.76,-18.99],[22.76,-11.263],[17.646,-6.336],[8.27,-5.38],[-11.717,-5.38],[-14.4,-9.2]].map(([u,v])=>[x+u,z+v]);
  solid(g,upperPlan,B-.731,B+.075,0x514135,49,0x62594f);
  edgeLoop(g,upperPlan,B-.437,.186,.406,0xb79458,48);
- edgeLoop(d,expand(upperPlan,.972),B-.748,.045,.112,linear(0xffcb7d,1.424),glow);
+ edgeLoop(d,expand(upperPlan,.972),B-.748,.045,.112,trim,48);
  // Cope the whole upper volume, including the bright facets around the apex.
  const lid=upperPlan.map(([X,Z])=>[X,notch(X-x)-.915,Z]);
  const hub=[x+3.15,notch(3.15)-.8,z-14.114];
@@ -183,9 +183,18 @@ function threshold(g,d){
           const [X,Z]=f.at(j*f.len/n,1.037);
           g.box(X,(m+B)/2,Z,2.228,m-B,2.981,0x926843,48,f.a,.67)
        }
-       if(f.len>10)g.beam(f.at(0,2.591),f.at(f.len,2.591),m-2.14,.291,1.375,champagne,glow)
+       if(f.len>10)g.beam(f.at(0,2.591),f.at(f.len,2.591),m-2.14,.291,1.375,trim,48)
     }
  }
+ // Four stepped reveals on the river elevation. Leave a genuine dark gap
+ // at each service floor. No full-height emissive rail hidden behind them.
+ const reveal=(u,v,lo,hi)=>{
+    for(let start=lo+1.5;start<hi-4;start+=48){
+       const h=min(36,hi-start-1.5);
+       g.box(x+u,S+start+h*.5,z+v,.524,h,.221,linear(0xffc681,.87),glow)
+    }
+ };
+ reveal(-64.932,25.718,42.13,517.8);
  // A copper reveal and a planted inspection ledge at the western wing.
  for(let [u,v,H,lo] of [[-65.71,24.68,517.8,42.13],[-43.519,35.46,433.147,42.13],[-27.47,38.147,508.11,368.966]]){
     const y=S+(H+lo)*.5,f=H-lo;
@@ -197,13 +206,14 @@ function threshold(g,d){
     for(let h of [202,368,430.31]){
        const cut=expand(r,1.036);
        edgeLoop(g,cut,S+h-1.7,1.127,1.341,0x564944,49);
-       edgeLoop(g,cut,S+h-.983,.302,1.356,champagne,glow)
+       edgeLoop(g,cut,S+h-.983,.302,1.356,trim,48)
     }
  }
  // Three recessed service channels. The glazed floors draw back behind
  // paired bronze columns with unequal spacing, rather than an outer frame.
  for(let [u,v,H,lo]of [[-45.77,55.6,199,39],[-1.176,55.624,199,39],[26.159,55.629,199,39],[-1.128,45.13,366,201],[25.34,43.48,274,201],[-22.3,37.2,504,367],[22.98,38.69,516,273],[-1.013,28.91,M.lounge-S-1.966,367]]){
     const mid=S+(lo+H)*.5;
+    reveal(u+1.906,v+2.616,lo,H);
     g.box(x+u,mid,z+v,4.761,H-lo,.862,0x272634,50);
     for(let s of [-1,1]){
        g.box(x+u+s*1.953,mid,z+v+1.089,1.069,H-lo,2.441,bronzed,48,0,.591);
@@ -237,6 +247,8 @@ export function meridian(p){
  // The glazed gallery is set between the two plates, inside this profile.
  floorplate(g,deck,M.lounge-1.727,1.727,1,1);
  floorplate(g,rooftop,M.roof-1.699,1.699,1,1);
+ // The lantern sits below the glass, outside the floor. No loss of view.
+ edgeLoop(g,expand(deck,1.05),M.lounge-1.61,2.57,.81,linear(0xffcf87,1.45),glow);
  crown(g,d);crest(g,d);
  p.add(g,{role:'gold'});
  p.add(d,{role:'gold-openings',cut:513});
