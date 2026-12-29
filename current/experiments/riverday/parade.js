@@ -1,17 +1,18 @@
 // The old bank is lived in: the corner oven opens to the quay. Everyone
 // here is a neighbour and conversations are optional, with no quest log.
 import * as T from 'three';
+import {seatedLod} from './people-lod.js';
+import {member,putAway} from './life-clock.js';
 import {makePatisserie} from '../../migration/People/Patisserie/Patisserie.mjs';
-import {makeGuest} from '../../migration/People/CafeGuest.mjs';
 import {makeWaiting} from '../../migration/People/Waiting/Waiting.mjs';
 import {makeChessClub} from '../../migration/People/ChessClub/ChessClub.mjs';
 import {Draw,frame,sides,oct,ring,oval,belt,solid,edgeLoop,rng,wood,bronze,cloth,porcelain,slate,glow,plant,grass,street,linear,expand} from './mesh.js';
-import {pearMark,drawing} from './tender.js';
+import {leaf,pearMark,drawing} from './tender.js';
 import {lathe,ellipsoid,arcBoard} from '../highline/detail.js';
 import {word} from '../highline/garden/sign.js';
 import {road as Y,iris,meridian as M,link} from './layout.js';
 import {ease} from './weather.js';
-import {business,neighbour,within} from './streetkit.js';
+import {business,neighbour,within,part} from './streetkit.js';
 const {sin,cos,PI,max,min,sqrt,hypot,floor,round,abs}=Math,TAU=2*PI;
 const ink=0x263132,oak=0x82502f,slat=0xae7443,ivory=0xecdbba,antique=0xb08d53,scarlet=0x9f3a2a,green=0x23534a,steel=0x3c5557;
 const field=(F,x,z,t=0)=>frame(...F.at(x,z),F.a+t);
@@ -63,21 +64,37 @@ export function localBody(p,root,light=.16){
 export function session(p,factory,F,options={}){
  const {y=Y+.046,cut=61,offset=0,light=.205,present}=options;
  const actor=factory(T),root=actor.root;
+ // The imported guest factory shares material instances. A customer at
+ // the far table must not overwrite the window light on the next guest.
+ const own=new Map();
+ root.traverse(o=>{
+    if(!o.isMesh||!o.material?.emissive)return;
+    const m=o.material;
+    if(!own.has(m)){
+       const copy=m.clone();delete copy.userData.linnFill;
+       own.set(m,copy)
+    }
+    o.material=own.get(m)
+ });
+ const detail=seatedLod(root);
+ peopleBounds(root);member(p,root,options.life);
  root.position.set(F.x,y,F.z);root.rotation.y=F.a;p.scene.add(root);
  const shade=localBody(p,root,light);
- let last=-500;
+ let last=-500,minute=-1e6;
  root.visible=false;
  p.ticks.push((q,t)=>{
     const d=p.camera.position.distanceToSquared(root.position);
     root.visible=d<cut*cut&&(!present||present(q));
     if(!root.visible)return;
-    if(abs(t-last)<(d>1225?.087:d>316?.049:.01))return;
-    shade(q);actor.tick(t+offset);last=t
+    detail?.(d);
+    if(abs(t-last)<(d>1225?.087:d>316?.049:.01)&&abs(q.t-minute)<.477)return;
+    shade(q);actor.tick(t+offset);last=t;minute=q.t
  });
  return actor
 }
-export function seat(g,d,F,upholstery,rad=.222){
- const v=(i,h,j)=>F.p(i,Y+h,j);
+export function seat(g,d,F,upholstery,rad=.222,raised=false){
+ const height=h=>Y+(raised?1.237-h:h);
+ const v=(i,h,j)=>F.p(i,height(h),j);
  for(let a of [1,-1]){
     for(let b of [-1,1]){
        g.pin(v(a*.208,.027,b*.216),v(a*.146,.433,b*.164),.0215,ink,49,6,.029);
@@ -85,15 +102,15 @@ export function seat(g,d,F,upholstery,rad=.222){
     }
     g.pin(v(a*.161,.414,-.134),v(a*.191,.887,-.233),.021,steel,49,6)
  }
- g.stick(F.x,Y+.408,F.z,.038,rad+.01,antique,bronze,12);
- g.stick(F.x,Y+.446,F.z,.042,rad,upholstery,cloth,12);
+ g.stick(F.x,height(raised?.446:.408),F.z,.038,rad+.01,antique,bronze,12);
+ g.stick(F.x,height(raised?.488:.446),F.z,.042,rad,upholstery,cloth,12);
  for(let k=0;k<9;k++){
     const x=(k-4)*.041,y=.722+.027*cos(x*11);
     d.pin(v(x,.487,-.177),v(x,y+.034,-.209),.009,ink,49,5)
  }
  for(let i=-5;i<=5;i++){
     const x=i*.038;
-    F.box(g,x,Y+.811+.041*cos(x*9),-.218+.052*(x/.19)**2,.04,.156,.042,upholstery,wood,0)
+    F.box(g,x,height(.811+.041*cos(x*9)),-.218+.052*(x/.19)**2,.04,.156,.042,upholstery,wood,0)
  }
 }
 export function umbrella(g,d,x,z,R,tint,high=2.343){
@@ -112,7 +129,12 @@ export function umbrella(g,d,x,z,R,tint,high=2.343){
  g.stick(x,m+.548,z,.192,.086,antique,bronze,8,.041);
  g.stick(x,m-.187,z,.209,.081,oak,wood,7,.046)
 }
-function table(p,g,d,F,n,shade,guest=false,wide=1){
+function table(p,g,d0,F,n,shade,guest=false,wide=1){
+ const fold=!shade&&!guest;
+ const d=fold?new Draw('Set for two'):d0;
+ const stacked=fold?new Draw('Before a shower'):null;
+ const cafe={F,shade:shade||guest,places:[],seat:null,closed:false};
+ (p.terraces??=[]).push(cafe);
  const {x,z}=F,r=.42*wide,v=(a,h,b)=>F.p(a,Y+h,b),at=F.at;
  const color=palette[n%palette.length];
  g.stick(x,Y+.061,z,.087,.24,ink,49,10,.187);
@@ -121,17 +143,24 @@ function table(p,g,d,F,n,shade,guest=false,wide=1){
  g.stick(x,Y+.729,z,.064,r-.014,n%3?ivory:slat,n%3?slate:wood,21);
  for(let side of [-1,1]){
     let e=field(F,0,side*(r+.369),side===1?PI:0);
-    seat(g,d,e,color);
-    if(side===-1&&guest){session(p,makeGuest,e,{y:Y+.041,offset:.823,light:.29});continue}
+    cafe.places.push(e);
+    seat(fold?d:g,d,e,color);
+    if(fold)seat(stacked,stacked,field(F,0,side*.293,side===1?PI:0),color,.222,true);
+    if(side===-1&&guest)continue;
     const q=e.at(-.205,.59);
     d.stick(q[0],Y+.795,q[1],.009,.091,0xeedeee,porcelain,14);
     d.stick(q[0],Y+.806,q[1],.073,.039,0xfff4d7,porcelain,13,.05);
     d.stick(q[0],Y+.879,q[1],.002,.042,0x502820,4,12);
     if(side>0&&n%3!==1){
-       p.sitting.push({id:'rue.'+x+'.'+z,label:'在露台坐一会儿',x:e.x,z:e.z,y:Y+1.263,a:e.a+PI,b:-.176,fov:71})
+       cafe.seat={id:'rue.'+x+'.'+z,label:'在露台坐一会儿',x:e.x,z:e.z,y:Y+1.263,a:e.a+PI,b:-.176,fov:71,
+          available:()=>!cafe.closed&&!cafe.guest?.visible};
+       p.sitting.push(cafe.seat)
     }
  }
- if(shade)umbrella(g,d,x,z,1.461,color);
+ if(shade){
+    umbrella(g,d,x,z,1.461,color);
+    (p.rainCaps??=[]).push({x,z,r:1.451,y:Y+2.37})
+ }
  else{
     d.stick(x,Y+.796,z,.162,.044,steel,porcelain,7,.031);
     for(let j=0;j<4;j++){
@@ -139,6 +168,16 @@ function table(p,g,d,F,n,shade,guest=false,wide=1){
        d.pin([x,Y+.91,z],v,.004,0x567b31,plant,4);
        ellipsoid(d,...v,.034,.024,j%2?0xef9056:0xffc785,15,5,3)
     }
+ }
+ if(fold){
+    const props={role:'terrace-set',cut:94,layer:false};
+    const open=p.add(d,props),stored=p.add(stacked,props);
+    Object.assign(cafe,{open,stored});
+    p.ticks.push(c=>{
+       cafe.closed=(!p.taken||p.taken!==cafe.seat)&&(putAway(c)||c.m<383||c.m>=1365);
+       open.visible=open.visible&&!cafe.closed;
+       stored.visible=stored.visible&&cafe.closed
+    })
  }
  p.gardens.take(x,z,1.516);
  p.props.push({x,z,w:1.059*wide,d:1.343+r*2,a:F.a,label:'露台小桌'})
@@ -149,14 +188,22 @@ function planter(p,g,d,F,w,height=Y+.627,depth=.563,rose=true){
     F.box(d,0,height-.083,i*(depth/2+.017),w+.043,.061,.064,antique,bronze);
     F.box(d,i*(w/2-.061),(Y+height)*.5,0,.087,height-Y+.024,depth+.112,0x445041,49)
  }
- const R=rng(18480+round(F.x*186));
+ const R=rng(18480+round(F.x*186)+round(F.z*8));
+ const q=part({p,F,Y:height,shell:g,detail:d,tiny:d});
  for(let j=0,n=round(w*5);j<n;j++){
-    const x=w*((j+.5)/n-.5),h=.259+.241*R(),z=(R()-.5)*.291;
-    const A=F.p(x,height-.056,z),B=F.p(x+.09*R(),height+h,z);
-    g.pin(A,B,.219,j%2?0x405b24:0x4d6936,plant,5,.114);
+    const x=w*((j+.5)/n-.5),h=.127+.198*R(),z=(R()-.5)*.291;
+    const A=F.p(x,height-.016,z),B=F.p(x+.085*(R()-.5),height+h+.039,z);
+    g.pin(A,B,.072,j%2?0x405b24:0x4d6936,plant,5,.011);
+    for(let k=0;k<9;k++){
+       const a=k*2.39+j*.68;
+       leaf(q,x,.047+.071*R(),z,a,.14+.139*R(),.062+.044*R(),
+          k<3?-.112*R():h*(.253+R()*.611),[0x355f35,0x698141,0x527438,0x839248][k%4],d)
+    }
+    if(j%2===0)for(let i of [-1,1])
+       leaf(q,x,.011,i*depth*.397,i*1.56+R()-.5,.167,.071,-.125-.125*R(),0x668743,d);
     if(rose){
        let C=R()>.486?0xef795d:R()>.35?0xf4ae8f:0xffce84;
-       for(let i=0;i<3;i++)ellipsoid(d,...F.p(x+(i-1)*.076,height+h+i*.027,z+.036*sin(i*3.893)),.063,.049,C,15,5,3)
+       for(let i=0;i<3;i++)ellipsoid(d,...F.p(x+(i-1)*.057,height+h+i*.019,z+.036*sin(i*3.893)),.054,.042,C,15,6,4)
     }
  }
  p.gardens.take(F.x,F.z,w*.5);
@@ -296,10 +343,17 @@ function chat(p,x,z,bearing,direction){
  const {x:u,z:v}=frame(x,z,bearing);
  const G=frame(u,v,bearing);
  const a=direction==='chess';
- session(p,a?makeChessClub:makeWaiting,G,{y:Y+.049,cut:a?56:69});
+ const {root}=session(p,a?makeChessClub:makeWaiting,G,{y:Y+.049,cut:a?56:69,light:a?.268:.205});
+ // The bench and the table stay. The pieces go back in the box.
+ const actors=(a?['Marcel','Maud','Ivory_Ebony','Midnight_Ebony']:['Tessa','Pippin']).map(n=>root.getObjectByName(n));
+ let here=false;
+ p.ticks.push(c=>{
+    here=!putAway(c)&&(a?c.m>=477&&c.m<1223:c.m>=347&&c.m<1334);
+    for(const o of actors)o.visible=here
+ });
  p.props.push({x:u,z:v,w:a?2.129:2.743,d:a?1.01:1.249,a:bearing,label:a?'棋桌':'长椅'});
  p.gardens.take(x,z,1.916);
- p.stories.push({x:u,z:v,r:3.024,id:direction,label:a?'在旁边看一局':'和长椅边的小狗打招呼',visit:(k,tell)=>{
+ p.stories.push({x:u,z:v,get r(){return here?3.024:0},id:direction,label:a?'在旁边看一局':'和长椅边的小狗打招呼',visit:(k,tell)=>{
     if(a){
        k.chess=(k.chess||0)+1;
        tell(k.chess===1?'“有人说机器早就算完了这盘棋。你瞧，她还肯坐在这里，陪我再下一遍。”':'“她倒是不着急。那只马每次回原位，讲的就换了个故事。”',6200)

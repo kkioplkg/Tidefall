@@ -113,11 +113,18 @@ function gardens(p,g,d,h){
     for(let i=0;i<143;i++){
        const r=12.636+R()*7.31,a=l+(u-l)*(.017+.965*R());
        const [x,z]=rad(r,a),y=Y+.275,w=.328+.577*R(),s=R();
-       g.stick(x,Y+.219,z,.4+.41*R(),w,s<.16?0x849044:s<.51?0x627933:0x3b632b,plant,6,.416*w);
+       const tint=s<.16?0x879844:s<.51?0x527237:0x31582d;
+       ellipsoid(g,x,Y+.367,z,w,.317+.303*R(),tint,plant,7,4);
+       for(let k=0;k<3;k++){
+          const ax=i*2.4+2.094*k;
+          ellipsoid(h,x+w*.669*cos(ax),Y+.487,z+w*.669*sin(ax),w*.573,.23+.088*cos(i*.56+k),tint,plant,6,4)
+       }
        for(let j=0;j<3;j++){
           const X=x+w*(R()-.5),Z=z+w*(R()-.5),t=y+.413+R()*.659;
           h.pin([X,y,Z],[X+.119,t,Z-.037],.011,0x687831,plant,4);
-          h.stick(X+.119,t,Z-.037,.112,.086,s>.834?0xd08394:s>.609?0xebcc8d:s>.477?0xdaa766:s>.33?0xb4a3b9:0xde9b98,15,5,.021)
+          const flower=s>.834?0xd08394:s>.609?0xebcc8d:s>.477?0xdaa766:s>.33?0xb4a3b9:0xde9b98;
+          ellipsoid(h,X+.119,t,Z-.037,.078,.051,flower,15,6,3);
+          h.pin([X+.043,t-.293,Z-.024],[X+.199,t-.12,Z+.022],.053,0x68843b,plant,5,.005)
        }
     }
     // Wood seats and warm reading lights face the instrument.
@@ -131,6 +138,24 @@ function gardens(p,g,d,h){
        for(let k=0;k<6;k++)F.box(g,0,Y+.494,-.286+k*.113,2.718,.078,.096,ochre,wood);
        for(let k=0;k<4;k++)F.box(g,0,Y+.63+.091*k,-.346-.027*k,2.723,.074,.079,ochre,wood);
        p.props.push({x,z,w:2.681,d:.763,a:v,label:'花园座椅'});
+       if(j===0&&a===l+.266){
+          F.box(d,.637,Y+.539,-.127,.443,.013,.131,brass,bronze);
+          F.box(d,.637,Y+.548,-.127,.418,.008,.116,steel,49);
+          for(let n of [-1,1])d.stick(...F.p(.637+n*.195,Y+.549,-.127),.009,.01,flax,bronze,6);
+          const plaque=frame(...F.at(.637,-.083),v);
+          // Two faint marks on the same dial, two minutes apart.
+          for(let k=0;k<12;k++){
+             const t=k*T/12;
+             d.stick(...plaque.p(.042*sin(t),Y+.553,.041*cos(t)-.044),.003,.004,brass,bronze,5)
+          }
+          for(let a of [0,-T/30])d.pin(plaque.p(0,Y+.554,-.044),plaque.p(.036*sin(a),Y+.554,-.044+.036*cos(a)),.002,brass,bronze,4);
+          p.stories.push({id:'bridge-time',x:plaque.x,z:plaque.z,local:true,y:Y+1.662,r:1.177,label:'摸摸椅子上的两道铜线',
+             visit:(k,say)=>{
+                k.slowWatch=!k.slowWatch;
+                say(k.slowWatch?'“六点，按桥上的时间。” 两根分针刻在同一个小圆里，差了两格。铜牌边上还有一行更小的字。':
+                   '“后来钟修好了。她还是会坐在这里，多等我两分钟。”',6250)
+             }})
+       }
        p.sitting.push({id:'dials.'+j+'.'+v,label:'坐下看星仪报时',x,z,a:v-PI,y:Y+1.282,b:.044,fov:72})
     }
     for(let a of [b+.086,b+len-.086]){

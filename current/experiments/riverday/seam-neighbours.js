@@ -42,7 +42,7 @@ export function laundry(q){
  const {p}=q;
  const peg=-.116*5.263,top=2.127-.124*sin(PI*.384);
  const spot=q.sub(peg-.694,-.776);
- const present=c=>washingOut(c)&&(c.m>478&&c.m<819||c.m>1017&&c.m<1179);
+ const present=c=>washingOut(c)&&(c.m>478&&c.m<819||c.m>1017&&c.m<1179||c.event&&c.event.start-c.t<=19.7&&c.event.start>c.t);
  const hand=new T.Vector3();
  const rig=()=>{
     const a=walker('elder'),root=a.root,grip=reachArm(root,root,1,'Edda');

@@ -84,6 +84,12 @@
 
 ![雨棚下望金塔](WO-11/halt-south-rain.jpg)
 
+## 旧街的一场雨
+
+[露台和棋桌](WO-13a/notes.md) · [一把雨伞](WO-13a/pier-kid-rain.jpg) · [放晴](WO-13a/pier-close-1026.jpg) · [按桥上的时间](WO-13a/clock-etch-fair.jpg)
+
+![河湾的棋桌](WO-13a/clock-lamp-blue.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

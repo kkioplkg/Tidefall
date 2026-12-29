@@ -50,7 +50,10 @@ export function cafeTable(q,{parasole=false,guest=false,sit=true,c=0x426354,n=1,
  post(0,.071,0,.622,.045,ink,49,8,.063);
  post(0,.672,0,.072,.407,brass,bronze,20);
  post(0,.73,0,.024,.393,paper,porcelain,20);
- if(parasole)umbrella(detail,tiny,F.x,F.z,1.237,typeof parasole==='number'?parasole:0xa5382e,2.378);
+ if(parasole){
+    umbrella(detail,tiny,F.x,F.z,1.237,typeof parasole==='number'?parasole:0xa5382e,2.378);
+    (p.rainCaps??=[]).push({x:F.x,z:F.z,r:1.22,y:q.Y+2.37})
+ }
  for(const s of [-1,1]){
     const a=q.sub(0,s*.742,s===1?PI:0);
     seat(detail,tiny,a.F,c);

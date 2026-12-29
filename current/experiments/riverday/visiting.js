@@ -85,6 +85,7 @@ export function visitor(p,n){
  return T=>{
     const a=makeGuest(T),[c,h,w,y,key]=looks[n%looks.length];
     const root=a.root,head=root.getObjectByName('Head');
+    root.userData.appearance=n%looks.length;
     tailored(root.getObjectByName('Nilo_Coat'),linear(c),linear(h));
     root.scale.set(w,1,1);
     head.scale.set(1/y,y,1);

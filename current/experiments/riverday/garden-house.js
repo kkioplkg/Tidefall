@@ -1,6 +1,7 @@
 // Garden houses are laid out from the front door. The street, porch,
 // sash pockets and the much smaller rear gardens share one metre frame.
 import {Draw,wood,shingle,timber,cloth,brick,slate,bronze,gypsum,linear,rng} from './mesh.js';
+import {putAway} from './life-clock.js';
 import {quietRoom,eveningRoom} from './garden-rooms.js';
 import {part,paper,brass,ink} from './streetkit.js';
 import {bench,pot,windowThings} from './belongings.js';
@@ -148,7 +149,7 @@ export function mailbox(q,colour,id,mark=false){
  q.type(0,.994,.183,id,.113,.348,{color:linen,metal:true,g:q.tiny});
  if(mark)pearMark(q.sub(.219,.012,PI*.5),0,1.101,.003,.172,paper,q.tiny)
 }
-export const washingOut=c=>c.rain<.056&&c.m>440&&c.m<1183;
+export const washingOut=c=>!putAway(c)&&c.m>440&&c.m<1183;
 export function clothesline(q,len=4.8,palette=0xa16b49,reserve=false){
  const dry=new Draw('Linen in the garden'),towel=part({...q,detail:dry,tiny:dry});
  const p=(s,t)=>[len*(s-.5),2.127-.124*sin(s*PI),t];

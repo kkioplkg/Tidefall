@@ -4,6 +4,7 @@ import {Draw,wood,slate,cloth,porcelain,bronze,linear} from './mesh.js';
 import {building,part,neighbour,within,ink,brass,oak,paper} from './streetkit.js';
 import {desk,pot,books,lamp} from './belongings.js';
 import {session} from './parade.js';
+import {putAway} from './life-clock.js';
 import {contacts,relief} from './room-details.js';
 import {visitor} from './visiting.js';
 import {interior,oriel} from './inn-shell.js';
@@ -12,7 +13,7 @@ import {letter} from './inn-letter.js';
 const {PI,cos,sin}=Math;
 const dark=0x4a2a22,green=0x275145,rust=0x964335,linen=0xefe0bf,
       spruce=0x18433c,honey=0xb98550,stone=0xd0bd98;
-const all=[0,24],tea=[6,22],service=[6,23.75],tide=PI*2;
+const all=[0,24],tea=[6,22],service=[11,23.75],tide=PI*2;
 const tabletop=.757;
 
 function chair(q,tone,open=false){
@@ -106,8 +107,8 @@ function vacancy(a){
 const dinner=[[1.436,-1.336],[4.908,-1.403],[-1.719,-4.089],[1.517,-4.326],[4.921,-4.372],[-1.718,-7.619]];
 const tables=[[-1.714,-1.452],[4.87,-1.413],[third.x,third.z],[-1.731,-4.043],[1.429,-4.19],[4.849,-4.112]];
 export function diners(m,i){
- if(m>=1390)return i===5&&m<1425;
- return within(m,[11.25,15.5])?[0,3,5].includes(i):within(m,[17.5,1390/60])
+ if(m>=1390)return i===5&&m<1410;
+ return within(m,[11.5,15.5])?[0,3,5].includes(i):within(m,[17.5,1390/60])
 }
 
 function atTable(q,i,meal){
@@ -137,17 +138,17 @@ function atTable(q,i,meal){
     if(i<2)lamp(t,0,tabletop,.288,tea,0xefcc8d,.413)
  }
  if(meal||i===1){
-    const present=clock=>meal?diners(clock.m,i):within(clock.m,[8.75,20.534]);
+    const present=clock=>meal?diners(clock.m,i)||putAway(clock)&&clock.m>=930&&clock.m<1050&&[0,3,5].includes(i):within(clock.m,[8.75,20.534]);
     const c=session(q.p,visitor(q.p,meal?i:6),a.F,{cut:28,y:a.Y,light:.217,offset:1.88+i*3.322,present});
     if(meal)q.p.inn.diners.push({root:c.root,present})
  }
  if(meal&&(i===3||i===4)){
-    const present=t=>t.m>=1050&&t.m<1390;
+    const present=t=>t.m>=1050&&t.m<1390||i===3&&putAway(t)&&t.m>=690&&t.m<1050;
     const pal=session(q.p,visitor(q.p,i===3?0:2),b.F,{cut:28,y:b.Y+.009,
        light:.216,offset:i===3?7.655:3.245,present});
     q.p.inn.pairs.push({table:i,root:pal.root,present})
  }
- pendant(q,0,.029,meal?3.513:3.193,meal?service:tea,i%2?spruce:rust)
+ pendant(q,0,.029,meal?3.513:3.193,meal?(i%2?service:[11.5,23.5]):tea,i%2?spruce:rust)
 }
 
 function kitchen(q){

@@ -15,6 +15,8 @@ uniform float breeze;
 uniform float grade;
 uniform vec4 lots[14];
 uniform vec4 eaves[14];
+uniform vec4 caps[14];
+uniform int nCaps;
 attribute vec4 offset;
 varying float strength;
 #include <common>
@@ -42,6 +44,7 @@ void main(){
  // return around the west wall. Above the eaves the rain is still visible.
  if(d.x>104.84&&d.x<115.9&&d.z> -70.217&&d.z< -56.908&&d.y<14.58)f=1.;
  if(d.x>103.66&&d.x<105.22&&abs(d.z+61.905)<1.38&&d.y<10.532)f=1.;
+ if(d.y<6.17&&d.x>100.92&&d.x<105.09&&abs(d.z+61.462)<1.964)f=1.;
  if(d.x>66.57&&d.x<77.29&&d.z>22.79&&d.z<38.91&&d.y<6.91)f=1.;
  if(d.x>69.84&&d.x<77.29&&d.z>26.07&&d.z<38.91&&d.y<18.72)f=1.;
  if(d.y>grade)f=0.;
@@ -86,6 +89,14 @@ void main(){
     vec2 e=vec2(dot(fromLake,vec2(front.y,-front.x)),dot(fromLake,front));
     if(e.x> -33.3&&e.x<30.4&&abs(e.y)<2.62&&d.y<6.68-.19*e.y)f=1.;
  }
+ if(d.y<7.){
+    for(int i=0;i<14;i++){
+       if(i>=nCaps)break;
+       vec4 cap=caps[i];
+       vec2 delta=d.xz-cap.xy;
+       if(d.y<cap.z&&dot(delta,delta)<cap.w)f=1.;
+    }
+ }
  float end=pos.y*(.072+.174*k+.033*shower.z);
  d+=vec3(-end*wind,end,-.026*end);
  float damp=1.-smoothstep(5.,22.,h);
@@ -114,6 +125,8 @@ export function showers(g){
  const lots=g.seam?.lots??Array.from({length:14},()=>({F:{x:0,z:0,u:1,w:0},w:0,d:0,floors:0}));
  uniforms.lots={value:lots.map(({F,w,d})=>new T.Vector4(F.x,F.z,w/2,d/2))};
  uniforms.eaves={value:lots.map(({F,floors})=>new T.Vector4(F.u,F.w,road+3.078*floors+.231,0))};
+ const capCentre=new T.Vector3(),caps=Array.from({length:14},()=>new T.Vector4());
+ uniforms.nCaps={value:0};uniforms.caps={value:caps};
  const rain=new T.LineSegments(geo,new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false}));
  rain.frustumCulled=false;rain.name='Summer · rain';rain.renderOrder=120;g.scene.add(rain);
  g.ticks.push((q,t,quality)=>{
@@ -147,6 +160,18 @@ export function showers(g){
     if(g.track&&g.track.root.position.distanceTo(g.camera.position)<2.76&&y>9&&y<M.lounge+1.68){
        let v=g.track.root.position;r.set(v.x,v.z,2.48,1.912);uniforms.grade.value=y+1.89;
     }
+    let n=0;
+    for(const c of g.rainCaps??[]){
+       let cx=c.x,cz=c.z,cy=c.y;
+       if(c.root){
+          if(!c.root.visible||!c.handle.visible)continue;
+          c.handle.localToWorld(capCentre.set(0,.68,0));
+          cx=capCentre.x;cz=capCentre.z;cy=capCentre.y
+       }
+       if((cx-x)**2+(cz-z)**2<24**2&&y<17) caps[n++].set(cx,cz,cy,c.r*c.r);
+       if(n===caps.length)break
+    }
+    uniforms.nCaps.value=n;
     uniforms.shower.value.set(t%2973,.037+.0213*q.breeze+.0151*sin(.88*t),q.rain,(.37+.711*q.rain)*(quality>0?.897:.811));
     uniforms.light.value=q.light;
     geo.setDrawRange(0,2*floor((quality>0?N:13310)*(.08+.92*q.rain)))

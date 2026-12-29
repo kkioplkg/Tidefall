@@ -114,7 +114,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  function stand(){
     if(mode==='postcard'){g.inn.letter.show(false);mode='walk';stop();return}
     if(!seat)return;
-    Object.assign(p,seat);seat=null;mode='walk';stop()
+    Object.assign(p,seat);seat=null;g.taken=null;mode='walk';stop()
  }
  function clean(){
     if(mode==='postcard')stand();
@@ -122,7 +122,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     shoulder.bail();
     if(voyage)g.ferry.park(voyage.out?0:1);
     voyage=null;
-    mode='walk';seat=flight=lift=warp=outing=null;stop();
+    mode='walk';seat=flight=lift=warp=outing=null;g.taken=null;stop();
     g.iris.book.release();g.track.gate(0,0);transition=0
  }
  function place(q,level='street',h=floorOf(level)){
@@ -206,7 +206,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     },'touchdown')
  }
  function sit(q,inside=false){
-    seat={...p};mode='sit';stop();
+    seat={...p};g.taken=q;mode='sit';stop();
     Object.assign(p,{x:q.x+(inside?H.x:0),y:q.y+(inside?H.y:0),z:q.z+(inside?H.z:0),a:q.a,b:q.b,fov:q.fov,shift:.518});
     notice('拖动环顾　·　E 或移动起身')
  }
