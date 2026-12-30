@@ -61,7 +61,14 @@ const localWalk={
 function nearby(who,t,name,q){
  const m=t%1440;
  if(who.mode==='air')return who.cruise?'按 J 暂停或继续飞览，按 E 接管。想回到出发处，按 F。':'在开阔处按 E 落地，或按 F 回到起飞处。落地后可以导出书签。';
- if(who.mode==='rowing')return '用 W 和 S 划桨，A 和 D 转向。按 V 换到船头，按 E 可以沿原路返回。';
+ if(who.mode==='rowing'){
+    const s=who.rowing;
+    if(s?.home)return s.safe||s.phase==='berth'?
+       '小艇正在自动返航。按 E 可以直接靠岸。回到栈台后再打开书签。':
+       '小艇正沿原路返回。按 E 直接靠岸，或松开方向键再按 WASD 继续划。';
+    if(s?.phase==='cast')return '小艇正滑出栈台，稍后就能划桨。按 E 取消出发。';
+    return '用 W 和 S 划桨，A 和 D 转向。按 V 换到船头，按 E 可以沿原路返回。'
+ }
  if(who.mode==='water')return '渡船往返于柳岸与新城。按 E 可以直接靠岸，回到岸上再打开书签。';
  if(who.mode==='lift'||who.mode==='transfer')return '先在窗边看看城市。到站后，再沿着窗边慢慢走。';
  if(who.p.place==='books')return who.kept.borrowed?'《河上来信》在你这里。按 2 回柳岸公寓，在起居室左墙的书架旁按 E。':m>=600&&m<1320?'矮桌上有一本《河上来信》。按 E 借回家，或在亮着绿灯的窗边坐一坐。':'借书时间是 10:00 到 22:00。门外的绿箱子随时收还书，窗边留着一盏灯。';

@@ -1,0 +1,10 @@
+bridge=blue 分钟 1169 绘制 775 三角面 7.18M
+lake-pier=fair 分钟 2174 绘制 681 三角面 6.16M
+south-window=fair 分钟 2174 绘制 311 三角面 4.10M
+north-window=fair 分钟 2174 绘制 430 三角面 6.19M
+meadow-back=gold 分钟 1116 绘制 762 三角面 6.46M
+skiff-launch=852 分钟 852 绘制 650 三角面 5.52M
+skiff-tie=gold 分钟 1116 绘制 474 三角面 4.82M
+skiff-city=blue 分钟 1169 绘制 674 三角面 6.15M
+dune-ride=gold 分钟 1116 绘制 508 三角面 4.72M
+summit-approach=fair 分钟 2174 绘制 360 三角面 3.64M

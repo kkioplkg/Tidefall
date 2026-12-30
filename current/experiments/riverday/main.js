@@ -107,6 +107,7 @@ function begin(){
     change=1
  }
  function release(){
+    sound.still();
     held.clear();pointer=pinch=null;stick.x=stick.y=0;$('moPad').firstElementChild.style.transform='';
     who.stop()
  }
@@ -388,7 +389,6 @@ function begin(){
     $('intro').hidden=hint<=now||!!text||!!map.pin||!$('toast').hidden;
     $('keys').style.opacity=(now-readyTime<13900&&!text)?'1':'0';
     $('keys').hidden=now-readyTime>14800;
-    $('wash').style.opacity=who.fade;
     if(lastMode!==who.mode){lastMode=who.mode;hud.classList.toggle('reading',lastMode==='sit');change=2}
  }
  function size(level,frame=false){
@@ -408,7 +408,7 @@ function begin(){
  let taking=false;
  async function photo(){
     if(taking||active||state!=='play')return;
-    taking=true;
+    taking=true;sound.still();
     const m=time.t;
     try{
        const [w,h]=size(2,true);draw(who.view(),m,sceneTime);
@@ -448,6 +448,8 @@ function begin(){
        const view=title?{...rail,fov:innerWidth/innerHeight<1?68:52.7}:who.view();
        const flash=small.matches?0:pulse(q,sceneTime);
        const nums=model.paint(view,q,sceneTime,{flash});
+       // Transfer fades belong to the world, even when the HUD is hidden.
+       $('wash').style.opacity=title?0:who.fade;
        frame++;
        Object.assign(debug,{frame,last:view,q,stats:nums,level,fps:1000/weight,state,active});
        if(!title){

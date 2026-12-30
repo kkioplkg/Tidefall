@@ -133,6 +133,12 @@ function blades(g,boat){
        o.position.set(side*.712,.684,.195);
        o.quaternion.setFromUnitVectors(axis,dir);
        o.rotateX((1.-drive*pull)*1.413);
+       // Blade edge relative to the hull in XZ, relative to still water in Y.
+       if(s){
+          const tip=(s.bladeTips??=[new V(),new V()])[k];
+          tip.copy(o.position).addScaledVector(dir,1.6945).applyQuaternion(boat.quaternion);
+          tip.y+=boat.position.y
+       }
        if(on)person.arms[k](side*.712-dir.x*.599,.684-dir.y*.599,.195-dir.z*.599)
     }
  }

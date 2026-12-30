@@ -44,6 +44,8 @@
 
 [船屋](WO-08/skiff-shed-fair.jpg) → [长凳上的书](WO-08/skiff-bench-fair.jpg) → [船头](WO-08/ride-bow-gold.jpg) · [如何划船与验收](WO-08/notes.md)
 
+[八秒镜湖试听](WO-08c/minnow.mp3) · 按 O 开声音，在船头和船尾各听一程。[桨声、还艇与换乘](WO-08c/notes.md)
+
 ![在水上看金塔](WO-08/ride-astern-gold.jpg)
 
 ## 河畔旅店

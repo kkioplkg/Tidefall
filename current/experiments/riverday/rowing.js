@@ -41,7 +41,7 @@ export function rowing(g,p,notice,leave){
  let s=null;
  const active=()=>s!==null;
  function release(){
-    if(s)g.skiff=null;
+    if(s){g.sound?.still?.();g.skiff=null}
     s=null
  }
  function land(){
@@ -105,6 +105,7 @@ export function rowing(g,p,notice,leave){
        if(safe){s.safe=true;s.held=true}
        return
     }
+    g.sound?.still?.();
     s.home=true;s.safe=safe;s.held=true;s.rate=0;s.speed=0;
     if(s.phase==='cast'){s.phase='berth';s.a=launch.yaw}
     else s.phase='back';
