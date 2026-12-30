@@ -110,31 +110,60 @@ function memories(g,k){
 
 export function keepsake(g){
  const r=g.resident,sketch=g.brio.sketch;
- let ground;
- function resolve(q){
+ let ground,prior;
+ function surface(skipEdges){
+    return street({...g,podiumEdges:skipEdges?[]:g.podiumEdges,
+       props:g.props.map(o=>'away' in o?{...o,away:false}:o)})
+ }
+ // Old street bookmarks can sit just inside a newer sill, post or bench.
+ // Try the wall normal first, then slide along a chamfer or a pavement edge.
+ // Neither the old walkable surface nor any unrelated barrier may be crossed.
+ function clearEdge(x,z,h){
+    for(const e of g.podiumEdges||[]){
+       const dx=x-e.x,dz=z-e.z,s=Math.sin(e.a),c=Math.cos(e.a);
+       if(Math.abs(dx*c-dz*s)>e.w/2+.264||Math.abs(dx*s+dz*c)>e.d/2+.264)continue;
+       prior??=surface(true);
+       if(prior.probe(x,z,'street',h)!==h)return;
+       const kind=prior.kind;
+       for(const turn of [0,1,-1,2,-2,3,-3,4,-4]){
+          const a=e.a+turn*Math.PI/8,stepX=.04*Math.sin(a),stepZ=.04*Math.cos(a);
+          for(let i=1;i<=40;i++){
+             const u=x+i*stepX,v=z+i*stepZ;
+             if(prior.probe(u,v,'street',h)!==h||prior.kind!==kind)break;
+             if(ground.probe(u,v,'street',h)===h&&ground.kind===kind)return [u,v]
+          }
+       }
+    }
+ }
+ function resolve(q,reading){
     fields(q,['x','z','h','a','b','fov','shift','level']);
-    const {x,z,h,a,b,fov,shift,level}=q;
+    let {x,z,h,a,b,fov,shift,level}=q;
     check(levels.has(level)&&[x,z,h,a,b,fov,shift].every(Number.isFinite));
     check(x>=-4720&&x<=610&&z>=-4940&&z<=341&&Math.abs(h)<1000,blocked);
     check(Math.abs(a)<=Math.PI&&Math.abs(b)<=1.52&&fov>=16&&fov<=94&&shift>=0&&shift<=1);
     // A private probe keeps preview and rejected files from mutating the
     // resident's probe. Include movable stands and parking spots even when
     // absent today. They may be present at the bookmarked hour.
-    ground??=street({...g,props:g.props.map(o=>'away' in o?{...o,away:false}:o)});
-    const floor=ground.probe(x,z,level,h);
+    ground??=surface(false);
+    let floor=ground.probe(x,z,level,h);
+    if(reading&&floor===null&&level==='street'){
+       const near=clearEdge(x,z,h);
+       if(near){[x,z]=near;floor=ground.probe(x,z,level,h)}
+    }
     check(Number.isFinite(floor)&&Math.abs(h-floor)<.0001,blocked);
     return {x,z,a,b,fov,shift,level,h:floor,y:floor+eye,place:ground.kind}
  }
 
- function validate(data){
+ function validate(data,reading=false){
     const {seed,t,home,kept,pose}=data;
     check(Number.isSafeInteger(seed)&&seed===g.calendar.seed,'这份书签使用另一套天气，请在相同天气种子的散步中打开。');
     check(minute(t));
     fields(home,['unpacked','curtains','lamp']);
     check(typeof home.unpacked==='boolean'&&typeof home.curtains==='boolean'&&['auto','on','off'].includes(home.lamp));
     story(kept,data.sketch,t);
-    const stand=resolve(pose);
-    const name=neighbourhood(stand)[0];
+    const stand=resolve(pose,reading);
+    const moved=stand.x!==pose.x||stand.z!==pose.z;
+    const name=neighbourhood(stand)[0]+(moved?'（在原位旁落脚）':'');
     return {stand,summary:{name,t,seed}}
  }
 
@@ -151,13 +180,13 @@ export function keepsake(g){
  }
 
  function inspect(text){
-    return validate(decode(text)).summary
+    return validate(decode(text),true).summary
  }
 
  function read(text){
     stationary(r);
     const data=decode(text);
-    const {stand,summary}=validate(data);
+    const {stand,summary}=validate(data,true);
     // Everything above is read-only. load() runs the live collision test
     // before releasing a seat, telescope, letter or open book.
     check(r.load(stand),blocked);

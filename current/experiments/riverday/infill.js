@@ -3,12 +3,30 @@ import {house,make,finish,skins,place} from './row.js';
 import {link,route,banks,road as y} from './layout.js';
 import {nearWalk,lineDist} from './fabric.js';
 import {panel,hull,garden,rail,floorplate} from './spirekit.js';
+import {podium} from './meridian.js';
 import {word} from '../highline/garden/sign.js';
 const {abs,cos,sin,PI,hypot,max,min,floor,round}=Math;
 const colours=[0x796c59,0x657275,0xa8a28d,0x54646c,0xc0b09a,0x76655b,0x718279];
 const cream=0xd5c29f,lead=0x52606a,glowink=linear(0xffcb78,1.21),deep=0x283a41,linen=0xd4b797;
 const order=['ACACIA','HAVEN','BLUE NOTE','LAUREL','CORINTH','OAK + IVY','PORTSIDE','FENNEC','OHM','AVALON','CEDAR','MAYFIELD','TILDE','ELIOT','SOLACE','RUE','THE BAY','JARDIN','CEDAR + CO'];
 const pick=(r,a)=>a[floor(r()*a.length)];
+// The land registry records the stone wall. East Walk also projects
+// 5.31 m beyond both diagonal faces, up to the copper drip mould.
+const eaves=[1,3].flatMap(i=>{
+ const A=podium[i],B=podium[i+1],dx=B[0]-A[0],dz=B[1]-A[1];
+ const k=5.31/hypot(dx,dz);
+ return [A,B].map(([x,z])=>[x+dz*k,z-dx*k])
+});
+function rearSetback(x,z,w,d,a){
+ const u=cos(a),v=sin(a);
+ let overlap=0;
+ for(const [X,Z] of eaves){
+    const side=(X-x)*u-(Z-z)*v,front=(X-x)*v+(Z-z)*u;
+    if(abs(side)<w*.5&&front<0)overlap=max(overlap,front+d*.5)
+ }
+ // Leave room for the projecting bands and a pedestrian beyond the pier.
+ return overlap>0?overlap+1.55:0
+}
 export function middle(p){
  const V=p.urban,R=rng(657137),B=p.boulevard,centres=[];
  const wards=new Map(),buyers=[];
@@ -71,7 +89,16 @@ export function middle(p){
           if(offset<18.2)return false
        }
     }
-    const {g,f,d:little,s,b}=group(x,z),P=frame(x,z,a);
+    // Keep the parcel and shopfront fixed. Releasing the strip behind
+    // the building back to the generator would also move later lots.
+    const plot=frame(x,z,a),depth=d;
+    const lane=frame(...plot.at(0,d*.5),a);
+    const cut=style>1?rearSetback(x,z,w,d,a):0;
+    if(cut){
+       [x,z]=plot.at(0,cut*.5);
+       d-=cut
+    }
+    const {g,f,d:little,s,b}=group(plot.x,plot.z),P=cut?frame(x,z,a):plot;
     const tall=style>1,office=style===2,light=style===3;
     const roof=pitch||((office?4.136:3.461)*levels+y+(office?1.971:.987));
     const Q=oct(x,z,w,d,tall?min(w,d)*.123:.417,a);
@@ -79,10 +106,9 @@ export function middle(p){
     const board=pick(R,colours),sub=R();
     const four=Array.from({length:4},(_,j)=>j);
     const shadow=R()*134;
-    const near=nearWalk(x,z,69),busy=nearWalk(x,z,134);
+    const near=nearWalk(plot.x,plot.z,69),busy=nearWalk(plot.x,plot.z,134);
     const roofTint=pick(R,[0x63564e,0x696969,0x85786b,0x615957]);
     const fascia=(q,Y,h,t,color=trim,G=f)=>edgeLoop(G,q,Y,h,t,color,tall?49:slate);
-    const lane=frame(...P.at(0,d*.5),a);
     // Surveyed Portside frontage. Keep its roof, neighbours and seeded
     // layout, but release one actual room and the recessed footway below.
     const cycleWorks=!tall&&hypot(x+156.1324,z+733.7493)<.17;
@@ -90,7 +116,7 @@ export function middle(p){
     // setback only where the plan can actually support a usable ledge.
     if(tall){
        const podium=min(y+8.33,roof-4.1),z1=roof-(levels>7?min(roof*.311,12.21):0);
-       const B=hull(x,z,w*.952,d*.943,1.731,a,office&&id%4===0?2:0);
+       const B=hull(x,z,w*.952,depth*.943-cut,1.731,a,office&&id%4===0?2:0);
        solid(g,Q,y-.045,podium,board,45,roofTint,shadow);
        if(podium<roof){
           solid(g,B,podium,z1,board,office?41:43,roofTint,shadow);
@@ -187,7 +213,7 @@ export function middle(p){
     P.box(s,0,y-.023,0,w+3.574,.113,d+4.136,0x8a7e70,street);
     const G=frame(...P.at(0,.36),a);
     place(p,G,-w*.5,w*.5,d*.5+.36-(cycleWorks?7.72:0),-d*.5-.36,'Riverside block',roof+4.66);
-    V.book(x,z,w+.613,d+1.663,a,'Riverside block');
+    V.book(plot.x,plot.z,w+.613,depth+1.663,a,'Riverside block');
     centres.push({x,z,a,w,d,h:roof-y,style});return true
  }
  // Approach from the old bank, street frontage first, backs of buildings

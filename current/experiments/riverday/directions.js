@@ -116,7 +116,8 @@ function make(g,G,level){
     // Lake pier end, riverside terraces and Meridian's eastern colonnade.
     corners(Y,[[-392,-128.36],[100.76,-53.2],[100.84,-57.05],[99.97,-109.88],[99.52,-301.96]]);
     line([[62.4,9],[62.4,44.2]],7.2);
-    line([[-271,-1101],[-271,-1228.06]],10.68);
+    // Continue round the northeast corner into the narrow lane behind Meridian.
+    line([[-271,-1101],[-271,-1228.06],[-284,-1243.43],[-394,-1243.43]],10.68);
     for(const z of [-1138.04,-1150.43,-1162.92,-1175.3,-1187.78,-1212.62,-1225.04])
       corners(Y,[[-272.53,z],[-274.94,z]]);
     corners(Y,[[-274.27,-1229.04],[-275.85,-1229.04],[-275.85,-1225.04]]);

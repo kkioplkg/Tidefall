@@ -53,7 +53,7 @@ export function street(g){
        grid.get(k).push([name,F]);
     }
  }
- for(let t of g.blocks.concat(g.props)){
+ for(let t of g.blocks.concat(g.props,g.podiumEdges||[])){
     if(t.floor>road+.546)continue;
     const r=t.r||hypot(t.w,t.d)/2;
     const hit=test(t);

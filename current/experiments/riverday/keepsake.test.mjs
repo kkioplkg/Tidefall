@@ -15,7 +15,7 @@ const {strolls}=await import('./strolls.js');
 function fixture(props=[]){
  let resets=0;
  const rest=()=>resets++,noop=()=>{};
- const g={clock:clock(2174.25),calendar:calendar(331),ticks:[],props,upperProps:[],blocks:[],solids:[],
+ const g={clock:clock(2174.25),calendar:calendar(331),ticks:[],props,upperProps:[],blocks:[],solids:[],list:[],
     seam:{pantry:0,surface:noop},brio:{},willow:makeWillow(T,{low:true}),northTea:{rest},linnPour:{rest},
     porticoes:[],bookshop:{register:{rest},inside:()=>false},flat:{lights:{clear(){delete g.kept.roomLights}}},
     cape:{land:()=>4},track:{at:noop,gate:noop},ferry:{park:noop},sitting:[],
@@ -146,7 +146,18 @@ if(process.env.HTML){
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(pathToFileURL(process.env.HTML).href+'?still&seed=331',{timeout:90000});
     await page.waitForFunction(()=>window.river?.ready,null,{timeout:90000});
-    const result=await page.evaluate(stops=>{
+    // Five 04d poses against a foot, two sills, a grille and the chamfer.
+    const old=fixture().book.write();
+    const prior=[
+       [-426.60989,-1180],[-426.60182,-1176.893],[-350,-1241.93682],
+       [-294.822,-1241.93682],[-420.51014,-1235.88542]
+    ].map(([x,z])=>altered(old,d=>{
+       Object.assign(d.pose,{x,z,h:3.24,a:-.76,b:-.21,fov:63,shift:.56,level:'street'});
+       Object.assign(d.kept,{flower:true,borrowed:true,bookPage:2,seeds:7});
+       d.home.curtains=true
+    }));
+    const blocked=altered(prior[0],d=>{d.pose.x=-425.75});
+    const result=await page.evaluate(({stops,prior,blocked})=>{
        const {book,model,who:r,time,aim,draw,marks}=river;
        const g=model.game,k=r.kept,p=r.p;
        const check=(ok,line)=>{if(!ok)throw Error(line+' @ '+JSON.stringify([p.place,r.mode,r.action()?.label,time.t]))};
@@ -167,6 +178,22 @@ if(process.env.HTML){
           check(JSON.stringify(r.save())===pose&&r.mode==='walk','round trip '+id)
        }
        const fresh=book.write();
+       for(const raw of prior){
+          const before=book.write(),preview=book.inspect(raw);
+          check(before===book.write()&&preview.name.includes('原位旁'),'preview');
+          book.read(raw);
+          const pose=JSON.parse(raw).pose;
+          check(Math.hypot(p.x-pose.x,p.z-pose.z)<=1.601&&p.h===pose.h&&p.a===pose.a,'relocation');
+          check(p.b===pose.b&&p.fov===63&&k.flower&&k.borrowed&&k.seeds===7&&k.bookPage===2&&
+             time.t===2174.25&&g.willow.state.curtains,'memory');
+          const moved=book.write();
+          book.read(moved);check(book.write()===moved,'second restore changed position')
+       }
+       const before=book.write();
+       let refused=false;
+       try{book.read(blocked)}catch{refused=true}
+       check(refused&&book.write()===before,'inside old wall');
+       book.read(fresh);
        for(const mark of marks){at(mark.id);round(mark.id)}
        for(const [id,[,pose,level]] of Object.entries(stops)){
           check(r.place(pose,level),id);round(id)
@@ -237,8 +264,8 @@ if(process.env.HTML){
        check(!k.bearings&&!k.borrowed&&!k.bookPage&&!k.ledger&&!('northJar' in k)&&
           !k.postcard&&!g.brio.sketch.ready&&g.seam.pantry===0,'earlier bookmark');
        check(!localStorage.length,'unexpected storage');
-       return {marks:marks.length,views:Object.keys(stops).length,events}
-    },strolls);
+       return {marks:marks.length,views:Object.keys(stops).length,events,relocated:prior.length}
+    },{stops:strolls,prior,blocked});
     assert.deepEqual(errors,[]);
     console.log('keepsake: offline game',result)
  }finally{await browser.close()}

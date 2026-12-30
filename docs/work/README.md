@@ -26,6 +26,10 @@
 
 [二楼的窗](WO-07/notes.md) · [亮灯前后的同一段街](WO-07/old-row-blue.jpg) · [深夜](WO-07/old-row-1380.jpg)
 
+## 绕到塔背后
+
+[北巷尽头](index.html#narrowblue) → [檐口间的一线天](index.html#lookbetween) → [从东廊回去](WO-03c/notes.md)。旧书签如果贴着后来补齐的窗槛，打开时会预告附近的落脚点。
+
 ## 雨后进金塔
 
 [南门](WO-06b/steps-sign-blue.jpg) → [大厅](WO-05/lobby-fair.jpg) → [接待桌](WO-05/meridian-bell-blue.jpg) → [旧锚](WO-05/meridian-anchor-blue.jpg) → [信箱厅](WO-05/meridian-post-blue.jpg) · [复核记录](WO-05/notes.md)

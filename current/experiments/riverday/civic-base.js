@@ -17,11 +17,18 @@ export const copperHall=road+.074;
 export function podiumBase(p){
  const set=building(p,origin,'plinth','city',copperHall);
  const q=part(set);
+ // This stonework already belongs to the tower parcel. As street
+ // furniture its bounding circles would re-seed roadside trees and lamps.
+ const edges=p.podiumEdges=[];
  for(let [i,[ax,az]] of podium.entries()){
     const [bx,bz]=podium[(i+1)%8];
     const u=bx-ax,v=bz-az,w=hypot(u,v),n=max(1,round(w/6.21)),pitch=w/n;
     const f=q.sub((ax+bx)*.5-M.x,(az+bz)*.5-M.z,atan2(v,-u));
     const {box,trim:B}=f;
+    const stop=(u,v,w,d,label)=>{
+       const [x,z]=f.F.at(u,v);
+       edges.push({x,z,a:f.F.a,w,d,label})
+    };
     // A thin, dark return under the old glass is visible from above.
     box(0,11.878,-.068,w+.241,.289,1.724,iron,49);
     box(0,11.292,-.071,w+.411,1.146,.882,limestone,lime);
@@ -59,7 +66,15 @@ export function podiumBase(p){
        }
        box(post,2.609,.08,.747,height,.713,limestone,lime);
        box(post,.42,.171,.912,.917,.853,0x83776b,slate);
-       B(post,2.913,.478,.147,4.216,.142,brushed,bronze)
+       B(post,2.913,.478,.147,4.216,.142,brushed,bronze);
+       // The solid podium ends at the wall line. Trace the projecting
+       // feet and sills on the north and west walks, including the bevels.
+       // The public south entrance and east arcade own their thresholds.
+       if(i===0||i>=5){
+          stop(post,.171,.912,.853,'裙楼柱脚');
+          const depth=blind ? .347+.095/2 : .123+.417/2;
+          stop(x,depth/2,pitch,depth,blind?'设备百叶':'石窗槛')
+       }
     }
  }
  set.finish(1160)

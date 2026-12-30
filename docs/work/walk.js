@@ -83,6 +83,8 @@ const route = [
  ['pram','13b/plaza-crossing-fair','plaza-crossing','A family outing','把小车从水边推过去','姐姐走几步就回头。喷泉另一边，两个同事也正往这边来，一个人手里还拿着一张图。','沿着石缝往塔里走，门口有人领着孩子认地上的年线。'],
  ['threeroofs','13b/plaza-postcard-blue','plaza-postcard','Three roofs','还没封顶时画的塔','西侧长凳后面挂着一张旧画。三个屋顶那么不一样，倒让人想看看当年那群小孩子如今住在哪里。','走近按两次 E。雨天这里也坐得下三个人。'],
  ['hall','13c/plaza-blue','plaza','Meridian','金塔前庭','抬头看，铜肋的亮线在设备层断开。路灯、檐下的筒灯和零星亮着的房间，让人能辨认楼下的入口。','沿正中的步道走进门厅。按 M 可以查看地图。'],
+ ['narrowblue','03c/podium-reverse-blue','podium-reverse','One more turning','再拐一个弯','北巷里的风比大街上小。走到这根石柱前，一侧是邻楼透出的一线天，另一侧是还开着门的东廊。','走到柱子前，顺着地上的黄铜线往左，沿东廊往南逛。按 M 可以标记金塔前庭。'],
+ ['lookbetween','03c/podium-joint-fair','podium-joint','Above the corner','一线天','从东廊拐出来，檐口和隔壁的窗子之间，刚好能望见下一条街。','拖动画面向上看，再退两步看看立柱上的铜线。'],
  ['south','06b/steps-sign-blue','steps-sign','Meridian · South','铜线穿过了门','脚下的铜线从前庭圆心一直伸进门里。门檐够高，容得下雨天赶来避雨的人，也容得下停下来看天的人。','从三组敞开的门里任选一组。走到正中看脚下的刻度。'],
  ['clock','05/lobby-fair','meridian-lobby','One floor for all','四十七个夜晚','钟下有三樘电梯，右边立着一块刻了四十七道痕的石碑。顺着地上的两条铜线看过去，柜台上摊着前一位访客写过的本子。','靠近接待台按 E 留言。想歇一会儿，可以坐在旧锚旁。'],
  ['post','05/meridian-post-blue','meridian-post','Letters upstairs','有人落下今天的报纸','一排排的铜格在廊下亮起来。有一格还夹着今天的报纸，露出几行有关旧港小学的消息。','沿信箱找露出的报纸。返回门厅，走到钟下按 E 上 148 层。'],
@@ -214,11 +216,13 @@ for(const [,id,,caption,title] of route){
  textByView.set(view,(textByView.get(view)||'')+' '+caption+' '+title)
 }
 const placeLabels={
+ 'podium-joint':'金塔东廊 · 檐下的一线天','podium-jointlow':'金塔东廊 · 转角石柱','podium-reverse':'回望东廊','podium-east':'金塔 · 东廊北端','podium-lane':'金塔 · 北巷西口','podium-backlane':'金塔 · 北巷东段','podium-garden':'金塔 · 西侧步道','podium-court':'金塔 · 西北转角','podium-w2':'金塔 · 沿河外街','podium-n2':'金塔 · 北墙',
  'lobby':'金塔 · 滨河门厅','east-flank':'金塔 · 东廊外侧','lake-west':'镜湖 · 临水的画架','lake-sw':'镜湖 · 南岸回望',
  'seam-hearth':'北缝 · 苹果树与厨房','seed-home':'共用菜园 · 从田埂看家'
 };
 Object.assign(names,placeLabels);
 Object.assign(arrivals,{
+ 'podium-joint':'podium-joint','podium-jointlow':'podium-jointlow','podium-reverse':'podium-reverse','podium-east':'podium-east','podium-lane':'podium-lane','podium-backlane':'podium-backlane','podium-garden':'podium-garden','podium-court':'podium-court','podium-w2':'podium-w2','podium-n2':'podium-n2',
  'span-approach':'bridge','span-center':'bridge','span-view':'bridge','span-wrap':'bridge','span-out':'bridge','span-side':'bridge','span-old':'bridge','span-rail':'bridge','span-rise':'bridge','span-low':'bridge','span-west':'bridge',
  'brass-sill':'plaza','brass-canopy':'plaza','brass-corner':'plaza','brass-house':'plaza','brass-window':'plaza','brass-tram':'plaza','brass-pass':'plaza','brass-reading':'plaza','brass-peel':'plaza','brass-silk':'plaza','brass-table':'plaza','brass-shadow':'plaza','brass-north':'plaza','brass-descent':'plaza',
  'meridian-stoop':'meridian-door','meridian-view':'meridian-door','meridian-walk':'meridian-post',
