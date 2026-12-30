@@ -3,6 +3,7 @@
 // reuse the roof and chimney grammar without duplicating the joinery.
 import {Draw,linear,frame,oct,rng,solid,edgeLoop,expand,belt,loft,shop,satin,gypsum,bronze,glow,plant,timber,cloth,wood,shingle,slate,brick,lime,rect,mix,oct as octagon,glass,grass} from './mesh.js';
 import {arc,disk,bow,strand,irisMark} from '../highline/garden/mould.js';
+import {orchidWindow,laneReturn} from './school-lane.js';
 import {guesthouse} from './inn.js';
 import {fitHome,sillLife,counterCase} from './window-rooms.js';
 import {miette,mietteHours} from './miette.js';
@@ -208,6 +209,7 @@ function establish(q){
     const x=lo+run*(i+.5),door=i===entry;
     const W=run-.448,H=door?2.918:2.42,Y=door?A+1.537:A+1.896;
     if(q.inn)row(x+run*.5,A+.449*G,-.038,.389,G*.917,.706,trim,lime);
+    else if(q.returnWindow&&i===bays-1)row(x+run*.5-.104,A+.449*G,-1.387,.181,G*.917,3.415,trim,lime);
     else row(x+run*.5,A+.449*G,-1.387,.389,G*.917,3.415,trim,lime);
     if(i===0)row(x-run*.5+.029,A+.447*G,-1.421,.362,G*.92,3.397,trim,lime);
     for(let s of [-1,1]){
@@ -319,6 +321,7 @@ export function house(set,F,w,e,type,mode,i,depth=15.634,name=shops[i%shops.leng
  q.bw=bw;
  q.block=address(F);
  q.inn=q.street==='Water court'&&name==='Margot';
+ q.returnWindow=q.street==='Bank'&&name==='Paola';
  q.fitted=/^(Water court|Dyers|Bank|Press|Pavilion|Whitby|Yard|School Lane|Parade )/.test(q.street);
  p.windowStock??={ground:[],upper:[]};
  // Rear flats have separate windows and their own chimney stacks.
@@ -327,12 +330,21 @@ export function house(set,F,w,e,type,mode,i,depth=15.634,name=shops[i%shops.leng
     F.box(g,0,(top+road)*.5,-(depth+rear)/2,w,top-road,depth-rear,wall,loft);
     for(let s of [-1,1])F.box(g,(w*.5-.071)*s,(top+road)*.5,-6.948,.135,top-road,7.369,wall,k);
     F.box(g,w*.247,first+H*1.5,-6.933,w*.493,H,7.38,wall,loft)
+ }else if(q.returnWindow){
+    F.box(g,-.22,(top+road)*.5,-depth*.5-1.6369,w-.46,top-road,depth-3.213,wall,loft);
+    laneReturn(q,depth,windowBay)
  }else F.box(g,0,(top+road)*.5,-depth*.5-1.6369,w-.02,top-road,depth-3.213,wall,loft);
  const back=first+(q.fitted?H:0);
- if(top>back&&!q.inn)F.box(g,0,(top+back)*.5,-1.91,w-.02,top-back,3.027,wall,k);
+ if(top>back&&!q.inn){
+    const inset=q.returnWindow?.22:0;
+    F.box(g,-inset,(top+back)*.5,-1.91,w-.02-2*inset,top-back,3.027,wall,k)
+ }
  if(q.fitted){
     if(q.inn)F.box(g,w*.247,first+H*1.5,-1.94,w*.493,H,3.044,wall,k);
-    for(let s of [-1,1])F.box(g,s*(w*.5-.069),first+(q.inn?H:H*.5),-1.836,.128,q.inn?H*2:H,3.38,wall,k);
+    for(let s of [-1,1]){
+       if(s===1&&q.returnWindow)orchidWindow(q,bays-1);
+       else F.box(g,s*(w*.5-.069),first+(q.inn?H:H*.5),-1.836,.128,q.inn?H*2:H,3.38,wall,k)
+    }
  }
  for(let s of [-1,1]){
     F.box(g,(w/2-.112)*s,(first+road)/2,-1.7,.209,first-road,3.48,wall,k);

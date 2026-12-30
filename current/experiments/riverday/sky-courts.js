@@ -1,5 +1,8 @@
 // Two breaks in the long office elevation. Dimensions follow the lower
 // and upper curtain walls. All local +Z directions face out of the tower.
+import * as T from 'three';
+import {ease} from './weather.js';
+import {surface} from './surface.js';
 import {Draw,frame,rng,wood,bronze,slate,cloth,gypsum,plant,porcelain} from './mesh.js';
 import {meridian as M,road} from './layout.js';
 import {part,skins,business,brass,ink,oak,paper} from './streetkit.js';
@@ -306,6 +309,46 @@ function homes(q,seed,levels){
  }
  base(q.sub(0,0,0,levels*4.016),w+.227,7.532,.491)
 }
+// The continuous glass and bronze ribs already exist behind the south
+// loggias. Fade to that real facade in daylight once the rooms shrink to
+// a few pixels. Distance alone is misleading at a corner or through a lens.
+function riverGlazing(p,mesh,start){
+ const full=mesh.geometry,homes=new T.BufferGeometry();
+ homes.attributes=full.attributes;
+ homes.index=full.index;
+ homes.setDrawRange(start,full.index.count-start);
+ const bounds=new T.Box3(),point=new T.Vector3();
+ for(let i=full.index.getX(start);i<full.attributes.position.count;i++)
+    bounds.expandByPoint(point.fromBufferAttribute(full.attributes.position,i));
+ homes.boundingSphere=bounds.getBoundingSphere(new T.Sphere());
+
+ // During the dissolve, resolve the front surface before blending so that
+ // stacked walls, blinds and fittings contribute exactly once per pixel.
+ function layer(order){
+    const o=new T.Mesh(homes,surface(p.io));
+    o.layers.mask=mesh.layers.mask;o.renderOrder=order;
+    o.receiveShadow=true;o.visible=false;p.scene.add(o);return o
+ }
+ const depth=layer(80),tint=layer(81);
+ depth.material.colorWrite=false;
+ // Match the ordinary LEQUAL test, including its reversed-depth equivalent.
+ Object.assign(tint.material,{depthWrite:false,
+    blending:T.CustomBlending,blendSrc:T.ConstantAlphaFactor,blendDst:T.OneMinusConstantAlphaFactor});
+ let glass=0;
+ p.ticks.push(q=>{
+    const {x,z}=p.camera.position;
+    const distance=z-M.z-48-.64*Math.abs(x-M.x);
+    const lens=Math.min(1,2/p.camera.projectionMatrix.elements[5]);
+    glass=ease(406,820,distance*lens)*ease(.35,.89,q.day);
+    tint.material.blendAlpha=1-glass;
+    depth.visible=tint.visible=glass>0&&glass<1
+ });
+ // Only the main and reflected views see the shortened index range. Leave
+ // the full mesh for flight clearance, the sun and the shared shadow atlas.
+ mesh.onBeforeRender=()=>{if(glass>0)full.setDrawRange(0,start)};
+ mesh.onAfterRender=()=>{if(glass>0)full.setDrawRange(0,Infinity)}
+}
+
 export function skyCourts(p){
  const shell=new Draw('Meridian · sky loggias'),detail=new Draw('Meridian · terrace rails');
  const tiny=new Draw('Meridian · table settings'),glass=new Draw('Meridian · balustrades');
@@ -318,12 +361,12 @@ export function skyCourts(p){
  orchard(side(28.453,55.25,road+121.366),37.861,63,1);
  orchard(side(56.66,-1.771,road+117.354,PI*.5),28.54,48,1);
  orchard(side(21.663,-55.25,road+113.342,PI),27.168,79,-1);
- // 24 river-facing homes. The six on the north sit one storey lower.
+ // Keep the gardens and the six north homes ahead of the two south bays.
+ homes(side(-11.839,-43.805,road+309.744,PI),24,2);
+ const start=shell.i.length;
  homes(side(-21.865,43.805,road+309.744),0,4);
  homes(side(21.163,43.805,road+313.76),12,4);
- homes(side(-11.839,-43.805,road+309.744,PI),24,2);
- p.add(shell,{role:'gold'});
- // The main floorplates, trees, plaster and pendants remain on the skyline.
+ riverGlazing(p,p.add(shell,{role:'gold'}),start);
  // Cull book spines, leaf blades and thin rails before their reflections
  // cost more than the windows seen from the avenue.
  p.add(detail,{role:'gold-openings',cut:236});

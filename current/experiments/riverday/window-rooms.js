@@ -186,18 +186,26 @@ export function sillLife({F,d,screen},plan,u,lo,w,h,rail){
 export function fitHome(h,plan,u,lo,width,height,balcony){
  const {p,F,first,H,bw,upper,screen,d}=h,r=plan.rank,window=lo-first;
  const q=part({p,F,Y:first,K:skins.old,tag:'upstairs',shell:upper,detail:upper,tiny:d,glass:screen},u);
- const D=3.213;
+ // The return stone stops 5 mm inside the plot at either end. Keep
+ // the room lining behind it, including the edges of the slabs and trim.
+ const D=3.213,edge=s=>s*u>(h.w-bw)*.5-.001;
+ const a=edge(-1)?.026:0,b=edge(1)?.026:0;
+ const offset=(a-b)*.5,lining=bw-a-b;
  const plaster=biscuit[(r>>3)%biscuit.length];
- q.box(0,.034,-D*.5,bw,.076,D,0x885937,wood);
- q.box(0,H-.062,-D*.5,bw,.152,D,0xe5dcd1,gypsum);
- q.box(0,H*.5,-D,bw,H,.059,plaster,gypsum);
+ q.box(offset,.034,-D*.5,lining,.076,D,0x885937,wood);
+ q.box(offset,H-.062,-D*.5,lining,.152,D,0xe5dcd1,gypsum);
+ q.box(offset,H*.5,-D,lining,H,.059,plaster,gypsum);
  const line=H-.667;
- q.trim(0,line,-D+.057,bw,.057,.073,0xbba990,wood);
- q.trim(0,.181,-D+.112,bw,.213,.084,trim,wood);
- q.trim(0,.483,-D+.047,bw,.936,.094,0x62412e,wood);
- q.trim(0,.965,-D+.11,bw,.044,.088,oak,wood);
+ q.trim(offset,line,-D+.057,lining,.057,.073,0xbba990,wood);
+ q.trim(offset,.181,-D+.112,lining,.213,.084,trim,wood);
+ q.trim(offset,.483,-D+.047,lining,.936,.094,0x62412e,wood);
+ q.trim(offset,.965,-D+.11,lining,.044,.088,oak,wood);
  for(let side of [-1,1]){
-    q.box(side*(bw*.5-.028),H*.5,-1.697,.071,H,3.12,plaster,gypsum);
+    // Keep the inside face and the furniture clearance exactly as built.
+    if(!(h.returnWindow&&side===1&&edge(side))){
+       const thickness=edge(side)?.0375:.071;
+       q.box(side*((bw+thickness)*.5-.0635),H*.5,-1.697,thickness,H,3.12,plaster,gypsum)
+    }
     q.trim(side*(bw*.5-.081),line,-1.764,.061,.057,2.851,0xbba990,wood);
     q.trim(side*(bw*.5-.071),.116,-1.748,.057,.193,2.781,trim,wood);
  }

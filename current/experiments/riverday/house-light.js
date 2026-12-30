@@ -39,7 +39,8 @@ function connect(o,inv,lamps){
  o.geometry.setAttribute('circuits',new T.BufferAttribute(data,3))
 }
 
-function dimmer(material,levels){
+function dimmer(material,levels,paper){
+ const reveal=/^Willow_(Stone|Joinery|Weave|Gilding|Plaster)$/.test(material.name);
  const original=material.onBeforeCompile,emitter=material.name==='Willow_Lamp';
  const oldKey=material.customProgramCacheKey();
  material.customProgramCacheKey=()=>oldKey+'/linn-27/'+material.name;
@@ -47,25 +48,46 @@ function dimmer(material,levels){
     original.call(this,shader,renderer);
     if(!shader.uniforms.homeNight)throw Error('Willow material '+material.name+' has no interior light map');
     shader.uniforms.houseSet=levels;
+    shader.uniforms.paperCentre=paper;
     shader.vertexShader=`
        attribute vec3 circuits;
        uniform float houseSet[8], homeNight;
        varying float localLight;
+       varying vec4 paperRay;
+       uniform vec3 paperCentre;
        float branchLevel(float key){
           float v=houseSet[int(key)];
           return v<0.0 ? homeNight : v;
        }
     `+shader.vertexShader.replace('#include <begin_vertex>',`
        #include <begin_vertex>
+       paperRay=vec4((modelMatrix*vec4(position,1.)).xyz-paperCentre,branchLevel(2.));
        localLight=mix(branchLevel(circuits.x),branchLevel(circuits.y),circuits.z/255.);
     `);
     let frag=shader.fragmentShader;
     if(!frag.includes('vec4 wid=wick;'))throw Error('Missing Willow lighting stage');
-    const adjust=emitter?'totalEmissiveRadiance*=(.044+2.833*localLight)/(.044+2.833*homeNight);':'';
+    const adjust=emitter?`
+       totalEmissiveRadiance*=(.044+2.833*localLight)/(.044+2.833*homeNight);
+       // Folded paper softens the source, especially near the bindings.
+       if(dot(paperRay.xyz,paperRay.xyz)<.089)
+          totalEmissiveRadiance*=.54-.425*abs(paperRay.y);
+    `:'';
     frag=frag.replace('vec4 wid=wick;',adjust+'vec4 wid=wick;')
        .replace('*homeNight*(.027','*localLight*(.027')
        .replace('*homeNight*wid.z','*localLight*wid.z');
-    shader.fragmentShader='varying float localLight;\n'+frag
+    // The exposed sash and the curtain receive spill from the same
+    // circuit as the shade. The falloff ends before the next bay.
+    if(reveal)frag=frag.replace('#include <opaque_fragment>',`
+       vec3 ray=paperRay.xyz;
+       float d2=dot(ray,ray);
+       if(d2<2.89&&paperRay.w>.001){
+          float facingPaper=max(0.,dot(normal,mat3(viewMatrix)*-ray)*inversesqrt(d2+.012));
+          float reach=(1.-smoothstep(.891,2.89,d2))*smoothstep(-.53,-.188,ray.z);
+          float spill=paperRay.w*reach*(.18+facingPaper)*.412/(.19+d2);
+          outgoingLight+=diffuseColor.rgb*vec3(1.,.461,.146)*spill;
+       }
+       #include <opaque_fragment>`);
+    shader.fragmentShader='varying float localLight; varying vec4 paperRay;\n'+frag
  };
  material.needsUpdate=true
 }
@@ -82,7 +104,8 @@ export function domesticLights(p){
     connect(o,inv,lights);
     for(const m of Array.isArray(o.material)?o.material:[o.material])all.add(m)
  });
- for(const mat of all)if(mat.name!=='Willow_Glass')dimmer(mat,levels);
+ const paper={value:root.getObjectByName('Ferry light').getWorldPosition(new T.Vector3())};
+ for(const mat of all)if(mat.name!=='Willow_Glass')dimmer(mat,levels,paper);
  const target=n=>groupState(p.kept,n)>0?1:groupState(p.kept,n)<0?0:-1;
  const effective=n=>target(n)>=0?target(n):base;
  let base=0,previous=-999,last=0;

@@ -1,6 +1,6 @@
 // A pressed willow leaf travels with the borrowed book. A mechanical
 // chart in the bedroom follows local time, even after a time jump.
-import {bronze,cloth,glow,wood,porcelain,rng} from './mesh.js';
+import {bronze,cloth,glow,glass,wood,porcelain,rng} from './mesh.js';
 import {brassRing,slate,coral,honey,pine,parchment,cedar,milk,moss,umber} from './house-kit.js';
 const {PI,sin,cos,sqrt}=Math;
 const tau=2*PI;
@@ -92,20 +92,41 @@ function starChart({kit,p,offer}){
  },2.061,(_,x,z)=>x< -3.281&&z>3.93&&z<6.96)
 }
 function windowDrop({kit}){
- // A hanging folded-paper shade over the desk uses its switch. Its
- // silhouette can be picked out between the two curtains from the bridge.
+ // A small glass storm case, held between the rails of the existing sash.
+ // The bridge sees the side pane. The desk sees the same pleats through
+ // the inside glass; both return to shadow on the desk switch.
+ const x=5.192,y=1.827,z=-.312;
  kit.model('Ferry light',q=>{
-    q.post(0,.244,0,1.141,.007,umber,wood,6);
-    q.post(0,.171,0,.074,.055,honey,bronze,12,.026);
-    q.post(0,-.19,0,.153,.069,0xffc467,glow,14,.161);
-    q.post(0,-.037,0,.091,.161,0xffdfa1,glow,14,.157);
-    q.post(0,.054,0,.135,.157,0xffd484,glow,14,.051);
-    q.post(0,-.199,0,.024,.073,honey,bronze,14);
+    // Local y = .925 and 2.115 match the two existing timber rails.
+    // This narrow bay clears the paired handles, tree and terrace path.
+    const bay=q.sub(0,-.233-z,0,.925-y);
+    bay.trim(0,0,0,.564,.043,.713,pine,wood);
+    bay.trim(0,.019,-.343,.562,.009,.027,honey,bronze);
+    bay.trim(0,.029,0,.546,.016,.688,pine,wood);
+    bay.trim(0,1.19,0,.566,.046,.713,pine,wood);
+    bay.trim(0,1.217,0,.578,.009,.725,honey,bronze);
+    bay.pane(0,.02,-.333,.493,1.153,0xb6cbd3,glass);
+    for(let side of [-1,1]){
+       const u=side*.247;
+       bay.sub(u,.022,side*PI/2).pane(0,.021,0,.71,1.152,0xb6cbd3,glass);
+       bay.trim(u,.59,-.334,.026,1.172,.026,pine,wood);
+       bay.trim(u,-.093,.361,.033,.221,.042,pine,wood);
+       bay.line([u,-.018,-.288],[u,-.187,.354],.013,honey,bronze,7);
+       for(let j of [.067,1.102])bay.trim(u,j,-.334,.034,.036,.034,honey,bronze)
+    }
+    q.post(0,.229,0,.029,.007,umber,wood,6);
+    q.post(0,.249,0,.021,.037,honey,bronze,12,.052);
+    q.post(0,.202,0,.046,.058,honey,bronze,12,.029);
+    q.post(0,-.229,0,.179,.078,0xffc467,glow,14,.196);
+    q.post(0,-.05,0,.114,.196,0xffdfa1,glow,14,.191);
+    q.post(0,.064,0,.154,.191,0xffd484,glow,14,.054);
+    q.post(0,-.241,0,.024,.083,honey,bronze,14);
+    q.post(0,-.263,0,.025,.035,cedar,wood,12,.048);
     for(let j=0;j<14;j++){
        const q0=q.sub(0,0,tau*j/14);
-       const pts=[[0,-.188,.07],[0,-.035,.162],[0,.052,.158],[0,.182,.057]];
-       for(let i=1;i<pts.length;i++)q0.line(pts[i-1],pts[i],.0033,honey,bronze,4)
+       const pts=[[0,-.228,.08],[0,-.049,.197],[0,.064,.192],[0,.216,.055]];
+       for(let i=1;i<pts.length;i++)q0.line(pts[i-1],pts[i],.0036,honey,bronze,4)
     }
- },{x:4.39,y:2.178,z:.657,near:153,exact:2})
+ },{x,y,z,near:153,exact:2,sheltered:true})
 }
 export function apartmentPaper(flat){library(flat);starChart(flat);windowDrop(flat)}

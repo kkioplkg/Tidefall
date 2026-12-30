@@ -2,10 +2,10 @@
 // cloth, wood and baked light convention as Willow, so a kettle or book
 // does not turn blue in the middle of a warm room.
 import * as T from 'three';
-import {Draw,frame,wood,cloth,bronze,porcelain,plant,glow} from './mesh.js';
+import {Draw,frame,wood,cloth,bronze,porcelain,plant,glow,glass} from './mesh.js';
 import {part} from './streetkit.js';
 const {max,min,abs,exp}=Math;
-const names={ [wood]:'Joinery',[bronze]:'Gilding',[cloth]:'Weave',[porcelain]:'Ceramic',[plant]:'Leaf',[glow]:'Lamp' };
+const names={ [wood]:'Joinery',[bronze]:'Gilding',[cloth]:'Weave',[porcelain]:'Ceramic',[plant]:'Leaf',[glow]:'Lamp',[glass]:'Glass' };
 export const pine=0x1b4243,moss=0x4d7159,coral=0xa2482c,cedar=0x7e472e,
  parchment=0xffe2b5,honey=0xc18e4e,umber=0x472921,milk=0xf9efe1,slate=0x213e4d;
 export function brassRing(q,x,y,z,r,t,c=honey,segs=16){
@@ -37,7 +37,7 @@ export function houseKit(p){
     // Ambient occlusion, daylight, local lamp contribution, outdoor blend.
     for(let i=0;i<pos.count;i++){
        a.fromBufferAttribute(pos,i).applyMatrix4(basis);
-       const v=a.z,patio=v<.02,roof=a.y;
+       const v=a.z,patio=v<.02&&!opt.sheltered,roof=a.y;
        const open=patio?.94:.265+.485*exp(-max(0,v)*.471)+.328*exp(-abs(10.1-v)*.63);
        shade[4*i]=.138+.31*exp(-abs(roof)*7);
        shade[4*i+1]=open;
