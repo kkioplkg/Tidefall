@@ -25,13 +25,16 @@ footer{border-top:1px solid var(--line);justify-content:space-between;color:#99a
 #all .empty{grid-column:1/-1;padding:46px 0;border-top:1px solid var(--line);color:var(--low)}
 @media(max-width:965px){.choices .lookup{flex:1 0 100%}.choices select{flex:1;min-width:0}.filter .choices{gap:12px}.filter .choices select{max-width:none;padding:0 9px}}
 @media(max-width:580px){.filter .choices{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:11px}.lookup{grid-column:1/-1}.lookup input{font-size:16px}.choices select{width:100%}.filter #resetFilters{justify-self:end;padding:6px 1px}.filterTop h1{font-size:27px}.filter #resetFilters{position:absolute;top:27px;right:1px}.filter #count{margin:0 0 12px 0}.filterTop{padding-top:4px}.filter .withPair{font-size:13px}.filter{position:relative}#frameBar{gap:10px;font-size:13px}.tags{flex-wrap:wrap}.tags .mono{overflow-wrap:anywhere}#frameIndex{font-size:11px;letter-spacing:.04em}}
+@media(max-width:860px){nav .reel{display:block;padding:0;border:0}}
+@media(max-width:400px){header .brand svg{display:none}header nav.row{gap:11px}}
+@media(max-width:340px){header .brand{font-size:13px;letter-spacing:.065em}header nav.row{font-size:12px;gap:9px}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <a class="row brand" href="#river" id="brand" aria-label="潮落城首页"><svg viewBox="0 0 60 48" aria-hidden="true"><path d="M3 32Q29 25 56 31M5 37Q27 30 53 35M11 40Q28 35 43 39M7 30A23 23 0 0 1 53 29M2 24Q24 25 56 6M25 29V15M29 29V8M33 29V12M37 29V22M19 29V24"/></svg>TIDEFALL <span class="zh">潮落城</span></a>
-<nav class="row" aria-label="画册"><button id="walkMode" aria-selected="true">沿河散步</button><button id="albumMode" aria-selected="false">全部实机图</button><a href="../../index.html">双版对照 ↗</a></nav>
+<nav class="row" aria-label="画册"><button id="walkMode" aria-selected="true">沿河散步</button><button id="albumMode" aria-selected="false">全部实机图</button><a class="reel" href="day/index.html">放映室</a><a href="../../index.html">双版对照 ↗</a></nav>
 </header>
 <section id="walk">
   <div class="spread">

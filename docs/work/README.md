@@ -4,6 +4,10 @@
 
 想下次继续这段散步，进游戏后按 `/`，在指南顶部导出[散步书签](bookmarks/README.md)。保存到文件后，借走的书、家里的灯和走到的地方都能跟你回来。
 
+## 跟着短片进城
+
+打开[放映室](day/index.html)，从 38 个时刻选一个。点夜航会站到金塔的露天星台，点拱下就从白榆长桥前的水面出发。按方向键选镜头，点「从这里入城」自己走。仓库中可以逐张看图，载入单独保存的 MP4 后会跟着影片切换时刻。[拍摄手记](day/notes.md)
+
 ## 从河边走回家
 
 [从桥上看到家](WO-04/bridge-home-blue.jpg) → [柳岸檐廊](WO-04/willow-tea-blue.jpg) → [FOGLIGHT](WO-04/foglight-entry-blue.jpg) → [临窗阅读桌](WO-04/foglight-room-blue.jpg) → [邻居的版画室](WO-04/willow-shop-blue.jpg) → [27 号蓝门](WO-04/willow-step-blue.jpg)

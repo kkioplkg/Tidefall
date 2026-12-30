@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两岸初灯 · 潮落城放映室</title>
+<link rel="stylesheet" href="day.css">
+</head>
+<body>
+<main>
+ <header>
+   <a class="mark" href="../index.html" aria-label="潮落城散步手记">
+    <svg viewBox="0 0 60 48" aria-hidden="true"><path d="M3 32Q29 25 56 31M5 37Q27 30 53 35M11 40Q28 35 43 39M7 30A23 23 0 0 1 53 29M2 24Q24 25 56 6M25 29V15M29 29V8M33 29V12M37 29V22M19 29V24"/></svg>
+    TIDEFALL <span>潮落城</span>
+   </a>
+   <nav><a href="../index.html">散步手记</a><span>放映室</span><a id="album" href="../index.html#atlas">实机画册</a></nav>
+ </header>
+ <section class="stage">
+  <div class="screen" id="screen">
+   <img id="still" alt="旧港桥头，金塔与铁栏杆">
+   <video id="film" playsinline preload="metadata" aria-label="两岸初灯，游戏实机短片" hidden></video>
+   <button id="start" hidden aria-label="播放短片"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2L18 10L5 18Z"/></svg>播放短片 <span>02:47</span></button>
+  </div>
+  <article>
+    <div class="brandline">两岸初灯<span></span><em id="number"></em></div>
+    <div class="story">
+     <div class="meta"><svg id="dial" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13"/><path id="hours" d="M15 15V7"/><path id="minutes" d="M15 15V4"/></svg><time id="clock"></time><span id="place"></span></div>
+     <h1 id="title"></h1>
+     <p id="copy"></p>
+    </div>
+    <div class="action">
+     <a id="enter" href="../../../play/current.html" target="_blank" rel="noopener">从这里入城<span>↗</span></a>
+     <p id="hint"></p>
+    </div>
+  </article>
+ </section>
+ <section id="chapters" aria-label="镜头选择">
+  <div class="toolbar">
+   <div id="parts" role="group" aria-label="选择时段"></div>
+   <div class="flip">
+    <button id="prev" title="前一个镜头" aria-label="前一个镜头">←</button>
+    <button id="next" title="后一个镜头" aria-label="后一个镜头">→</button>
+   </div>
+  </div>
+  <div id="strip" aria-label="镜头列表"></div>
+ </section>
+ <footer>
+  <p id="tips">点选镜头直接走进游戏。方向键切换画面，进城后按 / 看附近。</p>
+  <div class="options">
+   <button id="movie" hidden>切回短片</button>
+   <button id="quality" hidden>切到 4K</button>
+   <button id="load">载入本地影片</button>
+   <input type="file" id="file" accept="video/mp4,video/webm" hidden>
+   <a href="notes.md">拍摄手记</a>
+  </div>
+ </footer>
+ <p id="notice" role="status"></p>
+</main>
+<script src="scenes.js"></script><script src="day.js"></script>
+</body>
+</html>
