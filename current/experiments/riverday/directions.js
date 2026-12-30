@@ -151,6 +151,8 @@ function make(g,G,level){
        line(mid,5.768)
     }
     for(let {path} of g.boulevard.links)ribbon(path,1.24);
+    // The northern shopfronts open onto a shared lane that turns south to the ring road.
+    line([[-491,-1408],[-408,-1403],[-392,-1269]]);
     for(let i=-7;i<=3;i++)for(let j=-4;j<=4;j++)insert(7.813+i*6.283,-622.74+j*6.116);
     line([[-27,-604],[-46,-598],[-66,-606]],5.264);
     line([[-40,-625],[-55,-627],[-72,-626]],4.218);

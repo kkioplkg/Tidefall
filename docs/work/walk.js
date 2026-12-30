@@ -87,6 +87,9 @@ const route = [
  ['seedmail','03d/arbor-fold-gold','arbor-fold','Pressed in a letter','信里夹了一朵蓝花','夹在纸袋里的这封回信，来自一户连院子都没有的人家。','按 E 拉起回信，再按一次放回去。在北缝读过花签，回来看纸袋。'],
  ['citrustag','03d/arbor-letter-rain','arbor-letter','A branch from home','从镜湖来的一截树枝','几年前路上颠得厉害，叶子掉了大半。如今长椅晒不到太阳了。','对着木牌按 E。去镜湖看过阿尔玛的树，再回来看这块牌子。'],
  ['eveningsit','03d/arbor-bench-blue','arbor-bench','Under the oranges','橙树下的空位','长椅朝着街面。在这里等人，能看见整条街变暗，街灯亮起来。','按 E 坐下，转头看看街口。再按 E 起身。'],
+ ['acrossarbor','07d/west-mews-blue','west-mews','Across the way','等对街的人回家','从橙树下转身看街对面。树后有一扇窗亮了，隔壁还拉着帘。天再晚一点，两边的灯也会慢慢熄。','按 E 坐下。想看更晚的街道，按 T 拖动时间轴到深夜，或者按 L 等下一段天光。'],
+ ['crossafter','07d/west-cross-rain','west-cross','After the crossing','雨过斑马线','过街以后，檐灯照得见雨丝。沿着树往北，两栋楼之间刚好有一条缝，可以看见后排人家的灯。','沿着人行道往北走。路口背后是金塔的西庭。'],
+ ['quietfront','07d/west-junction-blue','west-junction','On the bend','街角最后一扇窗','朝人行道的窗有的亮了一半。房子的另一面向着背街，天黑以后更安静。','在转角左右走几步，看看窗后柜子和帘子的远近。按 M 可以标记金塔前庭。'],
  ['firstflight','03d/solar-vases-blue','solar-vases','North window','朝北开的花','星航客轮头班出发时，送行的人把花留在了地面。三只瓶子，朝着同一片天空。','按 E 看字条。退到檐下，按 L 换个时间，留意窗上的指针。'],
  ['papercase','03d/passage-scroll-blue','passage-scroll','Out on loan','一卷没放回去的纸','沿着窗下的灯走，能从一排排纸筒里找到白榆长桥的名字。','按 E 看借阅单。去 PALE QUAY 的潮汐档案室听过旧录音，再回来看看。'],
  ['tideneedle','03d/passage-graph-blue','passage-graph','The second trough','第二个低谷','红线落下去两次。旧港那天的第一艘船，在第二个低谷靠岸。','按 E 让笔沿红线走一遍。可以中途按 E 停住，再按一次从头走。'],
@@ -224,6 +227,7 @@ for(const [,id,,caption,title] of route){
  textByView.set(view,(textByView.get(view)||'')+' '+caption+' '+title)
 }
 const placeLabels={
+ 'west-mews':'西庭 · 向外看','west-cross':'西街 · 过街以后','west-atelier':'西街 · 橙树对面','west-junction':'西街 · 向北','west-desk':'西街 · 柱边的灯','west-frame':'西街 · 树下的四扇窗','west-stop':'西街 · 转角小楼','west-far':'塔西 · 楼缝的另一头','west-panes':'北街 · 柜子后的光','west-night':'北城 · 晚归的窗','west-one':'东岸 · 明暗错落','west-step':'河湾 · 临街小楼',
  'arbor-lane':'西庭 · 花房外的步道','arbor-porch':'西庭 · 玻璃后的抽屉','arbor-packets':'西庭 · 北缝的三种花','arbor-oranges':'西庭 · 阿尔玛的橙树','arbor-letter':'西庭 · 园丁的木牌','arbor-seat':'西庭 · 橙树下的空位','arbor-blue':'西庭 · 亮灯前后','solar-court':'北窗 · DAYLIGHT','solar-letters':'北窗 · 送行的人','solar-vases':'北窗 · 日晷花','solar-table':'北窗 · 采种案','solar-corner':'西庭 · 转角','arbor-bench':'西庭 · 在橙树下坐一会儿','arbor-fold':'西庭 · 夹在种袋后的回信','passage-marker':'北巷 · 沿灯走','passage-stylus':'北巷 · 走动的笔','passage-records':'北巷 · 纸卷','passage-graph':'北巷 · 旧潮线','passage-scroll':'北巷 · 借阅单','passage-reading':'北巷 · 旧图室','passage-vent':'北巷 · 黄铜门号','passage-pip':'北巷 · 向东廊','passage-west':'北巷 · 向西庭','passage-case':'北巷 · 窗外','passage-spill':'北巷 · 入夜','passage-drum':'北巷 · 河口的潮位','passage-dusk':'北巷 · 檐灯','passage-anchor':'北巷 · 翻过一页','passage-n03':'北巷 · 背街','passage-entry':'北巷 · 东廊前',
  'podium-joint':'金塔东廊 · 檐下的一线天','podium-jointlow':'金塔东廊 · 转角石柱','podium-reverse':'回望东廊','podium-east':'金塔 · 东廊北端','podium-lane':'金塔 · 北巷西口','podium-backlane':'金塔 · 北巷东段','podium-garden':'金塔 · 西侧步道','podium-court':'金塔 · 西北转角','podium-w2':'金塔 · 沿河外街','podium-n2':'金塔 · 北墙',
  'lobby':'金塔 · 滨河门厅','east-flank':'金塔 · 东廊外侧','lake-west':'镜湖 · 临水的画架','lake-sw':'镜湖 · 南岸回望',
@@ -231,6 +235,7 @@ const placeLabels={
 };
 Object.assign(names,placeLabels);
 Object.assign(arrivals,{
+ 'west-mews':'west-mews','west-cross':'west-cross','west-atelier':'west-atelier','west-junction':'west-junction','west-desk':'west-desk','west-frame':'west-frame','west-stop':'west-stop','west-far':'west-far','west-panes':'west-panes','west-night':'west-night','west-one':'west-one','west-step':'west-step',
  'arbor-lane':'arbor-lane','arbor-porch':'arbor-porch','arbor-packets':'arbor-packets','arbor-oranges':'arbor-oranges','arbor-letter':'arbor-letter','arbor-seat':'arbor-seat','arbor-blue':'arbor-blue','solar-court':'solar-court','solar-letters':'solar-letters','solar-vases':'solar-vases','solar-table':'solar-table','solar-corner':'solar-corner','arbor-bench':'arbor-bench','arbor-fold':'arbor-fold','passage-marker':'passage-marker','passage-stylus':'passage-stylus','passage-records':'passage-records','passage-graph':'passage-graph','passage-scroll':'passage-scroll','passage-reading':'passage-reading','passage-vent':'passage-vent','passage-pip':'passage-pip','passage-west':'passage-west','passage-case':'passage-case','passage-spill':'passage-spill','passage-drum':'passage-drum','passage-dusk':'passage-dusk','passage-anchor':'passage-anchor','passage-n03':'passage-n03','passage-entry':'passage-entry',
  'podium-joint':'podium-joint','podium-jointlow':'podium-jointlow','podium-reverse':'podium-reverse','podium-east':'podium-east','podium-lane':'podium-lane','podium-backlane':'podium-backlane','podium-garden':'podium-garden','podium-court':'podium-court','podium-w2':'podium-w2','podium-n2':'podium-n2',
  'span-approach':'bridge','span-center':'bridge','span-view':'bridge','span-wrap':'bridge','span-out':'bridge','span-side':'bridge','span-old':'bridge','span-rail':'bridge','span-rise':'bridge','span-low':'bridge','span-west':'bridge',

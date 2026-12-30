@@ -38,6 +38,10 @@
 
 [打开、落笔和归位的检查](WO-03d/notes.md)
 
+## 橙树的对面
+
+坐在[橙树下往西看](index.html#acrossarbor)，等远处的几扇窗亮起来。走过斑马线，沿[雨中的檐下](index.html#crossafter)逛到[路口](index.html#quietfront)。[12 处街景和夜间亮窗的变化](WO-07d/notes.md)
+
 ## 绕到塔背后
 
 [北巷尽头](index.html#narrowblue) → [檐口间的一线天](index.html#lookbetween) → [从东廊回去](WO-03c/notes.md)。旧书签如果贴着后来补齐的窗槛，打开时会预告附近的落脚点。

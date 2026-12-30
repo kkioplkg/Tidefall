@@ -4,6 +4,7 @@ import {link,route,banks,road as y} from './layout.js';
 import {nearWalk,lineDist} from './fabric.js';
 import {panel,hull,garden,rail,floorplate} from './spirekit.js';
 import {podium} from './meridian.js';
+import {address,windowPlan} from './room-plan.js';
 import {word} from '../highline/garden/sign.js';
 const {abs,cos,sin,PI,hypot,max,min,floor,round}=Math;
 const colours=[0x796c59,0x657275,0xa8a28d,0x54646c,0xc0b09a,0x76655b,0x718279];
@@ -183,27 +184,43 @@ export function middle(p){
     const pitchW=w-1.842,n=max(2,round(pitchW/3.522)),W=pitchW/n;
     const material=tall?board:ink;
     if(!cycleWorks){
-       lane.box(g,0,y+2.161,.394,pitchW+.247,4.232,.924,material,tall?49:27);
-       lane.box(g,0,y+.381,.451,pitchW+.781,.574,1.113,trim);
+       // The shader reserves addresses from 1024 onwards for one of
+       // six room types and a 10-bit light schedule. Lot serial numbers
+       // can spill into that range, turning a whole row into one curtain.
+       const block=address(lane);
+       // The ground-level parcel ends 72 cm beyond the original wall.
+       // Recess the glazing, jambs and sill inside it. Leaning in no
+       // longer puts the camera and a projecting mullion in the same spot.
+       const rail=tall?0x435052:0x594831;
+       lane.box(g,0,y+2.161,.279,pitchW+.247,4.232,.672,material,tall?49:27);
+       lane.box(g,0,y+.314,.318,pitchW+.781,.512,.791,trim);
        lane.box(g,0,y+4.141,.647,w-.65,.246,1.679,trim,4);
+       lane.box(f,0,y+.579,.603,pitchW+.234,.067,.226,rail,49);
+       lane.box(f,0,y+3.293,.602,pitchW+.294,.174,.226,rail,49);
+       const H=y+3.244,lintel=tall?2.788:2.712;
+       const P=(x,h)=>lane.p(x,h,.633);
        for(let j=0;j<n;j++){
-          let u=-pitchW/2+(j+.5)*W;
-          const H=y+3.244;
-          const P=(x,h)=>lane.p(x,h,.884);
-          const L=u-.457*W,R0=u+.457*W;
-          f.polygon([P(L,y+.53),P(R0,y+.53),P(R0,H),P(L,H)],0xcdb394,32,51.763*id+j,[[0,0],[1,0],[1,1],[0,1]]);
-          lane.box(f,L-.086,y+2.137,.918,.131,3.564,.267,trim,49);
-          lane.box(f,u,y+2.936,.976,W,.136,.137,material,49);
-          lane.box(little,u,y+1.743,.967,.119,2.606,.116,trim,49)
+          const u=-pitchW/2+(j+.5)*W;
+          const L=u-.459*W,R0=u+.459*W;
+          f.polygon([P(L,y+.53),P(R0,y+.53),P(R0,H),P(L,H)],0xcdb394,shop,windowPlan(block,0,j).code,[[0,0],[1,0],[1,1],[0,1]]);
+          lane.box(f,u,y+lintel,.649,W,.074,.111,rail,49);
+          if(W>3.31||((block+j)&3)===1)
+             lane.box(little,u,y+1.632,.648,.052,2.312,.097,rail,49)
+       }
+       for(let j=0;j<=n;j++){
+          const u=-pitchW*.5+j*W;
+          lane.box(f,u,y+1.963,.526,.084*W,2.831,.284,trim,49);
+          lane.box(little,u,y+1.921,.668,.077,2.592,.086,rail,49)
        }
        if(near){
           const title=order[id%order.length];
-          word(little,lane,0,y+3.391,.993,title,.411,{space:15,maxWidth:w*.718,face:glowink,depth:.049});
+          word(little,lane,0,y+3.391,.659,title,.411,{space:15,maxWidth:w*.718,face:glowink,depth:.049});
           buyers.push(lane.at(-1,2.244))
        }
        if(busy)for(let j=0;j<(w>23?3:2);j++){
           const u=(j/(w>23?2:1)-.5)*pitchW*.837;
           p.streetLights.push([...lane.p(u,y+3.541,1.42),tall?0xffdb9e:0xffbe73,5.731,3.739,0,.047]);
+          lane.box(f,u,y+3.615,.991,.106,.084,.778,0x594537,bronze);
           lane.box(f,u,y+3.615,1.496,.811,.116,.33,glowink,glow)
        }
     }
