@@ -197,7 +197,20 @@ function family(q){
     const a=t.sub(s*.692,.633*j,-s*PI/2);
     chair(a,j%2===0?pine:0x9e5639,true);
     if(s<0&&j===0){
-       session(q.p,visitor(q.p,4),a.F,{y:q.Y,light:.231,present:c=>c.m>=583&&c.m<1196,cut:22,offset:1.62})
+       const {root}=session(q.p,visitor(q.p,4,'speaking'),a.F,{
+          y:q.Y,light:.231,present:c=>c.m>=583&&c.m<1248,cut:22,offset:1.62,
+          life:{name:'Rhea',area:'jam',act:'讲果酱煮到哪一刻',rest:true,cover:true}
+       });
+       q.p.seam.steward=root
+    }
+    if(s>0&&j===0){
+       // Leave the near chair for the player and the bread plate in reach.
+       const {root}=session(q.p,visitor(q.p,5,'listening'),a.F,{
+          y:q.Y,light:.244,cut:22,offset:11.527,
+          present:c=>c.m>=679&&c.m<829||c.m>=1029&&c.m<1237,
+          life:{name:'Esme',area:'jam',act:'在六人桌喝茶',rest:true,cover:true}
+       });
+       q.p.seam.secondCup=root
     }
     if(s<0&&j===1){
        a.sit(0,0,'坐在厨房长桌边',.62,-.092,1.192);

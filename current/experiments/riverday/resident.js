@@ -207,8 +207,8 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  }
  function sit(q,inside=false){
     seat={...p};g.taken=q;mode='sit';stop();
-    Object.assign(p,{x:q.x+(inside?H.x:0),y:q.y+(inside?H.y:0),z:q.z+(inside?H.z:0),a:q.a,b:q.b,fov:q.fov,shift:.518});
-    notice('拖动环顾　·　E 或移动起身')
+    Object.assign(p,{x:q.x+(inside?H.x:0),y:q.y+(inside?H.y:0),z:q.z+(inside?H.z:0),a:q.a,b:q.b,fov:q.fov,shift:q.scope?0:(q.shift??.518)});
+    notice(q.message??(q.scope?'拖动转向　·　滚轮调焦　·　E 离开望远镜':'拖动环顾　·　E 或移动起身'))
  }
  function glance(u,v){
     if(mode==='postcard')return;
@@ -226,7 +226,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  function zoom(n){
     if(mode==='postcard')return;
     if(outing){outing.zoom=clamp(n,19,86)/across(outing.t).fov;return}
-    if(!lift&&!warp){g.iris.book.release();p.fov=clamp(n,19,86)}}
+    if(!lift&&!warp){g.iris.book.release();p.fov=g.taken?.scope?clamp(n,6,42):clamp(n,19,86)}}
  function jump(){
     if(!walk()||hop>0||velocity||covered(p)||indoors(p.place)||inHome()||p.place==='books'||p.place==='stairs')return;
     velocity=3.979
@@ -269,7 +269,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(lift)return option('跳过升降　·　'+(lift.up?'环景厅':'滨河门厅'),finishRide,'ride');
     if(voyage)return option('直接靠岸　·　'+piers[voyage.out?1:0].name,ashore,'land');
     if(warp)return null;
-    if(seat)return option('起身',stand,'stand');
+    if(seat)return option(g.taken?.scope?'离开望远镜':'起身',stand,'stand');
     if(mode==='postcard')return option('把明信片放回桌上',stand,'putback');
     if(p.place==='aurora'){
        const card=g.inn.letter;

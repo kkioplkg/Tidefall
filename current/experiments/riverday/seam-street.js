@@ -19,12 +19,12 @@ import {jamHouse,insideEight} from './seam-kitchen.js';
 function roadbed(p){
  const path=thread(lanePoints,false),g=new Draw('North Seam · cinder lane');
  // Faint wheel tracks and grass-filled runoff gently break down the edges.
- strip(g,path,-2.75,2.75,road+.053,0x9d9079,62);
+ strip(g,path,-1.974,1.974,road+.053,0x9d9079,62);
  for(let s of [-1,1]){
-    strip(g,path,s*2.71,s*2.981,road+.062,0x9c926e,62);
+    strip(g,path,s*1.928,s*2.063,road+.062,0x9c926e,62);
     strip(g,path,s*.63,s*1.49,road+.059,0xa0957d,62);
-    strip(g,path,s*2.975,s*4.131,road+.038,0x768a49,grass,6);
-    strip(g,path,s*3.226,s*3.535,road+.043,0x617740,grass,6);
+    strip(g,path,s*2.06,s*3.382,road+.038,0x768a49,grass,6);
+    strip(g,path,s*2.214,s*2.527,road+.043,0x617740,grass,6);
     for(let i=0;i<7;i++){
        const {F,d,front}=lots[2*i+(s===1?1:0)];
        F.box(g,0,road+.042,d/2+front+1.397,1.821,.035,1.662,0xafa184,4)

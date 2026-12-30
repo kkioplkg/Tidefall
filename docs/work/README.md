@@ -102,6 +102,12 @@
 
 ![旧埠的晚饭](WO-13c/margot-supper-blue.jpg)
 
+## 从北缝坐看金塔
+
+[散步和复查](WO-11b/notes.md) · [雨中的小站](WO-11b/halt-porch-rain.jpg) · [去菜园](WO-11b/field-rake-fair.jpg) · [晴棚的夜灯](WO-11b/farm-plan-blue.jpg)
+
+![小站南长椅](WO-11b/halt-seat-gold.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

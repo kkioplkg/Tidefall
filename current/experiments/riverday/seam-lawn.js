@@ -39,7 +39,7 @@ export function lawns(p){
  patch(frame(-165.5,-1846,.126),102,7.68);
  patch(frame(-216,-1838),12.2,14.7);
  patch(frame(-115,-1850),12,13);
- path(p.seam.path.pts,5.937);
+ path(p.seam.path.pts,4.054);
  for(let {F,w,d,seed,front}of lots){
     const at=(x,z)=>frame(...F.at(x,z),F.a);
     const flip=seed%3===1&&F!==lots[7].F?-1:1;
@@ -49,6 +49,7 @@ export function lawns(p){
     patch(at(4.43*flip,-d/2-4.141),4.429,5.282);
     patch(at(-4.768*flip,-d/2-13.34),3.359,2.571)
  }
- patch(frame(...hall),58.2,22.59);
+ patch(frame(hall[0],hall[1]-2.292),43.89,13.091);
+ for(const x of [-11.031,0,10.923])patch(frame(hall[0]+x,hall[1]+5.412),2.207,2.538);
  return {trim,patch,path}
 }

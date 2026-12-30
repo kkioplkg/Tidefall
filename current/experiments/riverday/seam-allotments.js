@@ -4,7 +4,9 @@ import {Draw,frame,rng,wood,plant,grass,cloth,linear} from './mesh.js';
 import {seamY} from './seam-plan.js';
 import {building,part,ink,oak,paper,neighbour} from './streetkit.js';
 import {apple,bed,shed,fence} from './seam-gardens.js';
-import {beds,hedgerow} from './farm-fields.js';
+import {hedgerow} from './farm-fields.js';
+import {northPlots,firstSeed} from './field-plan.js';
+import {kitchenSoil,northPlot} from './field-margins.js';
 import {leaf,crate,rinseCan,linen} from './tender.js';
 import {bench} from './belongings.js';
 import {strip,thread} from './boulevard.js';
@@ -17,7 +19,24 @@ const species=[
 export function border(q,length,j,seed){
  const R=rng(seed),colour=species[j][2];
  const d=q.detail;
- q.trim(0,.064,0,length,.227,.532,0x607739,plant);
+ // Soil and split boards under the existing plants. Keep the plant
+ // generator's seed sequence intact, including the tallest sunflowers.
+ q.trim(0,.054,0,length,.173,.625,0x64442f,62);
+ for(let s of [-1,1]){
+    q.trim(0,.057,s*.319,length+.028,.211,.036,cedar,wood);
+    q.trim(s*length*.5,.051,0,.026,.203,.617,0x855437,wood);
+    for(let i=-1;i<=1;i++){
+       const x=i*(length*.5-.121);
+       q.trim(x,.081,s*.338,.067,.261,.051,0x684533,wood);
+       q.bit(x,.127,s*.364,.024,.023,.006,ink)
+    }
+ }
+ const edge=rng(317*seed+155);
+ for(let i=0;i<length*12;i++){
+    const x=(edge()-.5)*(length-.043),z=.527*(edge()-.5);
+    const a=edge()*6.28;
+    leaf(q,x,.131,z,a,.081+.076*edge(),.045,.071+.073*edge(),i%2?0x7d973c:0x617c45,q.tiny)
+ }
  for(let i=0;i<length*6.461;i++){
     const t=(R()-.5)*length,z=.62*(R()-.5),a=2*PI*R();
     const h=(j===2?.574:.417)+R()*.313,dx=.136*cos(a),dz=.143*sin(a);
@@ -124,7 +143,7 @@ function common(q){
     hedgerow(q.sub(s*17.665,-15.739,PI/2),16.133,.99,s+76);
     for(let k=-1;k<=1;k++){
        const t=q.sub(9.713*s,15.97*k,0,.021);
-       t.box(0,-.048,0,13.535,.139,13.649,k?0x8d684c:0x8d7758,62);
+       kitchenSoil(t,3*s+k,k?0x8d684c:0x8d7758);
        mask.patch(t.F,13.54,13.67);
        for(let i=-2;i<=2;i++){
           const f=t.sub(3.007*s,i*2.073);
@@ -184,14 +203,10 @@ export function gardens(p){
  common(part(set));set.finish(1121);
  const trees=building(p,frame(-305.117,-1945.14,-.131),'sundial-orchard','old',seamY);
  orchard(part(trees));trees.finish(1060);
- const plots=[
-    [-361.82,-1938.629,48,92,.061,1],[-321.14,-2024.06,57,76,-.043,2],
-    [-284,-2098,46,58,.061,1],[-116.88,-2069.07,48,87,.116,3],[-226.65,-1977.12,39,51,-.117,0]
- ];
  const g=new Draw('First lands · allotment furrows');
- for(let [i,a]of plots.entries()){
+ for(let [i,a]of northPlots.entries()){
     const [x,z,w,d,t]=a;
-    beds(g,a,i+37);
+    northPlot(g,a,i+firstSeed);
     p.seam.lawn.patch(frame(x,z,t),w,d,.155,1.391)
  }
  for(let [x,z,n,u,v] of [[-341,-2002,10,-4.151,-4.345],[-338,-1896,7,1.77,6.321],[-206,-2063,9,-6.813,-.811],

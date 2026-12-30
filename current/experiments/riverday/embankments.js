@@ -209,8 +209,18 @@ function plaza(q,k){
     }
     D(side*3.322,1.796,-end-.035,3.727,2.267,.121,ceramic,49);
     for(let i=0;i<14;i++)D(side*(1.493+i*.279),1.765,-end-.117,.066,2.26,.086,i%3===0?0x70948c:copper,bronze);
-    q.bulb(side*3.274,2.75,-end-.217,3.653,.043,.058,[17.75,23.42],0xffce8e,q.detail,1.454);
-    q.light(side*3.274,2.638,-end-.374,3.847,3.214,0xffbf73,[17.75,23.42],true);
+    // Each small lamp is fastened between two vertical patinated ribs.
+    for(let i=-1;i<=1;i++){
+       const x=side*(3.306+i*1.114),z=-end-.242,lit=[17.75,23.42];
+       D(x,2.769,z+.034,.814,.116,.177,lacquer,49);
+       D(x,2.813,z-.024,.864,.034,.248,copper,bronze);
+       q.bulb(x,2.721,z-.058,.639,.047,.076,lit,0xffda97,q.detail,.965);
+       for(let s of [-1,1]){
+          D(x+s*.339,2.729,z-.049,.039,.126,.106,brass,bronze);
+          D(x+s*.403,2.691,z+.001,.037,.192,.16,lacquer,49)
+       }
+       q.light(x,2.63,z-.112,1.837,1.97,0xffc678,lit,true)
+    }
     cleat(q,side*2.112,h,-e+.268);q.stop(side*2.112,-e+.268,.399,.399,'系船桩');
     for(let i=0;i<4;i++)D(side*(2.057+i*.214),S-.216,-end-.176,.113,.288,.177,copper,bronze)
  }

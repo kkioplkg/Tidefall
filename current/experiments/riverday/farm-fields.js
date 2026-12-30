@@ -66,7 +66,7 @@ export function hedgerow(q,length,h,seed,solid=true){
  }
 }
 
-const crops=[
+export const crops=[
  // Bed, upper growth, blades, flowering tips, height, spacing.
  [0x795f3e,0x658038,0x95a856,0xe8d06c,.46,1.63],
  [0x866b48,0xa39042,0xc6b35a,0xead589,.76,1.11],

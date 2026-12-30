@@ -22,7 +22,7 @@ export const laneFrame=s=>frame(gate[0]+s*(.278-.00192*s),gate[1]-s,atan2(1,.278
 export const close=[-215.51,-1839.68];
 export const court=[-290.58,-1788.5];
 export const hall=[-214.2,-2041.2];
-export const underRoof=(x,z)=>Math.abs(x-hall[0])<10.36&&Math.abs(z-hall[1])<3.17;
+export const underRoof=(x,z)=>Math.abs(x-hall[0])<10.36&&Math.abs(z-hall[1])<2.92;
 export const lanePoints=[
  ...Array.from({length:41},(_,j)=>laneFrame(j*4).at(0,0)),
  [-174.36,-2016.72],[-179.5,-2024.75],[-187.86,-2031.31],[-196.43,-2033.32],[-238.56,-2033.32]

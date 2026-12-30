@@ -9,6 +9,8 @@ import {visitor} from './visiting.js';
 import {bench,pot,streetLamp,trough} from './belongings.js';
 import {linen,crate} from './tender.js';
 import {hall,seamY} from './seam-plan.js';
+import {verge} from './station-flowers.js';
+import {meridian} from './layout.js';
 const {sin,cos,PI}=Math;
 const green=0x254943,pitch=0x385959,beech=0xbc8658,cedar=0x955b32,fawn=0xefdcb9;
 const hours=[16.37,6.55];
@@ -69,8 +71,11 @@ function plate(q){
     say(k.six%2?'第一班车的单子写着“回空”。车里坐着六个下夜班的人，湿外套搭在筐带上。第二天，时刻表上才有了北缝。':'“北缝，北缝。请把湿外套挂上去，别坐在筐带上。下一站，金塔。”　这是当年第一句报站。',7120)
  },1.992).zone='halt'
 }
-function canopy(q){
- roof(q,19.865,5.54,3.606,.754,pitch,null,wood,.427,beech);
+function canopy(base){
+ // Keep the central bay clear between the two signs. Even in a shower
+ // there is a dry spot where the whole crown fits under the gutter.
+ const raise=.542,q=base.sub(0,0,0,raise);
+ roof(q,19.865,5.116,3.606,.754,pitch,null,wood,.371,beech);
  // Six cross-frames, exposed ties, knee braces and the line of rafters.
  for(let i=-2.5;i<=2.5;i++){
     const x=i*3.789;
@@ -79,9 +84,9 @@ function canopy(q){
     for(let s of [-1,1]){
        const a=q.sub(x,s*2.233);
        a.stop(0,0,.269,.274,'雨棚柱');
-       a.box(0,1.662,0,.211,3.242,.221,cedar,wood);
-       a.trim(0,.474,0,.269,.911,.278,green,wood);
-       for(let y of [.091,.904,2.268,2.711])a.trim(0,y,0,.255,.087,.251,brass,bronze);
+       a.box(0,1.662-raise/2,0,.211,3.242+raise,.221,cedar,wood);
+       a.trim(0,.474-raise,0,.269,.911,.278,green,wood);
+       for(let y of [.091-raise,.904-raise,2.268,2.711])a.trim(0,y,0,.255,.087,.251,brass,bronze);
        for(let k of [-1,1])if(Math.abs(i+k*.5)<2.6)a.detail.truss(
           a.pt(0,2.371,0),a.pt(.769*k,3.142,0),.106,.114,beech,wood);
        a.detail.truss(a.pt(0,2.411,0),a.pt(0,3.183,-s*.833),.12,.141,beech,wood)
@@ -89,15 +94,24 @@ function canopy(q){
  }
  for(let s of [-1,1]){
     q.box(0,3.282,s*2.686,20.374,.362,.199,beech,wood);
-    const sign=q.sub(0,s*2.812,s===1?0:PI);
+    const sign=q.sub(s===1?-5.731:0,s*2.812,s===1?0:PI);
     sign.box(0,3.178,0,6.485,.966,.183,green,wood);
     for(let k of [-1,1])sign.trim(0,3.181+k*.419,.109,6.376,.042,.037,brass,bronze);
     sign.type(0,2.936,.122,'NORTH  SEAM',.476,5.964,{color:0xffedbe,hours,lit:true,metal:true});
-    for(let i=-14;i<=14;i++)q.detail.truss(q.pt(i*.712,3.444,3.067*s),q.pt(i*.712,4.277,0),.089,.103,beech,wood)
+    if(s===1){
+       const a=q.sub(5.682,2.835);
+       const w=4.822;
+       a.trim(0,3.142,0,w,.714,.133,green,wood);
+       for(let d of [-1,1])a.trim(0,3.141+d*.319,.079,w-.081,.021,.022,brass,bronze);
+       a.type(-.143,3.001,.081,'MERIDIAN',.304,3.248,{color:fawn,lit:true,hours});
+       a.line([1.722,3.136,.081],[2.12,3.136,.081],.012,brass,bronze);
+       for(let d of [-1,1])a.line([1.999,3.136+d*.107,.081],[2.12,3.136,.081],.014,brass,bronze);
+    }
+    for(let i=-14;i<=14;i++)q.detail.truss(q.pt(i*.712,3.455,2.833*s),q.pt(i*.712,4.277,0),.089,.103,beech,wood)
  }
  for(let i=-2;i<=2;i++){
-    const a=q.sub(i*3.786,0);
-    a.post(0,2.771,0,.552,.024,ink,49);
+    const a=base.sub(i*3.786,0);
+    a.post(0,2.771,0,.552+raise,.024,ink,49);
     a.post(0,2.726,0,.151,.218,green,wood,12,.084);
     a.bulb(0,2.651,0,.181,.161,.181,hours,0xffdc90);
     a.light(0,2.498,0,4.039,4.282,0xffce92,hours,true)
@@ -106,7 +120,11 @@ function canopy(q){
 export function platform(p){
  const set=building(p,frame(...hall),'north-halt','old',seamY+.034),q=part(set);
  q.box(0,-.044,0,40,.088,6.65,0xa58d73,street);
- q.box(0,-.068,4.286,38.527,.061,1.991,0xb3a08b,62);
+ q.box(0,-.068,3.757,38.527,.061,.929,0xb3a08b,62);
+ for(const x of [-11.031,0,10.923]){
+    q.box(x,-.069,5.547,2.223,.063,2.756,0xb3a08b,62);
+    for(let i=0;i<4;i++)q.trim(x,-.032,4.532+.513*i,1.942,.009,.041,0xd2b997,4)
+ }
  q.box(0,-.037,-3.316,40.1,.108,.443,0xd8c093,4);
  q.trim(0,.009,-2.941,39.959,.017,.107,0xebd59f,4);
  q.box(0,-.074,-6.136,43.846,.056,5.32,0x868781,66);
@@ -119,9 +137,19 @@ export function platform(p){
     const edge=q.sub(19.48*s,-.175,PI/2);
     trough(edge,3.17,pineTone);
     streetLamp(q.sub(17.892*s,-2.289),3.897);
-    bench(q.sub(13.664*s,.162,PI),{length:2.512,c:beech,sit:'坐下来等风过草甸'})
+    if(s<0)bench(q.sub(-13.664,.162,PI),{length:2.512,c:beech,sit:'坐下来等风过草甸'});
+    else{
+       const x=13.556,z=2.001;
+       const face=Math.atan2(meridian.x-hall[0]-x,meridian.z-hall[1]-z);
+       const out=q.sub(x,z,face);
+       bench(out,{length:2.512,c:beech,sit:false});
+       out.sit(0,.036,'坐在南边的长椅上看金塔',0,.289);
+       const seat=p.sitting.at(-1);
+       seat.fov=62;seat.shift=.924;seat.zone='halt';
+       p.seam.citySeat=seat
+    }
  }
- canopy(q);
+ canopy(q);verge(q);
  // A permeable windbreak behind the seats. The view to the plain
  // remains open through the middle aisle.
  for(let s of [-1,1]){
