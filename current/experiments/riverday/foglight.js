@@ -365,7 +365,7 @@ function teaAndPorch(set,q){
  fitting(drop,'return','RETURN');
  drop.story(0,.426,k=>k.borrowed?'归还《河上来信》':'看看还书箱',(k,say)=>{
     if(!k.borrowed){say('书脊朝上。哪怕天还没亮，也可以把书从这里送回来。',4360);return}
-    k.borrowed=false;k.returned=true;say('箱子里传来很轻的一声。柳叶还夹在第十七页，等下一个人翻到。',5510)
+    k.borrowed=false;k.shelved=false;k.returned=true;say('箱子里传来很轻的一声。柳叶还夹在第十七页，等下一个人翻到。',5510)
  },1.224);
  q.p.bookshop.menu=w.sub(8.073,.363,-.146).F;
  for(let [i,[x,z,a]] of [[1.396,2.584,.04],[4.541,4.514,.21],[8.032,4.39,-.098],[10.949,2.443,.067]].entries()){

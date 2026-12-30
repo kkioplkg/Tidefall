@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {number27} from './house-life.js';
 import {makeWillow} from '../../migration/Homes/Willow/Willow.mjs';
 import {Draw,frame,linear,oct,slate,brick,wood,cloth,porcelain,bronze,glow,shop,loft,glass,plant,lime} from './mesh.js';
 import {arc,irisMark,disk,bow,fill,rim} from '../highline/garden/mould.js';
@@ -40,6 +41,7 @@ export function homeGeometry(p){
        willow.tick(t,params);lastMinute=q.t
     }
  });
+ number27(p);
  const g=new Draw('Willow · 27 Linn Steps'),d=new Draw('Willow · vestibule and stair');
  function pair(draw,x,y,z,w,H,D,c,k=0){F.box(draw,x,y,z,w,H,D,c,k)}
  const solid=(...t)=>pair(g,...t),trim=(...t)=>pair(d,...t);
@@ -175,7 +177,7 @@ export function homeGeometry(p){
     trim(a,y,z,w,.441,.127,c);
     word(d,F,a,y-.093,z+.078,label,.178,{space:17,maxWidth:w*.826});
  };
- plaque(4.767,10.972,v+2.525,'2 B',1.07);
+ plaque(4.767,10.972,v+2.525,'27',1.07);
  plaque(7.121,11.08,v+1.527,'LINN QUAY',1.951);
  word(d,frame(h.x+14.875,h.z+12.211,-PI/2),0,Y+1.71,.022,'THE RIVER',.163,{maxWidth:1.571});
  for(let i=0;i<4;i++){

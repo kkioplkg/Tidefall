@@ -120,6 +120,12 @@
 
 ![街角的小渡船](WO-13e/port-boat-hand-blue.jpg)
 
+## 旧港桥的第四扇窗
+
+[去楼下借一本书](index.html#onebook) · [读玄关的便条](index.html#bluekey) · [给柠檬浇水](index.html#rainpail) · [从旧港桥回头看](index.html#litwindow) · [书、灯与水壶的实机对照](WO-14a/notes.md)
+
+![二层的家](WO-14a/home27-lounge-blue.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

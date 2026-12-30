@@ -1,3 +1,4 @@
+import {walkhouse} from './door.js';
 import {rowing} from './rowing.js';
 import {launch as jetty,shore,timber} from './slipway.js';
 import {follow} from './follow.js';
@@ -126,8 +127,13 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     g.iris.book.release();g.track.gate(0,0);transition=0
  }
  function place(q,level='street',h=floorOf(level)){
-    if(h===road&&level==='street'&&abs(q.y-eye-H.y)<.02&&abs(q.x-H.x)<15.2&&
-       abs(q.z-H.z)<14.1&&g.willow.allowed(q.x-H.x,q.z-H.z,.276))h=H.y;
+    if(h===road&&level==='street'&&abs(q.x-H.x)<15.2&&abs(q.z-H.z)<14.1){
+       const u=q.x-H.x,v=q.z-H.z;
+       // An address on the stair uses its actual tread elevation. Still
+       // require the position to pass the same ground probe as walking.
+       if(walkhouse.pass(u,v)&&abs(q.y-eye-walkhouse.top(u,v))<.02)h=walkhouse.top(u,v);
+       else if(abs(q.y-eye-H.y)<.02&&g.willow.allowed(u,v,.276))h=H.y
+    }
     if(h===road&&level==='street'&&q.y>6.5&&q.y<15&&q.x>103&&q.x<118&&
        g.inn?.probe(q.x,q.z,q.y-eye,.263))h=q.y-eye;
     const hh=ground.probe(q.x,q.z,level,h);
@@ -293,11 +299,17 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(d)return option(({entrance:'乘观光梯去 148 层',glass:'乘观光梯回滨河门厅',summit:'回到 148 层环景厅',inner:'去露天星台'})[d],()=>flightAction(d),d);
     if(inHome()){
        const x=p.x-H.x,z=p.z-H.z,q=g.willow.prompt(x,z);
+       const extra=g.flat?.pick(x,z,p.a,p.b,q,kept,notice);
+       if(extra)return extra;
        if(kept.keptQuay&&g.quayArchive&&z>1&&z<2.47&&x>=3.19&&x<3.91&&(z<1.69||x<3.62))
           return option(g.sound?.elapsed>=0?'停止播放':'重听《旧港的九秒》',()=>g.quayArchive.copy.listen(notice),'quay-home');
        if(kept.flower&&x>4.193&&z>2.17&&z<3.224&&x<5.15)
           return option('看看带回来的花',()=>notice('花店说，夜里别关窗。这一束是长在西岸草地上的晚香。',5000),'keepsake');
-       if(q)return option(q.label,()=>q.seat?sit(g.willow.seats.find(n=>n.id===q.seat),true):notice(g.willow.use(q),4540),q.id);
+       if(q)return option(q.label,()=>{
+          if(q.seat)return sit(g.willow.seats.find(n=>n.id===q.seat),true);
+          if(q.id==='lamp')g.flat?.lights.clear();
+          notice(g.willow.use(q),4540)
+       },q.id);
     }
     if(p.place==='arcade'){
        const b=g.iris.prompt(p);
