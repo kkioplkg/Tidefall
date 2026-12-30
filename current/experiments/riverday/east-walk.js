@@ -198,13 +198,16 @@ function corner(p,south){
  E.trim(0,5.44,2.617,2.215,.133,5.218,teak,wood);
  E.box(0,5.728,5.154,2.187,.492,.28,verde,49);
  if(!south)stonePost(cross.sub(8*W,4.664),5.4);
- // This narrow return faces the plaza. A suspended direction panel
- // distinguish the public way from a service road.
+ // Both approaches should show the name of the public route.
  const sign=q.sub(0,4.422);
  sign.line([0,4.357,0],[0,5.243,0],.057,brass);
  sign.trim(0,3.919,0,4.136,.876,.152,verde,49);
- for(let t of [3.517,4.32])sign.trim(0,t,.07,4.144,.052,.08,brass,bronze);
- sign.type(0,3.806,.092,south?'EAST  WALK':'NORTH  WALK',.242,3.23,{lit:true,hours:day});
+ for(let turn of [0,PI]){
+    const face=sign.sub(0,0,turn);
+    for(let t of [3.517,4.32])face.trim(0,t,.07,4.144,.052,.08,brass,bronze);
+    const title=turn?(south?'SOUTH  HALL':'EAST  WALK'):(south?'EAST  WALK':'NORTH  WALK');
+    face.type(0,3.806,.092,title,.242,3.23,{lit:!turn,hours:day,color:turn?paper:0xffe2b4})
+ }
  sign.light(0,3.337,.117,1.794,4.117,0xffcf88,day,true);
  neighbour(q,1.966,1.472,2.556,'reader',{hours:eastHours,shelter:true});
  set.finish(228)

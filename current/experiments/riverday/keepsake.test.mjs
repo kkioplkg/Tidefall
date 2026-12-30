@@ -146,11 +146,15 @@ if(process.env.HTML){
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto(pathToFileURL(process.env.HTML).href+'?still&seed=331',{timeout:90000});
     await page.waitForFunction(()=>window.river?.ready,null,{timeout:90000});
-    // Five 04d poses against a foot, two sills, a grille and the chamfer.
+    // Five 04d poses against stonework, then nine 03c street poses on
+    // the footprint of the new planters, drawer and bench.
     const old=fixture().book.write();
     const prior=[
        [-426.60989,-1180],[-426.60182,-1176.893],[-350,-1241.93682],
-       [-294.822,-1241.93682],[-420.51014,-1235.88542]
+       [-294.822,-1241.93682],[-420.51014,-1235.88542],
+       [-427.112,-1216.1889],[-427.112,-1212.1609],[-427.241,-1214.1749],
+       [-427.081,-1207.961],[-427.118,-1210.078],[-427.118,-1205.844],
+       [-427.118,-1201.938],[-399.047,-1242.426],[-411.309,-1242.426]
     ].map(([x,z])=>altered(old,d=>{
        Object.assign(d.pose,{x,z,h:3.24,a:-.76,b:-.21,fov:63,shift:.56,level:'street'});
        Object.assign(d.kept,{flower:true,borrowed:true,bookPage:2,seeds:7});

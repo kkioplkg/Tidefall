@@ -4,6 +4,8 @@ import {frame,wood,bronze,slate,lime,cloth,porcelain,linear} from './mesh.js';
 import {meridian as M,road} from './layout.js';
 import {podium} from './meridian.js';
 import {building,part,brass,ink,paper,oak,neighbour} from './streetkit.js';
+import {northPassage,northWindows} from './north-passage.js';
+import {gardenBays,hasGarden} from './west-garden.js';
 import {southFrieze} from './civic-frieze.js';
 import {doorway} from './frontage.js';
 const {cos,sin,PI,atan2,hypot,max,round}=Math;
@@ -19,7 +21,7 @@ export function podiumBase(p){
  const q=part(set);
  // This stonework already belongs to the tower parcel. As street
  // furniture its bounding circles would re-seed roadside trees and lamps.
- const edges=p.podiumEdges=[];
+ const edges=p.podiumEdges=[],garden=[];
  for(let [i,[ax,az]] of podium.entries()){
     const [bx,bz]=podium[(i+1)%8];
     const u=bx-ax,v=bz-az,w=hypot(u,v),n=max(1,round(w/6.21)),pitch=w/n;
@@ -53,13 +55,16 @@ export function podiumBase(p){
        // Service doors, vents, and archive windows face the quieter streets.
        const blind=i===0&&j%5===1;
        const height=5.43;
-       upper.box(0,2.648,-.19,pitch,5.616,.155,blind?iron:green,49);
+       const greenBay=hasGarden(i,j);
+       const showcase=greenBay||(i===0&&northWindows.includes(j));
+       if(greenBay)garden.push({F:upper.F,i,j,pitch});
+       if(!showcase)upper.box(0,2.648,-.19,pitch,5.616,.155,blind?iron:green,49);
        upper.box(0,.454,.009,pitch,1.011,.398,limestone,lime);
        upper.trim(0,.931,.123,pitch,.105,.417,brushed,49);
        if(blind){
           upper.box(0,1.831,.261,pitch-.964,3.655,.122,iron,49);
           for(let k=1;k<25;k++)upper.trim(0,k*.142,.347,pitch-1.134,.07,.095,0x736c61,49)
-       }else{
+       }else if(!showcase){
           upper.box(0,2.884,.01,pitch-.762,3.747,.16,0x63635b,45);
           for(let k=-2;k<=2;k++)upper.trim(k*(pitch-.736)/5,2.837,.112,.081,3.635,.149,brushed,bronze);
           upper.trim(0,3.644,.131,pitch-.771,.105,.151,iron,49)
@@ -77,6 +82,10 @@ export function podiumBase(p){
        }
     }
  }
+ // Keep the room backs and lit facade in the masonry batch, including
+ // at a distance. Small contents retain each street's own cutoff.
+ gardenBays(p,garden,set.shell);
+ northPassage(p,set.shell);
  set.finish(1160)
 }
 

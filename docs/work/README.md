@@ -26,6 +26,14 @@
 
 [二楼的窗](WO-07/notes.md) · [亮灯前后的同一段街](WO-07/old-row-blue.jpg) · [深夜](WO-07/old-row-1380.jpg)
 
+## 在金塔借三粒种子
+
+[种袋里的信](index.html#seedmail) → [橙树下坐一会儿](index.html#eveningsit) → [送行的花](index.html#firstflight) → [旧港的潮线](index.html#tideneedle) → [沿灯走回东廊](index.html#backlights)
+
+![种袋后面夹着一封回信](WO-03d/reply.jpg)
+
+[打开、落笔和归位的检查](WO-03d/notes.md)
+
 ## 绕到塔背后
 
 [北巷尽头](index.html#narrowblue) → [檐口间的一线天](index.html#lookbetween) → [从东廊回去](WO-03c/notes.md)。旧书签如果贴着后来补齐的窗槛，打开时会预告附近的落脚点。
