@@ -183,6 +183,6 @@ export function railing(ctx){
     totals['forging']=(totals['forging']||0)+o.count*o.geometry.index.count/3;
  }
  add(thin,{role:'gates'});add(posts,{role:'lamps'});
- ctx.streetLights=light
+ // Append window light registered by the towers before the streetlamps.
+ ctx.streetLights=ctx.streetLights?.length?light.concat(ctx.streetLights):light
 }
-

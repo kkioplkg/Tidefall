@@ -7,6 +7,7 @@ import {bankFloor} from './bank-plan.js';
 import {access} from './slipway.js';
 import {inSuite,inArcade} from './east-plan.js';
 import {crownHouse,deck,rooftop} from './meridian.js';
+import {gardenFloor} from './garden-lift.js';
 import {walkhouse} from './door.js';
 import {oct} from './mesh.js';
 import {clamp,lerp,ease} from './weather.js';
@@ -28,8 +29,8 @@ function shape(P){
  }
 }
 const gallery=shape(deck),terrace=shape(rooftop),core=shape(oct(...crownHouse));
-export const onUpper=l=>l==='glass'||l==='summit';
-export const floorOf=l=>l==='cape'?lookout.floor:l==='summit'?M.roof:l==='glass'?M.lounge:road;
+export const onUpper=l=>l==='glass'||l==='summit'||l==='garden112';
+export const floorOf=l=>l==='cape'?lookout.floor:l==='summit'?M.roof:l==='glass'?M.lounge:l==='garden112'?gardenFloor:road;
 function test(t){
  if(t.r!=null)return (x,z,pad)=>((x-t.x)**2+(z-t.z)**2<(t.r+pad)**2);
  const u=cos(t.a||0),w=sin(t.a||0),a=abs(t.w)*.5,b=abs(t.d)*.5;
@@ -44,6 +45,7 @@ import {riverBridge,deckHeight,width,northSide,countryLabel} from './reach/path.
 import {onDeck,landing,greenhouse} from './reserve.js';
 export function street(g){
  let reason='',kind='';
+ const beds=(g.garden112||[]).map(test);
  const benches=(g.cape?.benches||[]).map(test);
  const grid=new Map(),upper=g.upperProps.map(t=>[t.level,test(t)]);
  function add(name,u,a,w,b,F){
@@ -81,6 +83,14 @@ export function street(g){
           kind='walkway';return plankLevel(s)
        }
        return barrier('观海台扶栏')
+    }
+    if(level==='garden112'){
+       const u=x-M.x,v=z-M.z;
+       if(u<2.84+r||u>21.29-r||v<30.72+r||v>38.53-r)return barrier('花园窗墙');
+       // The door and its call panel stand 32 cm proud of the rear wall.
+       if(abs(u-12.08)<2.245+r&&v<31.04+r)return barrier('花园电梯门');
+       for(const hit of beds)if(hit(x,z,r))return barrier('花池与长椅');
+       kind=level;return gardenFloor
     }
     if(onUpper(level)){
        const high=level==='summit',D=floorOf(level);
@@ -253,6 +263,7 @@ export function neighbourhood(p){
  if(place==='halt')return ['北缝小站','NORTH SEAM   /   HALT'];
  if(reachStudy&&z< -1827)return countryLabel(p);
  if(p.level==='cape')return [bankName,bankLabel];
+ if(p.level==='garden112')return ['金塔 · 空中花园','MERIDIAN   /   112'];
  if(p.level==='glass')return ['金塔 · 环景厅','MERIDIAN   /   148'];
  if(p.level==='summit')return ['金塔 · 露天星台','MERIDIAN   /   ROOF'];
  if(place==='stall')return ['晴棚 · 路边自取摊','SUNNYBANK   /   STALL'];
@@ -296,4 +307,3 @@ export function neighbourhood(p){
  if(z< -31)return ['旧岸长街','RIVERSIDE'];
  return ['柳岸','WILLOW QUAY']
 }
-

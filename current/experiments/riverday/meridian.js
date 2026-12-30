@@ -1,7 +1,8 @@
+import {curtain,cityLoggia} from './meridian-grid.js';
 import {eastThreshold} from './east-plan.js';
 import {crest} from './crest.js';
 import {Draw,frame,linear,solid,edgeLoop,expand,oct,sides,chord,rng,belt,glow,slate,bronze,plant,beacon,wood,titan,glass} from './mesh.js';
-import {panel,hull,rail,garden,chimney,floorplate,gilt,bronzed,trim,dark,iron,stone,copper} from './spirekit.js';
+import {hull,rail,garden,chimney,floorplate,gilt,bronzed,trim,dark,iron,stone,copper} from './spirekit.js';
 import {meridian as M,road} from './layout.js';
 const {abs,sin,cos,floor,round,min,max,PI}=Math;
 export const x=M.x,z=M.z;
@@ -23,7 +24,8 @@ export const drawPath=[
  [16.874,-20.457,41.812,32.763,1.631,S+527.51,1.23],
  [-43.412,19.443,27.411,31.24,2.378,S+368.01,1.83],
  [37.51,16.221,25.636,35.817,3.219,S+368.01,1.83],
- [-17.908,34.819,38.943,20.643,2.758,S+368.02,1.83],
+ // The west core sits behind the rear wall of all twelve river homes.
+ [-17.908,27.779,38.943,20.643,2.758,S+368.02,1.83],
  [16.739,32.29,31.578,20.814,1.673,S+278.28,1.796],
  [-59.347,4.89,18.989,39.421,3.184,S+518.04,1.343],
  [-51.479,23.113,23.812,23.945,1.379,S+433.171,1.439]
@@ -111,7 +113,7 @@ function crown(g,d){
     let shape=oct(x,z,W,D,5.37);
     for(let [p,q]of sides(shape)){
        g.beam(p,q,H,.813,.779,0xb9985d,48);
-       g.beam(p,q,H+.303,.266,.924,linear(0xffc874,.813),glow)
+       g.beam(p,q,H+.303,.109,.45,linear(0xffd092,.533),glow)
     }
  }
  // Paired rear flutes rise towards one offset high point.
@@ -119,8 +121,8 @@ function crown(g,d){
  for(let i=0;i<43;i++){
     const k=i/42,t=-24.28+46.16*k,R=sin(PI*k),Z=-17.871-4.183*R;
     const y=notch(t)-.904,heavy=i%5===0;
-    g.box(x+t,(A+y)/2,z+Z,heavy?.882:.472,y-A,2.43+3.941*R,heavy?gilt:bronzed,48,.0,heavy?.878:.446);
-    if(i%3===0&&i>5&&i<41)d.box(x+t,(A+y)/2,z+Z+1.303+1.97*R,.256,y-A,.748,trim,48,0,.791);
+    g.box(x+t,(A+y)/2,z+Z,heavy?.574:.197,y-A,2.43+3.941*R,heavy?gilt:bronzed,48,.0,heavy?.878:.446);
+    if(i%3===0&&i>5&&i<41)d.box(x+t,(A+y)/2,z+Z+1.303+1.97*R,.119,y-A,.445,trim,48,0,.791);
     if(i>0){
        const prev=t-46.16/42,l=notch(prev)-1.218,h=notch(t)-1.218;
        g.face([x+prev,z-17.871-4.183*sin(PI*(i-1)/42)],[x+t,z+Z],A,l,0x453b36,49,0,0,h)
@@ -153,23 +155,11 @@ function crown(g,d){
  };
  for(const {u,v,level} of lights)signal(u,v,level)
 }
-function threshold(g,d){
- const bodyStyle=0;
- const list=[[S+42,S+186,113.32,110.5,0],[S+186,S+199.77,96.572,95.11,5],[S+201.21,S+347.51,81.183,87.61,0],[S+348.12,S+365.977,72.61,78.256,5]];
- for(let [l,H,w,D,k]of list){
+function threshold(g,d,homes){
+ const list=[[S+42,S+186,113.32,110.5,0],[S+186,S+199.77,96.572,95.11,5],[S+201.21,S+347.51,81.183,87.61,0,true],[S+348.12,S+365.977,72.61,78.256,5]];
+ for(let [l,H,w,D,k,residential]of list){
     const Q=oct(x,z,w,D,5.384);
-    panel(g,d,Q,l,H,{style:k,seed:1603+w,spacing:k===5?5.716:17.134,primary:k===5?.919:1.711,projection:k===5?.963:1.987});
-    if(!k){
-       for(let [a,b]of sides(Q)){
-          const f=chord(a,b),N=round(f.len/13.98);
-          if(!N)continue;
-          for(let i=1;i<N;i++){
-             const t=f.len*i/N;
-             const [X,Z]=f.at(t,-1.514);
-             g.box(X,(l+H)*.5,Z,1.266,H-l,2.047,gilt,48,f.a,i%2===1?.933:.421)
-          }
-       }
-    }
+    curtain(g,d,Q,l,H,Math.round(w),{flats:residential?homes:null,thin:k===5})
  }
  for(let [w,D,h]of [[114.27,112.438,202],[88.41,90.44,368]]){
     const P=oct(x,z,w,D,4.826),Q=expand(P,.995);
@@ -182,43 +172,22 @@ function threshold(g,d){
        const B=m-(h===202?16.2:20.65);
        for(let j=0;j<n;j++){
           const [X,Z]=f.at(j*f.len/n,1.037);
-          g.box(X,(m+B)/2,Z,2.228,m-B,2.981,0x926843,48,f.a,.67)
+          g.box(X,(m+B)/2,Z,.666,m-B,1.481,0x888d89,79,f.a,.67)
        }
-       if(f.len>10)g.beam(f.at(0,2.591),f.at(f.len,2.591),m-2.14,.291,1.375,trim,48)
+       if(f.len>10)g.beam(f.at(0,2.591),f.at(f.len,2.591),m-2.14,.118,.894,0xa49d8a,79)
     }
  }
- // Four stepped reveals on the river elevation. Leave a genuine dark gap
- // at each service floor. No full-height emissive rail hidden behind them.
- const reveal=(u,v,lo,hi)=>{
-    for(let start=lo+1.5;start<hi-4;start+=48){
-       const h=min(36,hi-start-1.5);
-       g.box(x+u,S+start+h*.5,z+v,.524,h,.221,linear(0xffc681,.87),glow)
-    }
- };
- reveal(-64.932,25.718,42.13,517.8);
- // A copper reveal and a planted inspection ledge at the western wing.
- for(let [u,v,H,lo] of [[-65.71,24.68,517.8,42.13],[-43.519,35.46,433.147,42.13],[-27.47,38.147,508.11,368.966]]){
-    const y=S+(H+lo)*.5,f=H-lo;
-    g.box(x+u,y,z+v,1.891,f,.882,0x3a3131,50);
-    for(let s of [-1,1])g.box(x+u+.778*s,y,z+v+.344,.362,f,1.273,gilt,48,0,s===1?.96:.56);
- }
- for(let [u,v,w,D] of [[-59.347,4.89,18.989,39.421],[-51.479,23.113,23.812,23.945]]){
-    const r=oct(x+u,z+v,w,D,1.612);
-    for(let h of [202,368,430.31]){
-       const cut=expand(r,1.036);
-       edgeLoop(g,cut,S+h-1.7,1.127,1.341,0x564944,49);
-       edgeLoop(g,cut,S+h-.983,.302,1.356,trim,48)
-    }
- }
- // Three recessed service channels. The glazed floors draw back behind
- // paired bronze columns with unequal spacing, rather than an outer frame.
- for(let [u,v,H,lo]of [[-45.77,55.6,199,39],[-1.176,55.624,199,39],[26.159,55.629,199,39],[-1.128,45.13,366,201],[25.34,43.48,274,201],[-22.3,37.2,504,367],[22.98,38.69,516,273],[-1.013,28.91,M.lounge-S-1.966,367]]){
-    const mid=S+(lo+H)*.5;
-    reveal(u+1.906,v+2.616,lo,H);
-    g.box(x+u,mid,z+v,4.761,H-lo,.862,0x272634,50);
-    for(let s of [-1,1]){
-       g.box(x+u+s*1.953,mid,z+v+1.089,1.069,H-lo,2.441,bronzed,48,0,.591);
-       g.box(x+u+s*1.906,mid,z+v+2.217,.55,H-lo,.716,trim,48,0,.968)
+ // A single fine brass rebate on either side of the lift. The great
+ // uninterrupted fields between the corners are ordinary inhabited glass.
+ for(const [level,cap,depth] of [[42,186,55.25],[201.21,347.51,43.805],[368,551,28.71]]){
+    for(const sign of [-1,1]){
+       const h=cap-level;
+       g.box(x+sign*2.68,S+level+h*.5,z+depth+.272,.19,h,.63,0x5c6164,79);
+       g.box(x+sign*2.68,S+level+h*.5,z+depth+.604,.066,h,.043,0xb69871,79);
+       for(let j=level+1.68;j<cap-6;j+=48){
+          const rise=min(13.51,cap-j-.21);
+          d.box(x+sign*2.68,S+j+rise*.5,z+depth+.631,.068,rise,.036,linear(0xffce94,.428),glow)
+       }
     }
  }
 }
@@ -231,7 +200,7 @@ export function meridian(p){
     const [u,v,w,t,r,H,cap]=s;
     let low=i===0?S+42:Math.min(H-13,S+(i<9?179:42));
     const P=cornice(u,v,w,t,r);
-    panel(g,d,P,low,H-cap,{style:0,seed:527+i*17,metal:i%4?0x806b58:0x917958,primary:i===0?.896:1.127});
+    curtain(g,d,P,low,H-cap,129+i,{garden:i===6});
     if(cap>0){
        floorplate(g,P,H-cap,cap,1.017,1);
        if(w>18)rail(d,expand(P,.957),H);
@@ -239,8 +208,9 @@ export function meridian(p){
     }
     solids.push({P,low,height:H,id:'Quarters '+i});
  }
- threshold(g,d);
- panel(g,d,podium,S+11.925,S+38.994,{style:5,spacing:14.147,projection:2.122,primary:1.765,seed:876,storey:5.541,fascia:2.272,veranda:true,metal:0xc5a178});
+ threshold(g,d,p.meridianRooms=[]);
+ cityLoggia(g,d,podium);
+ p.civicEdges=podium;
  floorplate(g,podium,S+38.943,3.057,1.04,1);
  rail(g,podium,S+42,1);
  garden(g,podium,S+42,random,1.42);
@@ -250,10 +220,9 @@ export function meridian(p){
  floorplate(g,rooftop,M.roof-1.699,1.699,1,1);
  // Keep the lantern flush with the turned edge of the floor plate.
  // A projecting fascia cuts across the two bridges seen from the glass.
- edgeLoop(g,expand(deck,1.012),M.lounge-1.982,2.57,.29,linear(0xffcf87,1.45),glow);
+ edgeLoop(g,expand(deck,1.012),M.lounge-1.804,.156,.195,linear(0xffda9f,.715),glow);
  crown(g,d);crest(g,d);
  p.add(g,{role:'gold'});
  p.add(d,{role:'gold-openings',cut:513});
  return solids
 }
-

@@ -2,7 +2,7 @@ export function continualShell(source){
  return source.replace('草甸和城区之间可以用地图切换。','按 M 打开全境地图，选好目的地后点「指路」，可以沿河走回旧港。')
    .replace('<dt>V</dt>', '<dt>J</dt><dd>全境飞览　·　暂停或继续</dd><dt>E　·　F</dt><dd>接管飞览　·　回到出发处</dd><dt>V</dt>')
    .replace('飞行相机　·　上升 / 下降</dd>','飞行相机　·　上升 / 下降</dd><dt>E　·　F</dt><dd>在开阔处落地　·　回到起飞处</dd>')
-   .replace('<b>E</b> 互动　 <b>M</b>', '<b>E</b> 互动　 <b>F</b> 飞行　 <b>J</b> 飞览　 <b>M</b>')
+   .replace('<b>E</b> 互动　 <b>M</b>', '<b>E</b> 互动　 <span id="keyFlight"><b>F</b> 飞行　 </span><b>J</b> 飞览　 <b>M</b>')
    .replace('沿河而行</h2></div>','沿河而行</h2></div><button id="flyAlong" title="从旧港桥飞到西岬，J 暂停或继续">全境飞览</button><div class="scales"><button data-scale="all">全境</button><button data-scale="town">城区</button></div>')
    .replace('<div id="links">','<div class="longWalk"><span>沿途指路</span><button id="towardSea" title="沿镜湖、金塔、草甸向西岬走">往西岬</button><button id="towardHome" title="沿草甸、金塔、镜湖走回旧港">往旧港</button></div><div id="links">')
    .replace('按 M 打开全境地图，选好目的地后点「指路」，可以沿河走回旧港。','按 M 打开地图，选「往旧港」或「往西岬」会沿途更换目的地。按 N 随时收起。')

@@ -133,7 +133,8 @@ function begin(){
     if(m.id==='clock')intro('池内的小球每天走一圈。铜线标出今天的日出和日落。',6060);
     if(m.id==='pier')intro('BRIO 在河边，每天早六点出炉，下午三点收摊。',5660);
     if(m.id==='plaza')intro('从前方的南门进，观光梯就在门厅尽头。',5680);
-    if(m.id==='glass')intro('转身经过星仪，换乘电梯前往露天星台。',5530);
+    if(m.id==='glass')intro('转身经过星仪，正面乘梯上星台，右边的绿门去 112 层花园。',6230);
+    if(m.id==='garden112')intro('走到长椅边按 E 坐下。回程走近身后的电梯，再按 E。',6630);
     if(reachStudy&&m.id==='cape')intro('向前下坡到浅滩，往左沿小径去长风岬。按 M 选目的地，可以一路走回旧港。',7500);
     else if(m.id==='cape')intro(windStudy?'沿草坡走到水边，或按 9 直接过去。按 0 回望金塔。':'身后是看金塔的栈道。按 F 放飞相机，按 1 回旧港。',windStudy?4150:7900);
     if(reachStudy){
@@ -536,4 +537,3 @@ function begin(){
 function launch(){try{begin()}catch(e){fail(e)}}
 if(windStudy&&!still)requestAnimationFrame(()=>requestAnimationFrame(launch));
 else launch()
-

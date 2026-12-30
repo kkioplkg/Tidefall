@@ -1,3 +1,4 @@
+import {gardenEntries,gardenGate} from './garden-lift.js';
 import {byTouch} from './flight-buttons.js';
 import {walkhouse} from './door.js';
 import {rowing} from './rowing.js';
@@ -66,6 +67,7 @@ export const coastStop=marker('cape',bankName,windStudy?'城外 · 风吹过浅�
 stopsById.cape=coastStop;
 if(windStudy)for(const {id,title,place,v} of views.slice(1))stopsById[id]=marker(id,title,place,{...v},reachStudy?'street':'cape');
 if(reachStudy){
+ Object.assign(stopsById,gardenEntries);
  for(const m of crossings)stopsById[m.id]=m;
  marks.push(...crossings.slice(0,3),stopsById.inland,coastStop,stopsById.strand,...crossings.slice(3))
 }
@@ -157,10 +159,12 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     return {...pose(prev),level:prev.level,h:prev.h}
  }
  function load(q){
-    if(!q||!['glass','summit','street','cape'].includes(q.level)||!['x','z','h','a','b','fov','shift'].every(k=>Number.isFinite(q[k]))||q.fov<16||q.fov>94||abs(q.b)>1.52)return false;
+    if(!q||!['glass','summit','garden112','street','cape'].includes(q.level)||!['x','z','h','a','b','fov','shift'].every(k=>Number.isFinite(q[k]))||q.fov<16||q.fov>94||abs(q.b)>1.52)return false;
+    if(q.level==='garden112'&&abs(q.h-floorOf(q.level))>.0001)return false;
     return place(q,q.level,q.h)
  }
  function fly(){
+    if(p.level==='garden112'&&!flight){notice('在花园门口乘梯回环景厅，到露天星台再起飞。');return}
     if(paddle.active()){notice('按 E 还艇后再起飞。');return}
     if(lift||warp||voyage)return;
     if(flight){
@@ -256,6 +260,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  function stopAt(){
     const x=p.x-M.x,z=p.z-M.z;
     if(p.level==='street')return abs(x)<2.616&&z<=74.459&&z>=69.017?'entrance':null;
+    const garden=gardenGate(p);if(garden||p.level==='garden112')return garden;
     if(p.level==='glass'&&abs(x)<4.666&&z>24.666)return 'glass';
     if(abs(x+2.18)<4.4&&z> -5.14&&z<1.337)return p.level==='summit'?'summit':'inner';
     return null
@@ -263,12 +268,15 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  function finishRide(){
     const {up}=lift,K=up?stops.glass:door;
     place({x:K.x,z:K.z,a:up?0:-PI,b:up?.085:.021,fov:71,shift:.648},up?'glass':'street');
-    notice(up?'148 层　·　向前穿过星仪，到对面乘梯上露台。':'滨河门厅　·　前方是新城大道。',4400);
+    notice(up?'148 层　·　穿过星仪，正面乘梯上星台，右边的绿门去 112 层花园。':'滨河门厅　·　前方是新城大道。',4400);
  }
  function flightAction(d){
     if(d==='entrance'||d==='glass'){
        lift={up:d==='entrance',t:0,bias:0,nod:0,before:{...p}};mode='lift';
-    }else{warp={up:d==='inner',t:0,before:{...p}};mode='transfer'}
+    }else{
+       const garden=d==='gardenChange'?'garden112':d==='garden112'?'garden-change':null;
+       warp={up:d==='inner',garden,t:0,before:{...p}};mode='transfer'
+    }
     stop()
  }
  function board(i){
@@ -312,7 +320,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     const slip=stopNear(p);
     if(slip>=0)return option('乘渡船去'+piers[1-slip].name+'　·　约 2 分钟',()=>board(slip),'board');
     const d=stopAt();
-    if(d)return option(({entrance:'乘观光梯去 148 层',glass:'乘观光梯回滨河门厅',summit:'回到 148 层环景厅',inner:'去露天星台'})[d],()=>flightAction(d),d);
+    if(d)return option(({entrance:'乘观光梯去 148 层',glass:'乘观光梯回滨河门厅',gardenChange:'去 112 层空中花园',garden112:'回到 148 层环景厅',summit:'回到 148 层环景厅',inner:'去露天星台'})[d],()=>flightAction(d),d);
     if(inHome()){
        const x=p.x-H.x,z=p.z-H.z,q=g.willow.prompt(x,z);
        const extra=g.flat?.pick(x,z,p.a,p.b,q,kept,notice);
@@ -385,9 +393,19 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     if(warp){
        warp.t+=dt;transition=ease(0,.36,warp.t)-ease(.795,1.205,warp.t);
        if(warp.t>.47&&!warp.switched){
-          const s=warp.up?stops.summit:stops.inner;
-          const level=warp.up?'summit':'glass';warp.switched=true;
-          Object.assign(p,{x:s.x,z:s.z,y:s.h+eye,level,h:s.h,place:level,a:-PI+.077,b:warp.up?-.213:.047,fov:71,shift:.31})
+          warp.switched=true;
+          if(warp.garden){
+             const {pose,level}=gardenEntries[warp.garden];
+             const h=ground.probe(pose.x,pose.z,level,floorOf(level));
+             if(h==null){notice('电梯门前有东西挡着。');return}
+             Object.assign(p,pose,{h,y:h+eye,level,place:level});
+             if(level==='glass'){p.a=-PI+.177;p.b=-.084}
+             notice(level==='glass'?'148 层　·　经过星仪，到南窗乘观光梯下楼。':'112 层　·　窗前有两条长椅。回程走到身后的门口。',4760)
+          }else{
+             const s=warp.up?stops.summit:stops.inner;
+             const level=warp.up?'summit':'glass';
+             Object.assign(p,{x:s.x,z:s.z,y:s.h+eye,level,h:s.h,place:level,a:-PI+.077,b:warp.up?-.213:.047,fov:71,shift:.31})
+          }
        }
        if(warp.t>1.21){mode='walk';warp=null;transition=0}
        return
@@ -471,7 +489,6 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  return {p,shoulder,place,at,ground,skyline,load,save,kept,fly,scenic,
    get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,changeBody,update,view,stop,
-   get shield(){return !flight&&(covered(p)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portside'||p.place==='boatshed')?1:0},
+   get shield(){return !flight&&(covered(p)||indoors(p.place)||lift||p.level==='glass'||p.level==='garden112'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portside'||p.place==='boatshed')?1:0},
    get mode(){return mode},get voyage(){return voyage},get moving(){return walking||paddle.active()||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
-

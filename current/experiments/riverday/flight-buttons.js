@@ -3,7 +3,7 @@
 export const byTouch=()=>globalThis.matchMedia?.('(pointer:coarse)').matches===true;
 export function flightButtons(r,stick,toggle){
  const by=id=>document.getElementById(id);
- const fly=by('moFlight'),fast=by('moFast'),climb=by('moClimb');
+ const fly=by('moFlight'),keyFlight=by('keyFlight'),fast=by('moFast'),climb=by('moClimb');
  const lift=[by('moUp'),by('moDown')];
  function clear(){
     for(const b of lift)if(b.hasAttribute('data-finger'))b.removeAttribute('data-finger');
@@ -21,15 +21,19 @@ export function flightButtons(r,stick,toggle){
        if(b.dataset.finger===String(e.pointerId)){b.removeAttribute('data-finger');sync()}
     }
  }
- fly.onclick=()=>{clear();toggle()};
+ // Update the label in the tap handler too. Rendering can trail a mobile tap.
+ fly.onclick=()=>{clear();toggle();draw()};
  let prev='';
  function draw(){
     const mode=r.cruise?'tour':r.mode;
-    if(mode===prev)return;
-    prev=mode;
+    const garden=r.p.level==='garden112'&&!r.airborne;
+    const state=garden?'garden:'+mode:mode;
+    if(state===prev)return;
+    prev=state;
     clear();
     const air=mode==='air'||mode==='tour';
-    fly.hidden=!air&&mode!=='walk';
+    if(keyFlight)keyFlight.hidden=garden;
+    fly.hidden=garden||!air&&mode!=='walk';
     climb.hidden=mode!=='air';
     fast.hidden=mode==='tour';
     fly.textContent=air?'返回':'起飞';

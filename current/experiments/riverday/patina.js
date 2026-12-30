@@ -68,7 +68,7 @@ vec3 eveningWash(vec3 p,vec3 n){
  float ridge=min(abs(u+1.1),abs(u-24.4));
  float root=.108*exp(-max(0.,y-11.)*.029);
  float accent=.086*exp(-ridge*.48)*(1.-s01(490.,555.,y));
- float crown=.415*s01(580.,615.,y);
+ float crown=.157*s01(580.,615.,y);
  return vec3(1.,.579,.264)*(root+accent+crown+.029)*lamps*(.58+.38*abs(n.z));
 }
 vec3 facadeMetal(vec3 a,vec3 p,vec3 n,vec3 v,float dist,float seed,float h,vec3 light,float shadow){
@@ -89,7 +89,7 @@ vec3 facadeMetal(vec3 a,vec3 p,vec3 n,vec3 v,float dist,float seed,float h,vec3 
  // Brushed copper catches a broad sky reflection. Keep its warmth
   // separate from the reflected blue panes, particularly at noon.
   if(h==48.){
-     float sunny=green*halfDay*(1.-.843*storm);
+     float sunny=.294*green*halfDay*(1.-.843*storm);
      float bevel=s01(.37,.82,abs(n.x))*s01(.32,.78,abs(n.z));
      float key=dot(n,normalize(vec3(-.524, .317, .971)));
      float axial=.131+.453*s01(.25,1.,key)+.787*bevel+.192*f;
@@ -104,7 +104,7 @@ vec3 facadeMetal(vec3 a,vec3 p,vec3 n,vec3 v,float dist,float seed,float h,vec3 
   if(h==48.||h==50.){
     float index=fract(seed);
     float hair=index<.214?.24:index<.82?.54:1.126;
-    c+=eveningWash(p,n)*hair*green*.721;
+    c+=eveningWash(p,n)*hair*green*.434;
     c+=lamps*green*(vec3(.019,.011,.004)+a*.077)*(.387+f)*k;
     if(h==50.)c*=.294;
  }else{

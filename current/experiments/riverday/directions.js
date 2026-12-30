@@ -10,6 +10,7 @@ import {travelLines} from './reach/path.js';
 import {paths as farmTracks} from './farm-plan.js';
 import {lots} from './seam-plan.js';
 import {shore,launch} from './slipway.js';
+import {gardenEntries} from './garden-lift.js';
 import {marks} from './resident.js';
 import {bankGates,riverDeck,quayStairs} from './bank-plan.js';
 const {abs,min,max,hypot,ceil,round,floor,sqrt,atan2}=Math;
@@ -19,11 +20,15 @@ const start=()=>({key:'',level:'',x:Infinity,z:Infinity});
 const change={
     entrance:['先乘观光梯去 148 层','在门厅乘观光梯'],
     glass:['乘观光梯回一层','走到南窗，乘梯下楼'],
+    garden112:['乘梯回 148 层','走到窗户对面的电梯口'],
+    gardenChange:['乘梯去 112 层','去星台电梯右边的绿门'],
     inner:['乘电梯上露天星台','穿过星仪去露台电梯'],
     summit:['乘电梯回 148 层','回到环景厅']
 };
 function first(level,dest){
  if(level===dest.level)return null;
+ if(level==='garden112')return 'garden112';
+ if(level==='glass'&&dest.level==='garden112')return 'gardenChange';
  return level==='summit'?'summit':level==='street'?'entrance':dest.level==='street'?'glass':'inner'
 }
 // A direct line must be passable with a walking body all the way along it,
@@ -194,6 +199,9 @@ function make(g,G,level){
       [-294.15,-455.86],[-304.08,-450.3]]);
     // Sonnet shelves, station bench, linen line, bicycle stand.
     corners(Y,[[124.19,-150.68],[-225.18,-2041.82],[-128.18,-1928.69],[-162.19,-728.87]]);
+ }else if(level==='garden112'){
+    // A small room with free circulation around both window benches.
+    for(let u=3.24;u<21;u+=1.031)for(let v=31.112;v<38.25;v+=1.004)insert(M.x+u,M.z+v);
  }else{
     // Different footprints, stair cores and furniture on these two decks.
     const half=level==='glass'?29:30;
@@ -205,7 +213,8 @@ function make(g,G,level){
     else line([[-352.18,-1182.913],[-344,-1162],[-339.74,-1149.26]])
  }
  for(let m of marks)if(m.level===level)byID[m.id]=insert(m.pose.x,m.pose.z,Y,1,true);
- for(let k of (street?['entrance']:level==='glass'?['glass','inner']:['summit'])){
+ for(const m of Object.values(gardenEntries))if(m.level===level)byID[m.id]=insert(m.pose.x,m.pose.z,Y,1,true);
+ for(let k of (street?['entrance']:level==='glass'?['glass','inner','gardenChange']:[level])){
     const {x,z}=stops[k];byID[':'+k]=insert(x,z,Y,1,true)
  }
  let selected='',end,flag=new Uint8Array(nodes.length);
@@ -277,6 +286,7 @@ export function navigator(g,r){
  function get(p,dest,fresh=false){
     if(!dest)return null;
     if(r.airborne)return airVector(p,dest);
+    if(p.level==='garden112'&&r.mode==='sit')p={...r.save(),a:p.a};
     const k=first(p.level,dest),id=k?':'+k:dest.id;
     const end=k?stops[k]:dest.pose;
     let data=null;
@@ -306,6 +316,10 @@ export function navigator(g,r){
        if(where.level==='street')legs.push(line);
        if(!q.link)break;
        k++;
+       if(q.link==='gardenChange'||q.link==='garden112'){
+          const {pose,level}=gardenEntries[q.link==='gardenChange'?'garden112':'garden-change'];
+          where={...pose,level,h:floorOf(level)};continue
+       }
        const id=({entrance:'glass',glass:'entrance',summit:'inner',inner:'summit'})[q.link];
        where={...stops[id],level:id==='entrance'?'street':id==='inner'?'glass':id};
        where.y=where.h+1.67
@@ -314,4 +328,3 @@ export function navigator(g,r){
  }
  return {get,graph,itinerary}
 }
-

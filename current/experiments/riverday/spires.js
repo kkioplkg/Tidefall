@@ -3,6 +3,7 @@ import {road,meridian as M,banks} from './layout.js';
 import {panel,hull,rail,garden,chimney,floorplate,gilt,bronzed,trim,dark,iron,stone,champagne,copper} from './spirekit.js';
 import {opening,frontage} from './porches.js';
 import {meridian} from './meridian.js';
+import {formia} from './formia.js';
 const {PI,sin,cos,round,max,min,abs}=Math;
 const base=road-.12;
 // x,z, plan, total height above water, orientation, architectural family,
@@ -59,7 +60,9 @@ function tower(p,g,d,q,id,solids){
  const baseH=road+min(H*.173,14.723+random()*10.284);
  const B=loop(1.121,0,0,0,.071);
  const portal=frontage(name)?opening(x,z,w,D,a,name):null;
- panel(g,d,B,portal?road+portal.h-.084:base,baseH-.298,{style:5,metal:0x907f65,seed:481+id,projection:1.253,primary:1.063,spacing:6.338,fascia:1.511,storey:4.75});
+ const homes=name==='Formia'?formia(p,g,d,solids):null;
+ if(homes)homes.plinth(B,base,baseH);
+ else panel(g,d,B,portal?road+portal.h-.084:base,baseH-.298,{style:5,metal:0x907f65,seed:481+id,projection:1.253,primary:1.063,spacing:6.338,fascia:1.511,storey:4.75});
  floorplate(g,B,baseH-.526,.714,1.032);
  solids.push({P:B,low:base,id:name,height:baseH,opening:portal});
  const parts=drum?[[baseH,H*.526,1],[H*.526,H*.783,.837],[H*.783,H*.889,.716],[H*.889,H*.952,.608],[H*.952,H,.488]]:bank?[[baseH,H-15.7,1]]:home?[[baseH,.49*H,1],[.49*H,.782*H,.851],[.782*H,H,.649]]:blue?[[baseH,H*.864,1],[H*.864,H,.767]]:
@@ -68,11 +71,12 @@ function tower(p,g,d,q,id,solids){
  for(let i=0;i<parts.length;i++){
     const [low,Y,m]=parts[i];
     const P=loop(m,blade&&!drum?i*(-w*.0517):i*(k%2?-.031:.043)*w,-i*D*.0531,shape,bank?.06:.087);
-    panel(g,d,P,low,Y-.756,{style:k,seed:274+39*i+id*7,projection:bank?1.342:blue?1.087:home?.691:.986,primary:blue?1.091:bank?1.712:.647,spacing:home?7.3:blue?8.49:10.278,fascia:bank?.341:home?.731:blade?.451:.157,veranda:home,step:bank?2.743:home?4.132:3.068});
+    if(homes)homes.tier(P,low,Y,i);
+    else panel(g,d,P,low,Y-.756,{style:k,seed:274+39*i+id*7,projection:bank?1.342:blue?1.087:home?.691:.986,primary:blue?1.091:bank?1.712:.647,spacing:home?7.3:blue?8.49:10.278,fascia:bank?.341:home?.731:blade?.451:.157,veranda:home,step:bank?2.743:home?4.132:3.068});
     floorplate(g,P,Y-.787,.787,1.012,0);
     if(home||k===5){
        rail(d,P,Y,0);
-       if(i!==parts.length-1)garden(g,P,Y,random,1)
+       if(!homes&&i!==parts.length-1)garden(g,P,Y,random,1)
     }
     if(k===1||k===4&&!drum){
        for(let h=low+13.163;h<Y-3;h+=bank?53.19:27.67){
@@ -82,6 +86,7 @@ function tower(p,g,d,q,id,solids){
     }
     solids.push({P,id:name+' · '+i,low,height:Y});last=P
  }
+ homes?.finish();
  if(drum){
     // A stepped elliptical lantern marks the tide exchange at the bend.
     for(let [i,T] of parts.entries()){

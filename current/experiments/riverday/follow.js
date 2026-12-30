@@ -7,7 +7,7 @@ import {clamp,ease} from './weather.js';
 import {road as Y,meridian as M} from './layout.js';
 const {sin,cos,atan2,hypot,PI,min,max,abs,ceil,exp}=Math;
 const delta=(a,b)=>atan2(sin(b-a),cos(b-a));
-const unsuitable=new Set(['stall','packing','jam','home','stairs','arcade','echo','liner','winter','portico','meridian','mailhall','eastshop','books','boatshed','aurora','margot','guestriver','innstairs']);
+const unsuitable=new Set(['garden112','stall','packing','jam','home','stairs','arcade','echo','liner','winter','portico','meridian','mailhall','eastshop','books','boatshed','aurora','margot','guestriver','innstairs']);
 export function follow(g,p,solver,notice){
  let enabled=false,actor,shadow,pad,shade,old,cut=true,last=-1e6,range=0,steady=false;
  const body={id:255,hero:true,yaw:0,beat:.062,run:0,impact:0,speed:0,jump:0,foot0:[0,0,0],foot1:[0,0,0]};
@@ -92,4 +92,3 @@ export function follow(g,p,solver,notice){
  }
  return {get body(){return body},get visible(){return !!actor?.root.visible},get enabled(){return enabled},move,toggle,bail,view};
 }
-

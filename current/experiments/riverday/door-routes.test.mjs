@@ -2,6 +2,7 @@
 // subdivision. Only the heading is steered after choosing a departure.
 import assert from 'node:assert/strict';
 import {start} from './look.mjs';
+import {gardenFloor} from './garden-lift.js';
 import {strolls} from './strolls.js';
 import {home as H,meridian as M,road,eye} from './layout.js';
 
@@ -87,7 +88,7 @@ try{
  console.log({focused:report.doors.length,corners:report.corners.length,local:report.local.length,metres:total(report.local)});
  // Find seats from the physical model. Visit each from the floor, use
  // both interactions, and start navigation exactly where the resident stood.
- const counts=await page.evaluate(({H,M,road,eye,thorough})=>{
+ const counts=await page.evaluate(({H,M,road,eye,thorough,gardenFloor})=>{
     const {model:{game:g},ground:G,who:r,marks}=river,p=r.p;
     const {abs,hypot,sin,cos,PI,atan2}=Math;
     const seats=g.sitting.map(s=>({s})).concat(g.willow.seats.map(s=>({s,flat:true})));
@@ -100,6 +101,7 @@ try{
        if(s.id.includes('Sonnet'))return 'iris';
        if(p.level==='glass')return p.z< -1179?'glass':'north';
        if(p.level==='summit')return 'summit';
+       if(p.level==='garden112')return 'glass';
        if(s.id.startsWith('seat.east'))return 'lift';
        const d=m=>hypot(m.pose.x-p.x,m.pose.z-p.z);
        if(s.id.startsWith('seat.skiff'))return d(marks.find(m=>m.id==='boathouse'))>8?'boathouse':'park';
@@ -125,8 +127,8 @@ try{
        g.tick(g.calendar.sample(minute),t,1)};
     for(const {s,flat} of seats){
        const X=flat?H.x+s.x:s.x,Z=flat?H.z+s.z:s.z;
-       const h=flat?H.y:s.y>580?M.roof:s.y>512?M.lounge:s.zone==='aurora'?g.inn.levels[1]:road;
-       const level=h===M.roof?'summit':h===M.lounge?'glass':'street';
+       const h=s.zone==='garden112'?gardenFloor:flat?H.y:s.y>580?M.roof:s.y>512?M.lounge:s.zone==='aurora'?g.inn.levels[1]:road;
+       const level=h===gardenFloor?'garden112':h===M.roof?'summit':h===M.lounge?'glass':'street';
        const candidates=[];
        function add(x,z){candidates.push({x,z,h,y:h+eye,level,a:atan2(x-X,z-Z),b:0,shift:.5,fov:65})}
        if(flat){const q=g.willow.prompt(s.x,s.z);if(q?.reach)add(H.x+q.reach[0],H.z+q.reach[1])}
@@ -160,7 +162,7 @@ try{
        return window.follow({name:s.id,to:target(s,flat),standing:true},30)
     };
     return {chairs:seats.length,starts:examples.length}
- },{H,M,road,eye,thorough:pace.length>1});
+ },{H,M,road,eye,gardenFloor,thorough:pace.length>1});
  report.seats=[];
  for(let i=0;i<counts.starts;i+=9)
     report.seats.push(...await page.evaluate(([i,n])=>Array.from({length:n},(_,j)=>window.leaveSeat(i+j)),[i,Math.min(counts.starts-i,9)]));

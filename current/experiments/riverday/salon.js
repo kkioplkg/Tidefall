@@ -1,3 +1,4 @@
+import {gardenLift,gardenStops} from './garden-lift.js';
 
 import {civicHall} from './civic-hall.js';
 import {Draw,linear,frame,oct,expand,sides,chord,solid,edgeLoop,ring,rng,plant,bronze,glass,glow,slate,wood,cloth,loft,rect,street,porcelain} from './mesh.js';
@@ -13,6 +14,7 @@ const filament=linear(0xffca7d,1.079),milk=linear(0xffdfa1,1.636),moss=0x466b37;
 const centre=frame(X,Z),core=frame(crownHouse[0],crownHouse[1]+crownHouse[3]*.5);
 const P=(u,y,v)=>[X+u,y,Z+v];
 export const stops={
+ ...gardenStops,
  entrance:{label:'滨河门厅',short:'G',h:road,x:X,z:Z+70.819,a:0},
  glass:{label:'环景厅',short:'148',h:L,x:X,z:Z+27.233,a:0},
  summit:{label:'露天星台',short:'R',h:U,x:core.x,z:core.z+2.419,a:0},
@@ -203,25 +205,26 @@ function car(p,track){
     for(let i=1;i<=129;i++){
        let h=road+(L-road+5.26)*(i-1)/129,H=road+(L-road+5.26)*i/129;
        track.truss(point(h,-.328),point(H,-.328),.722,.521,0x403632,49);
-       track.truss(point(h,.017),point(H,.017),.147,.112,champagne,48);
-       // The lift is part of the facade. Two folded copper cheeks join the
+       track.truss(point(h,.017),point(H,.017),.098,.101,0x908571,79);
+       // The lift is part of the facade. Two folded steel cheeks join the
        // running rails to the setbacks instead of exposed triangular braces.
        const wall=h>L-7.2?31.04:h<45?59.76:h<190?54.31:h<205?46.73:h<351?42.976:h<372?37.74:h<511?34.88:27.27;
        const toe=x+s*.411,heel=x+s*1.42;
        const rear=Y=>Z+ridePath(Y)-.818,base=Z+wall;
        const corner=Y=>[toe,Y,rear(Y)];
        const back=Y=>[heel,Y,base];
-       track.polygon([back(h),back(H),corner(H),corner(h)],i%7<2?0x928271:0x83746a,48,.344);
-       track.polygon([[x,h,base],[x,H,base],back(H),back(h)],0x82634c,49);
+       track.polygon([back(h),back(H),corner(H),corner(h)],i%7<2?0x71797b:0x6b7479,79,.344);
+       track.polygon([[x,h,base],[x,H,base],back(H),back(h)],0x546068,79);
        track.polygon([[x,h,base],[x,H,base],point(H,-.39),point(h,-.39)],0x2a292d,50);
-       track.truss(corner(h),corner(H),.317,.742,0xc69e78,48);
+       track.truss(corner(h),corner(H),.219,.581,0x988669,79);
        const seam=(Y,u)=>[toe+s*(.089+1.009*u),Y,rear(Y)+(base-rear(Y))*u];
-       for(let u of [.223,.79])track.truss(seam(h,u),seam(H,u),.16,.227,0xbea783,48);
+       for(let u of [.223,.79])track.truss(seam(h,u),seam(H,u),.087,.143,0x8d918d,79);
        const rim=Y=>[toe+.138*s,Y,rear(Y)+.267];
-       track.truss(rim(h),rim(H),.129,.177,linear(0xffbc69,.569),glow);
+       // Two wayfinding markers per expansion joint; no luminous shaft.
+       if(i%4===1)track.truss(rim(h),rim(h+.841),.055,.064,linear(0xffcd86,.362),glow);
        if(i%4===0||i===1){
           track.truss(corner(h),back(h),.41,.267,lead,49);
-          track.box(x,h,rear(h)+.172,.748,.362,.921,champagne,48);
+          track.box(x,h,rear(h)+.172,.621,.257,.771,0x958879,79);
        }
     }
  }
@@ -364,7 +367,7 @@ export function salon(p){
  const g=new Draw('Meridian · lantern and observation rooms'),d=new Draw('Meridian · archive'),
  v=new Draw('Meridian · clear panes'),r=new Draw('Meridian · inset lift track');
  civicHall(p);
- lampCrown(g,d,v);furniture(p,g,d,v);
+ lampCrown(g,d,v);furniture(p,g,d,v);gardenLift(p,d);
  car(p,r);
  for(let [x,c,panel=false,layer=false]of [[g,Infinity,false,true],[d,181],[v,Infinity,true],[r,Infinity,false,true]]){
     p.add(x,{role:'meridian-life',cut:c,panel,layer})

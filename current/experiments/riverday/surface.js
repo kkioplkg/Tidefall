@@ -1,8 +1,10 @@
 import * as T from 'three';
+import {gardenFloor,gardenX,gardenZ,benchX,benchZ} from './meridian-grid.js';
 import {meridian as towerDatum} from './layout.js';
 import {outerShadow} from './horizon.js';
 import {apartments} from './apartments.js';
 import {curtainWall} from './patina.js';
+import {meridianGlass,roomsTexture} from './meridian-glass.js';
 import {streetIllumination} from './lamplight.js';
 import {atmosphere} from './light.js';
 const attributes=`
@@ -70,7 +72,7 @@ vec3 finishAir(vec3 color,float d,vec3 p,vec3 cam,vec3 v){
  return aerial(color,-v,d,.5*(p.y+cam.y));
 }
 `;
-const stem=attributes+atmosphere+surfaceLib+streetIllumination+outerShadow+apartments+curtainWall+`
+const stem=attributes+atmosphere+surfaceLib+streetIllumination+outerShadow+apartments+curtainWall+meridianGlass+`
 #include <common>
 #include <packing>
 #include <shadowmap_pars_fragment>
@@ -176,6 +178,8 @@ void main(){
   #ifdef USE_SHADOWMAP
     if(bright>0.&&cameraPosition.y>=0.)sh=getShadowMask();
   #endif
+  vec3 room112=P-vec3(${gardenX.toFixed(3)},${gardenFloor.toFixed(3)},${gardenZ.toFixed(3)});
+  bool inGarden=room112.y>=-.036&&room112.y<8.032&&abs(room112.x)<9.913&&room112.z>-.008&&room112.z<8.018;
   float contact=exposureToSky(P);
   if(bright>0.&&d>48.)sh=mix(sh,broad(P,N,bright),s01(52.,86.,d));
   float height=N.y*.5+.5;
@@ -189,9 +193,37 @@ void main(){
   vec3 shade=indirect+direct+flashProfile(P,N);
   vec2 uv=detailUV;
   vec3 c=vec3(0.);
-  if(m==35.){
+  #if !defined(LINN_BATCH) && !defined(LINN_GROUND)
+  if(m>=75.&&m<=78.){
+     c=meridianWindow(P,N,V,shade,sh,d,seed,m,alpha);
+  }else if(m==79.){
+     c=brushedSteel(a,N,V,sh,shade);
+  }else
+  #endif
+  if(m==80.){
+     // Neutral laminated panels behind the Formia balconies.
+     c=skyInGlass(R,1.255)*vec3(.468,.526,.6)+vec3(.019,.038,.054)*(.38+.55*halfDay);
+     float residential=s01(7.34,13.,P.y);
+     alpha=.082+.039*halfDay+.207*fres+residential*(.022+.031*halfDay);
+  }else if(m==35.){
      c=skyDiffuse(R)*.723+vec3(.036,.068,.083)*(.297+.838*halfDay);
      alpha=.029+.183*fres;
+     // The garden's inner sill sits behind one uninterrupted, double-height
+     // pane. At a distance the glass conceals the small plants as they cull.
+     if(abs(room112.z-8.0205)<.022&&abs(room112.x)<9.92&&room112.y>0.&&room112.y<8.032){
+        float film=s01(9.,35.,d);
+        float farPane=s01(126.,202.,d);
+        vec3 reflection=skyInGlass(R,.79+1.17*s01(285.,1405.,d));
+        float x=abs(room112.x);
+        float shadowLine=s01(2.,2.36,x)*(1.-s01(8.32,8.61,x));
+        float opening=s01(.29,.918,room112.y)*(1.-s01(6.311,7.94,room112.y));
+        float shade=.26+.71*exp(-abs(room112.y-4.27)*.637);
+        vec3 seatLight=vec3(.292,.147,.065)*shade*lamps*opening*(.66+.32*shadowLine);
+        vec3 gardenDay=vec3(.017,.024,.031)*(.27+.83*halfDay);
+        c=mix(c,reflection*vec3(.161,.181,.214)+gardenDay+seatLight*farPane,film);
+        alpha=mix(alpha,.167+.218*halfDay+.187*fres,film);
+        alpha=mix(alpha,.837+.114*halfDay,farPane);
+     }
      // At street scale the observation room is a strip of reflective glass.
      // Inside it, retain the transparent anti-glare view out to the horizon.
      if(P.y>${(towerDatum.lounge-.5).toFixed(2)}&&P.y<${(towerDatum.roof-.5).toFixed(2)}){
@@ -209,6 +241,12 @@ void main(){
   #ifndef LINN_SMALL
   }else if(m>=40.&&m<48.){
      c=riverOffice(a,P,N,V,d,seed,m,shade,sh);
+     // Soft light behind the topmost glass. No illuminated outline.
+     if(m==40.&&P.y>592.&&abs(P.x+350.)<26.&&abs(P.z+1180.)<25.){
+        float window=s01(.08,.19,fract((P.y-3.39)/4.))*(1.-s01(.81,.92,fract((P.y-3.39)/4.)));
+        float fade=s01(270.,910.,d);
+        c+=vec3(.111,.071,.042)*lamps*(.454+.546*halfDay)*mix(window,.623,fade)*s01(592.,618.,P.y);
+     }
   }else if(m>=48.&&m<=50.){
      c=facadeMetal(a,P,N,V,d,seed,m,shade,sh);
   #endif
@@ -245,7 +283,12 @@ void main(){
      float wash=side*(.077+1.63/(1.06+core)+.286*exp2(-core*.69));
      float hour=openShop(seed)*(.12+1.14*lamps);
      float edge=.79+.21*sat(1.-abs(local.y)*.35);
-     c=a*edge*(.9*shade+hour*wash*vec3(1.,.59,.291));
+     vec3 lampWarmth=vec3(1.,.59,.291);
+     if(P.y>300.&&P.y<346.){
+        float warm=fract(seed*.3571);
+        lampWarmth=mix(vec3(1.,.523,.249),vec3(1.,.774,.527),warm);
+     }
+     c=a*edge*(.9*shade+hour*wash*lampWarmth);
      c+=.024*hour*wash*vec3(1.,.69,.363);
   }else if(m==61.){
      // Interior lime wash. Very little relief, no masonry, no rain film.
@@ -676,7 +719,7 @@ void main(){
      }else if(m==10.||m==5.||m==4.){
         c+=skyDiffuse(R)*(.016+.076*fres)+sunlight*.24*sheen(V,ray,N,89.)*sh;
      }
-     if(N.y>.737&&wet>.01&&m!=5.&&m!=28.&&m!=6.&&m!=15.&&m!=4.){
+     if(!inGarden&&N.y>.737&&wet>.01&&m!=5.&&m!=28.&&m!=6.&&m!=15.&&m!=4.){
         float pool=riverNoise(P.xz*.897);
         c=mix(c,c*.547+skyDiffuse(R)*(.081+fres*.34),wet*s01(.17,.71,pool));
         c+=wet*sunlight*.404*sheen(V,ray,N,41.)*sh;
@@ -694,6 +737,32 @@ void main(){
      c+=a*u*spot*(.89+.31*N.y);
      c+=u*vec3(.021,.011,.009);
   }
+  #if !defined(LINN_BATCH) && !defined(LINN_GROUND)
+  // Soft, local bounce for the two sets of pendants, the lift and the skylight.
+  // In the dry garden the stone floor stays matte even through a downpour.
+  if(inGarden&&m!=35.&&m!=2.&&m!=60.){
+     vec3 w=room112;
+     w.x=abs(w.x);
+     vec3 light=vec3(.117,.094,.065);
+     vec3 a1=w-vec3(3.67,3.782,2.43);
+     vec3 a2=w-vec3(6.415,4.545,6.48);
+     float L1=1./(1.+dot(a1,a1)*.19);
+     float L2=1./(1.+dot(a2,a2)*.204);
+     float hood=(.5-.5*dot(N,a1)*inversesqrt(.1+dot(a1,a1)))*L1;
+     hood+=(.5-.5*dot(N,a2)*inversesqrt(.1+dot(a2,a2)))*.85*L2;
+     light+=vec3(1.,.584,.268)*(1.731*hood+.138*exp(-.53*w.z));
+     float doorLamp=exp(-.47*w.z-.16*w.x*w.x-.123*abs(w.y-3.35));
+     light+=vec3(.401,.311,.241)*doorLamp;
+     light+=vec3(.134,.167,.184)*halfDay*(.17+.165*w.z)*(.642+.34*N.z);
+     float bedS=length(max(vec2(0.),abs(w.xz-vec2(5.329,1.087))-vec2(2.952,.734)));
+     float seatS=length(max(vec2(0.),abs(w.xz-vec2(${benchX},${benchZ}))-vec2(1.223,.361)));
+     float treeS=max(0.,length(w.xz-vec2(7.84,5.17))-.844);
+     float ao=min(min(treeS,seatS),min(bedS,min(9.249-w.x,w.z)));
+     float contactShadow=1.-.63*exp(-2.841*max(ao,0.)-6.07*max(0.,w.y));
+     float tend=.364+.434*lamps;
+     c=(c+a*light*tend)*contactShadow;
+  }
+  #endif
   c*=.79+.21*contact;
   c=finishAir(c,d,P,cameraPosition,V);
   if(lamps>.004){
@@ -708,7 +777,7 @@ void main(){
 import {reachStudy} from './wind/edition.js';
 export function surface(io,glass=false,terrain=false,smallBatch=false){
  const material=new T.ShaderMaterial({
-    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...io},
+    uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...io,meridianAtlas:{value:terrain||smallBatch?null:roomsTexture()}},
     defines:reachStudy?(glass?{LINN_WINDOW:1}:terrain?{LINN_GROUND:1}:smallBatch?{LINN_BATCH:1}:{}):{},
      vertexShader:vertexSurface,fragmentShader:stem,
     side:T.DoubleSide,lights:true,transparent:glass,depthWrite:!glass
@@ -717,4 +786,3 @@ export function surface(io,glass=false,terrain=false,smallBatch=false){
  if(glass)material.forceSinglePass=true;
  return material
 }
-

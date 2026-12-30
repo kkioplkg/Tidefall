@@ -37,8 +37,18 @@ try{
        check(height(u,z+d)>=y+5.25,'moving lift '+[u,y,z+d]);
     // Preserve usable air over each terrace instead of fencing the spire
     // inside one tower-size box.
-    const ledges=[[-29,55,205,220],[21,43.1,371,390],[0,-39,371,390],[0,-51,321,334],[20,-51,205,220],[25,4,583,593]];
+    const ledges=[[-29,55,205,220],[21,43.1,371,390],[0,-39,371,390],[0,-51,205,210],[0,-47,371,380],[13,51,205,210],[13,46.5,371,380],[20,-51,205,220],[25,4,583,593]];
     for(const [u,v,a,b] of ledges)check(height(u,v)>a&&height(u,v)<b,'ledge '+[u,v,height(u,v)]);
+    // Test both sides of each new reveal. The former outer balcony is now
+    // clear air. The next slab inwards must arrest a horizontal approach.
+    const recesses=[];
+    for(const [u,v,y] of [[0,-51,315],[13,51,323]]){
+       const e=Math.sign(v),q={x:M.x+u,y,z:M.z+v};
+       check(height(u,v)<y,'air over lower terrace '+[u,v,y]);
+       const hit=move(q,q.x,M.z+e*39),d=e*(q.z-M.z);
+       check(hit.bumped && d>46 && d<50.99 && ceiling(q.x,q.z)<=y,'slab '+[u,v,y,d]);
+       recesses.push([u,v,y,d])
+    }
     let frame=1,runs=0;
     const stop=[];
     for(const fps of [12,20,30,60,120])for(const [u,y,min,max] of [
@@ -75,7 +85,7 @@ try{
     const origin=[p.x,p.y,p.z];
     r.fly();check(r.airborne&&p.y>=ceiling(p.x,p.z),'roof launch '+[p.x,p.y,p.z,ceiling(p.x,p.z)]);
     r.fly();check(!r.airborne&&Math.hypot(p.x-origin[0],p.y-origin[1],p.z-origin[2])<.001,'roof return');
-    return {checked,missing,lift:path.length*9,runs,stop,sides,drops:ledges.length}
+    return {checked,missing,recesses,lift:path.length*9,runs,stop,sides,drops:ledges.length}
  },[M,path]);
  report.flight=result;
  assert.equal(result.runs,45);assert.ok(result.sides>900);assert.deepEqual(report.issues,[]);

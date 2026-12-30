@@ -8,7 +8,7 @@ const world='Tidefall/Linn/Reach-14b',version=1,lastMinute=1e11;
 const corrupt='这份散步书签不完整或已经改变，无法打开。';
 const blocked='这里不能安全落脚。请在空地上使用散步书签。';
 const upright=new Set(['walk','sit','postcard']);
-const levels=new Set(['street','glass','summit']);
+const levels=new Set(['street','glass','summit','garden112']);
 const visits=new Set(['origin','park','farm','seam','lantern','ship']);
 const flags=new Set([
  'flower','postcard','concert','borrowed','shelved','returned','ledger','rowed',
