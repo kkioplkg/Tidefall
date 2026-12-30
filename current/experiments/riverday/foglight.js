@@ -38,6 +38,7 @@ function readingRoom(q){
     chair(place,j%2?0x9e5b3c:0x486050,true);
     place.sit(0,0,'在绿灯下坐一会儿',0,-.244,1.241);
     p.sitting.at(-1).zone='books';
+    p.bookshop.lamps.push({F:place.F,seat:p.sitting.at(-1),Y:place.Y});
     const a=q.sub(2.795,v,PI/2);
     // A green enamel hood with a lit ivory diffuser below it.
     a.post(0,.747,0,.041,.113,brass,bronze,14);
@@ -102,7 +103,7 @@ function readingRoom(q){
  type(.341,1.684,-8.799,'RIVER   POST',.074,.807,{metal:true});
  for(let j=0;j<7;j++)bit(.263+j*.073,.753,-8.286,.062,.005,.082,j%2?0xac4f38:0x9c8459);
  add(.47,-7.612,'看看河邮信口',(k,say)=>say('一张贴好邮票的空白卡片。信口下写着「本岸和对岸，傍晚各收一趟」。',4920),1.362);
- windowThings(q.sub(2.535,-5.527,2.49,.754),'cat',1,1,0xb17f51);
+ p.bookshop.sill={F:q.sub(2.655,-5.417,1.874).F,Y:q.Y+.75};
  light(-.021,2.658,-3.108,3.064,5.13,0xffd69b,warm);
  light(-.735,2.449,-6.582,2.655,5.166,0xffd797,warm);
  neighbour(q,-1.667,-4.628,.092,'elder',{hours:[8,21.5],shelter:true,focus:.476,fill:1.772})
@@ -360,21 +361,29 @@ function teaAndPorch(set,q){
  for(let x of [-3.626,.571,3.027,5.551])pot(q,x,3.721,2.442,.186,0xb4684a);
  bulletin(q.sub(2.173,.846,-.254));
  const drop=q.sub(-.299,.387,.03);
+ q.p.bookshop.drop=drop.F;
  fitting(drop,'return','RETURN');
  drop.story(0,.426,k=>k.borrowed?'归还《河上来信》':'看看还书箱',(k,say)=>{
     if(!k.borrowed){say('书脊朝上。哪怕天还没亮，也可以把书从这里送回来。',4360);return}
     k.borrowed=false;k.returned=true;say('箱子里传来很轻的一声。柳叶还夹在第十七页，等下一个人翻到。',5510)
  },1.224);
- fitting(w.sub(8.073,.363,-.146),'stand','Tea');
+ q.p.bookshop.menu=w.sub(8.073,.363,-.146).F;
  for(let [i,[x,z,a]] of [[1.396,2.584,.04],[4.541,4.514,.21],[8.032,4.39,-.098],[10.949,2.443,.067]].entries()){
-    cafeTable(w.sub(x,z,a+PI/2),{parasole:i===1||i===2?0xb63729:false,guest:i===2,sit:true,
+    const group=[],party=(chair,s)=>{
+       const place={F:chair.F,Y:chair.Y};
+       if(s===1){
+          chair.sit(0,0,'在小桌旁坐一会儿',0,-.31);
+          place.seat=q.p.sitting.at(-1);
+          place.seat.zone='street'
+       }
+       group.push(place)
+    };
+    cafeTable(w.sub(x,z,a+PI/2),{parasole:i===1||i===2?0xb63729:false,party,
        c:i%2?red:green,n:i,hours:tea});
-    q.p.sitting.at(-1).zone='street'
+    q.p.bookshop.tables.push(group)
  }
- neighbour(w,9.39,1.093,2.86,'reader',{shelter:true,hours:tea,offset:2.12});
- neighbour(q,1.04,1.253,2.325,'neighbour',{hours:[9,21],shelter:true,offset:5.001});
- passer(q,-16.421,3.66,4.538,'elder',17.543,.924,[8,22]);
- passer(w,1.533,19.354,5.747,'reader',2.285,1.251,[7,22.5])
+ q.p.bookshop.terrace=w.F;
+ passer(q,-16.421,3.66,4.538,'elder',17.543,.924,[8,22])
 }
 function mailRun(p){
  // The postal shuttle uses the sheltered towpath. Its delivery stop and
@@ -408,7 +417,7 @@ function mailRun(p){
 }
 export function foglight(p){
  const set=building(p,shopFrame,'willow','old'),q=part(set);
- p.bookshop={inside,F:shopFrame};
+ p.bookshop={inside,F:shopFrame,lamps:[],tables:[]};
  readingRoom(q);teaAndPorch(set,q);floors(q);
  willowPrints(q.sub(CX-home.x,north-home.z,0,-.045));
  houseDoor(p);

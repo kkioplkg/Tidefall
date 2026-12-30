@@ -116,7 +116,8 @@ function atTable(q,i,meal){
  top(t,meal);
  const a=t.sub(0,-.724,0),b=t.sub(.01,.739,PI);
  chair(a,green);chair(b,i%2?rust:green);
- if(i===1||!meal&&i===3)b.sit(0,0,meal?'在玛戈等朋友':'坐下来喝杯花茶',0,-.247);
+ if(i===1||!meal&&(i===3||i===4))b.sit(0,0,meal?'在玛戈等朋友':'坐下来喝杯花茶',0,-.247);
+ if(!meal)q.p.inn.tea[i]=[{F:a.F,Y:a.Y},{F:b.F,Y:b.Y,seat:i===1||i===3||i===4?q.p.sitting.at(-1):null}];
  if(meal){
     for(let s of [-1,1]){
        const f=t.sub(.016,s*.251,0,tabletop);
@@ -131,16 +132,19 @@ function atTable(q,i,meal){
     if(i%2)desk(t.sub(-.26,.065,.262,tabletop),'flowers');
     else lamp(t,-.266,tabletop,.017,service,0xebc576,.269)
  }else{
-    desk(t.sub(.156,.213,0,tabletop),'cup');
+    // The person on the near chair brings the moving cup and saucer.
+    // Leave a spare place setting at the two unclaimed end tables.
+    if(i>=4)desk(t.sub(.156,.213,0,tabletop),'cup');
     desk(t.sub(-.139,.061,-.321,tabletop),'pot',i%2?paper:green);
     if(i!==1)desk(t.sub(.154,-.179,.136,tabletop),'book',i%2?green:rust);
-    if(i===0)desk(t.sub(.011,-.251,PI,tabletop),'cup');
+    if(i===0)desk(t.sub(.001,-.281,PI,tabletop),'cup');
     if(i<2)lamp(t,0,tabletop,.288,tea,0xefcc8d,.413)
  }
  if(meal||i===1){
     const present=clock=>meal?diners(clock.m,i)||putAway(clock)&&clock.m>=930&&clock.m<1050&&[0,3,5].includes(i):within(clock.m,[8.75,20.534]);
     const c=session(q.p,visitor(q.p,meal?i:6),a.F,{cut:28,y:a.Y,light:.217,offset:1.88+i*3.322,present});
-    if(meal)q.p.inn.diners.push({root:c.root,present})
+    if(meal)q.p.inn.diners.push({root:c.root,present});
+    else q.p.inn.tea[i][0].guest=c.root
  }
  if(meal&&(i===3||i===4)){
     const present=t=>t.m>=1050&&t.m<1390||i===3&&putAway(t)&&t.m>=690&&t.m<1050;
@@ -348,7 +352,7 @@ function guest(q){
 }
 
 export function guesthouse(p,F,w,d){
- const inn=p.inn=Object.assign(floorplan(F,w,d),{marks:contacts(p,'aurora'),diners:[],pairs:[],tables:tables.map(([x,z])=>F.at(x,z)),levels});
+ const inn=p.inn=Object.assign(floorplan(F,w,d),{marks:contacts(p,'aurora'),diners:[],pairs:[],tea:[],tables:tables.map(([x,z])=>F.at(x,z)),levels});
  const b=building(p,F,'aurora','old',levels[0]);
  p.stories??=[];
  function make(n,build){

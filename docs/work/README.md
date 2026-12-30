@@ -108,6 +108,12 @@
 
 ![小站南长椅](WO-11b/halt-seat-gold.jpg)
 
+## 档案室里的九秒钟
+
+[沿着声音散步](index.html#dawnroll) · [洛温的值班台](WO-13d/pale-desk-blue.jpg) · [带回家以后](WO-13d/at-home.jpg) · [柳岸的新邻居](index.html#littleleaf) · [留言和复查](WO-13d/notes.md)
+
+![从窗边看向柜台](WO-13d/pale-writing-fair.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

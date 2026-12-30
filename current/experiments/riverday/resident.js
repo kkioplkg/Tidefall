@@ -292,9 +292,12 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     const d=stopAt();
     if(d)return option(({entrance:'乘观光梯去 148 层',glass:'乘观光梯回滨河门厅',summit:'回到 148 层环景厅',inner:'去露天星台'})[d],()=>flightAction(d),d);
     if(inHome()){
-       const q=g.willow.prompt(p.x-H.x,p.z-H.z);
+       const x=p.x-H.x,z=p.z-H.z,q=g.willow.prompt(x,z);
+       if(kept.keptQuay&&g.quayArchive&&z>1&&z<2.47&&x>=3.19&&x<3.91&&(z<1.69||x<3.62))
+          return option(g.sound?.elapsed>=0?'停止播放':'重听《旧港的九秒》',()=>g.quayArchive.copy.listen(notice),'quay-home');
+       if(kept.flower&&x>4.193&&z>2.17&&z<3.224&&x<5.15)
+          return option('看看带回来的花',()=>notice('花店说，夜里别关窗。这一束是长在西岸草地上的晚香。',5000),'keepsake');
        if(q)return option(q.label,()=>q.seat?sit(g.willow.seats.find(n=>n.id===q.seat),true):notice(g.willow.use(q),4540),q.id);
-       if(kept.flower&&dist(p,H.x+4.878,H.z+.5)<2.45)return option('看看带回来的花',()=>notice('花店说，夜里别关窗。这一束是长在西岸草地上的晚香。',5000),'keepsake');
     }
     if(p.place==='arcade'){
        const b=g.iris.prompt(p);

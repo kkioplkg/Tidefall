@@ -11,6 +11,7 @@ const brass=0xb9854d,tt=0xc6aa86,linen=0xede2ca,chalk=0xcebda5,old=0x9c764b;
 const wall=0x827566,oak=0x85472c,steel=0x333d42,dark=0x2d3737,teal=0x264d51,silver=0x8da4a8,concrete=0x978c83;
 const honey=linear(0xffc481,1.842),milk=linear(0xffdfaf,1.677);
 import {entries} from './porches.js';
+import {atTheArchive} from './archivist.js';
 import {sapphire} from './sapphire.js';
 export function openGallery(p){
  const rooms=p.solids.filter(q=>q.opening);
@@ -235,13 +236,15 @@ function echo(p,o,g,d,pt,box,lie,lamp){
     lie(u,-2.892,4.766,1.711,'唱片柜');
     for(let j=-7;j<=7;j++){
        let w=u+j*.283,H=.424+.129*R();
+       if(s<0&&w>-6.45){for(let i=0;i<4;i++)R();continue}
        for(let i=0;i<4;i++)box(d,w+i*.058,.904+.5*H,-2.912,.052,H,.551,[0x646152,0xb56b43,0xa58368,0xc8b68f,0x3b585b][floor(R()*5)],cloth);
     }
-    box(g,u,2.317,-2.914,.032,1.724,.042,brass,bronze);
+    box(g,u,s>0?2.317:4.437,-2.914,.032,s>0?1.724:2.796,.042,brass,bronze);
     ellipsoid(d,...pt(u,3.08,-2.914),.293,.163,honey,glow,12,5);
     g.stick(...pt(u,3.131,-2.914),.152,.433,old,bronze,10,.143);
     lamp(u,2.836,-2.863,2.64,5.872)
  }
+ atTheArchive(p,F,ox);
  word(d,F,0,ox+.43,panel+.178,'THE   SOUND   OF   WATER',.31,{face:0xd6b07a,space:18,depth:.048});
  const [x,z]=F.at(0,-3.784);
  p.stories.push({x,z,id:'echo',r:3.442,label:'读一张藏品卡片',visit:(m,tell)=>{

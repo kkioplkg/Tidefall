@@ -43,7 +43,7 @@ function begin(){
  const pinned=Number.parseInt(query.get('seed'),10);
  const seed=Number.isSafeInteger(pinned)?pinned:(saved?.seed??(still||!storeMode?331:Math.floor(1+Math.random()*2147483645)));
  const cal=calendar(seed),time=clock(arrival);
- g.calendar=cal;g.clock=time;g.kept=who.kept;
+ g.calendar=cal;g.clock=time;g.kept=who.kept;g.resident=who;
  const zone=()=>area(p.x,p.z),sample=(v,t)=>cal.sample(t,area(v.x,v.z),drift(v.x,v.z));
  function draw(v,m,t=12,o={}){
     const q=sample(v,m);return model.paint(v,q,t,{flash:pulse(q,t),...o})
@@ -61,6 +61,7 @@ function begin(){
  const sound=soundscape(notice),menu=$('panel'),hud=$('hud');
  let quality=clamp(+saved?.quality||(windStudy&&innerWidth>=930?2:1),0,2);if(saved?.quality===0)quality=0;
  let state='title',active='',defer=0,aimed=0,down=false,readyTime=0,prevRegion='',disk=0,okSave=true,advance=0,freezeUntil=0,ext=0;
+ g.exploring=()=>state==='play';g.sound=sound;
  let pointer=null,stick={x:0,y:0,run:false},held=new Set();
  const map=atlas(g,who,travel,close,notice),wx=almanac({cal,time,zone,notice,onJump(){sceneTime+=.076;freezeUntil=performance.now()+460;change=2},onDismiss:close});
  let titleBase=0,where=0,hint=0,hotkey='',lastMode='';
@@ -97,7 +98,7 @@ function begin(){
     prevRegion='';change=1;map.cancel();hint=0;
     if(m.id==='origin')intro('向右过桥是新家。沿右岸北行，街角有一座拱廊。',7400);
     if(m.id==='ship')intro('走近模型按 E，能读到首航那天的票根。',5900);
-    if(m.id==='sound')intro('墙上的黄铜管排列成了河水的波形。走近可以读藏品卡。',5910);
+    if(m.id==='sound')intro('左边的桌上能听见旧港破晓的九秒钟。走近黄铜管可以读藏品卡。',5910);
     if(m.id==='park')intro('沿栈桥走到底，可以坐在长椅上。晴天有人在东边的草地放风筝。',6700);
     if(m.id==='boathouse')intro('沿木栈台走到头，按 E 借 01 号艇。转过身去，登记簿在长廊的南端。',7800);
     if(m.id==='farm')intro('歪梨招牌下可以自取。沿路往前，过了白杨树再向右拐，就到一号玻璃棚。',7970);
@@ -168,7 +169,7 @@ function begin(){
     lastFrame=performance.now();freezeUntil=lastFrame+180
  }
  function titles(){
-    persist();release();wx.r.stop();state='title';who.at('origin',true);close();map.cancel();
+    sound.stopTake();persist();release();wx.r.stop();state='title';who.at('origin',true);close();map.cancel();
     titleBase=sceneTime;refresh();change=1;hud.hidden=true;$('toast').hidden=true;intro('',0)
  }
  function travel(id){

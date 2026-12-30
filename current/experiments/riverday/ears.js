@@ -1,3 +1,4 @@
+import {listening} from './quay-sound.js';
 import {banks} from './layout.js';
 import {reachStudy} from './wind/edition.js';
 import {cape} from './coast.js';
@@ -5,7 +6,7 @@ import {clamp,ease} from './weather.js';
 const {floor,sin,min,max,abs,PI}=Math;
 // Local, non-musical ambience. Audio is created only by a user gesture.
 export function soundscape(notice){
- let c,master,soft,river,undertow,skim,rain,roll,low,step,buffer,on=false,previous=0,lastStep=-10,nextThunder=-1,clock=-10;
+ let deck,c,master,soft,river,undertow,skim,rain,roll,low,step,buffer,on=false,previous=0,lastStep=-10,nextThunder=-1,clock=-10;
  function source(hz,q,type,loop,out){
     const n=c.createBufferSource(),bi=c.createBiquadFilter(),g=c.createGain();
     n.buffer=buffer;n.loop=loop;
@@ -29,6 +30,7 @@ export function soundscape(notice){
     master=c.createGain();master.gain.value=0;
     const squeeze=c.createDynamicsCompressor();squeeze.threshold.value=-14;
     master.connect(squeeze).connect(c.destination);
+    deck=listening(c,master);
     soft=band(342,.398);river=band(713,.672,'bandpass');rain=band(1780,.658,'bandpass');
     low=band(110,.701);roll=band(260,.809);
     undertow=band(192,.711);skim=band(1610,.544,'bandpass');
@@ -39,7 +41,7 @@ export function soundscape(notice){
        init();
        if(!on)c.resume().catch(()=>{on=false;notice('浏览器暂未允许播放声音。')});
        on=!on;smooth(master.gain,on?.635:0,.08);
-       if(!on)nextThunder=-1;
+       if(!on){nextThunder=-1;deck.stop()}
        notice(on?'环境声已开启':'环境声已关闭');return on
     }catch{notice('此浏览器没有可用的环境声。');return false}
  }
@@ -53,6 +55,7 @@ export function soundscape(notice){
  }
  function mix(q,r,t,flash){
     if(!on)return;
+    deck.check(r.p.place);
     const k=floor(r.steps/1.426);
     if(k!==lastStep&&r.mode==='walk'&&r.moving){
        event(242,.178,.181);
@@ -89,6 +92,10 @@ export function soundscape(notice){
     smooth(soft.bi.frequency,199+q.breeze*57+.062*p.y)
  }
  function suspend(idle){if(on&&c)smooth(master.gain,idle?0:.635,.064)}
- return {toggle,mix,suspend,get active(){return on}}
+ return {toggle,mix,suspend,get active(){return on},
+    get elapsed(){return deck?.elapsed??-1},
+    hear(space){if(!on||!deck)return false;deck.play(space);return true},
+    stopTake(){deck?.stop()}
+ }
 }
 
