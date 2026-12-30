@@ -2,6 +2,8 @@
 
 下载这条分支，保留目录结构，双击 [index.html](index.html)。打开后可以左右切换，还能从画面进入游戏。C 键切换同一机位的改动前后，拖动竖线比较。画册和游戏都能断网打开。
 
+[金塔的落地窗](meridian/)有 8 组共 27 个对照画面。打开[离线对照页](meridian/index.html)，从旧港桥看整座塔，飞到窗前，再去 112 层的橄榄树下坐坐。切到「回到街上」，能从街边看见两栋楼。
+
 想下次继续这段散步，进游戏后按 `/`，在指南顶部导出[散步书签](bookmarks/README.md)。保存到文件后，借走的书、家里的灯和走到的地方都能跟你回来。
 
 [桥上的一盏灯](review-01/)收录了学校巷、柳岸 27 号和金塔晴午的前后画面。离线打开[实机对照](review-01/index.html)可以走进同一条街，也可以先看看[名字与事件](review-01/register.md)。
@@ -162,9 +164,11 @@
 
 ![二层的家](WO-14a/home27-lounge-blue.jpg)
 
-## 金塔的四座空中花园
+## 金塔的四处种植台与 112 层花园
 
-在[午后的桦树下](index.html#skyshade)停一会儿，到了傍晚再去看看[共用书架](index.html#aftersix)。抬头有两片临河阳台，对比一下 [19:29](index.html#highhomes) 和 [23:00](index.html#lastwindows)。这几个入口从金塔前庭起飞，按 F 回到地上。详情见[近塔飞行与窗内的光](WO-03b/notes.md)。
+站在[换乘梯前](index.html#greenlift)按 E，就能去[橄榄树下](index.html#olive)。坐上西边的长椅，[从窗边看镜湖](index.html#highlake)。这一层在塔身内。四处室外种植台保留在较低的楼层，从空中可以看见。
+
+飞到[午后的桦树旁](index.html#skyshade)，傍晚再去看看[共用书架](index.html#aftersix)。沿临河一面往上飞，比较 [19:29](index.html#highhomes) 和 [23:00](index.html#lastwindows) 的灯。F 回金塔前庭。原来的[金塔阳台](WO-03b/notes.md)留作设计记录，现在可以去 [Formia](index.html#slowtea) 看住户摆在室外的桌椅。
 
 ## 金塔的南窗和星台
 

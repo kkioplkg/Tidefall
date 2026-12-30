@@ -1,6 +1,6 @@
 'use strict';
 const route = [
- ['river','03/bridge-blue','origin','The old bridge','桥上，刚刚亮灯','风从河口上来。隔着铁栏杆，先看见塔顶那一圈暖光，再看见有人还坐在办公室里。沿右手的桥面走到尽头，拐角就是家。','拖动环顾，WASD 行走。途中的椅子可以坐。'],
+ ['river','meridian/bridge-blue','origin','The old bridge','桥上，刚刚亮灯','风从河口上来。隔着铁栏杆，先看见塔冠一点暖色，再看见河两边次第亮起的窗。沿右手的桥面走到尽头，拐角就是家。','拖动环顾，WASD 行走。途中的椅子可以坐。'],
  ['quay','04/home-gable-gold','willow-quay','Willow Quay','沿河走到柳岸','这里的老房子比沿河的树高不了多少。公寓西翼有一家借阅处，廊子在街角转了个弯。二楼还有人没收走窗台上的花。','朝红砖楼走，绕到面向广场的木廊里。'],
  ['return','04/bridge-home-blue','bridge-home','On the way home','回过头，灯亮了','桥面上只有脚步声。从这里能看见檐灯落在广场上。沿着那片暖色斜穿过去，正好遇到借阅处的蓝门。','朝正前方红砖楼下的亮处走。天气写在门边的黑板上。'],
  ['patio','04/willow-tea-blue','willow-tea','Tea by the river','红伞下的四张桌子','沿河的窗后摆着四盏绿罩灯。在伞下坐一会儿，能看见茶铺里有人等朋友，也能等到河邮车从窗外经过。','走近空椅按 E 坐下。再按 E 起身。'],
@@ -82,7 +82,10 @@ const route = [
  ['linn','02/sapphire-lobby-fair','sapphire-lobby','The institute','走入门廊','从树影里抬头便能认出 SAPPHIRE。进门后看左边的接待台，问问去哪里看小卫星。','大厅可以步行进入。这里的两樘电梯暂时只作陈设。'],
  ['pram','13b/plaza-crossing-fair','plaza-crossing','A family outing','把小车从水边推过去','姐姐走几步就回头。喷泉另一边，两个同事也正往这边来，一个人手里还拿着一张图。','沿着石缝往塔里走，门口有人领着孩子认地上的年线。'],
  ['threeroofs','13b/plaza-postcard-blue','plaza-postcard','Three roofs','还没封顶时画的塔','西侧长凳后面挂着一张旧画。三个屋顶那么不一样，倒让人想看看当年那群小孩子如今住在哪里。','走近按两次 E。雨天这里也坐得下三个人。'],
- ['hall','13c/plaza-blue','plaza','Meridian','金塔前庭','抬头看，铜肋的亮线在设备层断开。路灯、檐下的筒灯和零星亮着的房间，让人能辨认楼下的入口。','沿正中的步道走进门厅。按 M 可以查看地图。'],
+ ['lending','meridian/street-bay-blue','street-bay','After hours','街角的阅览窗','从檐下看二楼。灯照见一排木书架，再沿街走几步，就能看见转角的长椅。','站在人行道上向左上方看。想看书架后面那排窗，按 F 起飞，空格升高。'],
+ ['slowtea','meridian/formia-tea-blue','plaza','Tea on the balcony','还剩半杯茶','东边的 Formia 比金塔矮得多。沿着三段楼顶，一户人家搭了遮篷，另一户摆着折椅和小桌。','从金塔前庭起飞。拖动看看邻近的楼，按 F 回到地面。'],
+ ['letters','meridian/formia-front-blue','formia-front','Letters at home','回家先看信箱','沿着窗框向下看，住户门边的灯刚好照着一排信箱。门厅另一边是靠窗的沙发。','这里是私人公寓，只能从街上看。沿外墙转过楼角去看看书架。'],
+ ['hall','meridian/plaza-blue','plaza','Meridian','金塔前庭','抬头看，高处的亮窗一直排到天边。路灯、檐下的筒灯和零星亮着的房间，让人能辨认楼下的入口。','沿正中的步道走进门厅。按 M 可以查看地图。'],
  ['arbor','03d/arbor-porch-blue','arbor-porch','The seed library','三粒种子','西庭的窄窗里，木抽屉一直排到吊灯下。借种子的人只要记得，来年多收的那一把也有人想种。','走到最下面一排纸袋前，按 E 看回信。'],
  ['seedmail','03d/arbor-fold-gold','arbor-fold','Pressed in a letter','信里夹了一朵蓝花','夹在纸袋里的这封回信，来自一户连院子都没有的人家。','按 E 拉起回信，再按一次放回去。在北缝读过花签，回来看纸袋。'],
  ['citrustag','03d/arbor-letter-rain','arbor-letter','A branch from home','从镜湖来的一截树枝','几年前路上颠得厉害，叶子掉了大半。如今长椅晒不到太阳了。','对着木牌按 E。去镜湖看过阿尔玛的树，再回来看这块牌子。'],
@@ -161,10 +164,13 @@ const route = [
  ['longdesk','14b/glass-night-blue','glass-night','Four places taken','四个人各想各的事','一位在看潮报，一位等水彩干，另一位算着小卫星什么时候经过。还有一位刚从楼下上来。','沿桌边走到铜壶前，给自己倒杯茶。'],
  ['mint','14b/glass-raise-blue','glass-raise','Mint from Sunnybank','薄荷还在杯底打转','水壶下的白瓷杯很小。要是把它翻过来，可以看见晴棚十七号的印章。','按 E 倒茶，等两秒再按 E 端起。沿长桌靠厅内的一边走，找紫外套对面的空椅。'],
  ['fourteen','14b/glass-office-seat-blue','glass-office-seat','One window on fourteen','十四楼那间办公室','对面的人也在喝茶。过桥的时候，你也许见过她说的那扇窗。','按 E 坐下，听她说完。自己带来的茶会出现在桌上，低头就能看见。'],
- ['skyshade','03b/brass-sill-fair','plaza','Shade above the river','在空中乘凉','一过中午，到临河的白桦下坐坐。过了树荫，是塔身另一边的两张书桌。','这里从空中进入。拖动环顾，空格升高，按住 Ctrl 下降。F 回金塔前庭。'],
- ['aftersix','03b/brass-table-blue','plaza','The shared shelf','两盏灯，一架书','下班后把杯子捧出来，翻完白天剩下的几页。隔着栏杆，可以望到城外的平原。','向左绕到树影前，看看亮灯的树池。按 F 返回前庭。'],
- ['highhomes','03b/brass-house-blue','plaza','Supper time','有人已经回家','同一面墙上，有人晾着遮阳篷，有人把书摞在窗台。隔着一格的阳台，灯还没开。','以金塔外的飞行视角进入。按 T 换个时间，也可以在下一站原地等到夜深。'],
- ['lastwindows','03b/brass-house-1380','plaza','Eleven o’clock','还剩三盏灯','塔背后的几扇窗已经暗了。临河这面，三户人家还亮着吊灯。','用 A、D 横移，拖动视角绕到北面，沿窗看过去。想下楼就按 F。'],
+ ['skyshade','meridian/brass-sill-fair','plaza','Shade above the river','在空中乘凉','飞到临河的桦树旁，阳光刚好越过树梢。再绕过塔身，会看见两张书桌。','这里从空中进入。拖动环顾，空格升高，按住 Ctrl 下降。F 回金塔前庭。'],
+ ['aftersix','meridian/brass-table-blue','plaza','The shared shelf','两盏灯，一架书','下班后把杯子捧出来，翻完白天剩下的几页。隔着栏杆，可以望到城外的平原。','向左绕到树影前，看看亮灯的树池。按 F 返回前庭。'],
+ ['highhomes','meridian/brass-house-blue','plaza','Supper time','有人已经回家','一整面落地窗后，餐桌上的吊灯已经亮了。再往旁边一格，书房的窗帘只拉上了一半。','以金塔外的飞行视角进入。按 T 换个时间，也可以在下一站原地等到夜深。'],
+ ['lastwindows','meridian/brass-house-1380','plaza','Eleven o’clock','还剩三盏灯','塔背后的几扇窗已经暗了。临河这面，三户人家还亮着吊灯。','用 A、D 横移，拖动视角绕到北面，沿窗看过去。想下楼就按 F。'],
+ ['greenlift','meridian/green-shuttle-blue','garden-change','A green door','电梯门上两片叶子','环景厅的另一部电梯停在 112 层。门缝合拢，叶子就像长在同一根枝条上。','走到绿门旁按 E 去空中花园。'],
+ ['olive','meridian/garden-tilt-blue','garden112','Under the olives','灯下是橄榄树','电梯一开，眼前就是整条河。木顶的灯一直垂到树梢旁。沿着花池走到窗边，长椅上留了一本书。','从花园电梯前入场。按 E 坐下或起身，靠近门再按 E 回到 148 层。'],
+ ['highlake','meridian/west-chair-723','garden112','The lake below','从窗边看镜湖','坐下来，河道和镜湖就在脚下铺开。越过远处的桥，还能认出柳岸的街道。','面向窗时，西侧的长椅在右手边。走近按 E 坐下，拖动环顾。'],
  ['distantlight','14b/glass-west-fair','glass-west','West Light','沿着河，直到入海口','西岬与北缝之间隔着大片草地。两块小小的铜牌，让人知道这一路走了多远。','按 E 看刻度。坐电梯上露天星台，朝北走就能看见望远镜。'],
  ['dial','14b/summit-plate-fair','summit-plate','North by east','地上一根黄铜针','星台的地面嵌着一只小小的圆盘。奥洛斯在天上挪动，地面上的针也跟着它转。','按 E 读今天的方位，顺着指针再走两三步。'],
  ['transit','14b/summit-lens-blue','summit-lens','Transit','它走到了云带前面','从旧港桥上看到的那道大弧线，在这里铺满了整个目镜。等小卫星经过，朝着光的一侧会留下一道细边。','按 E 看奥洛斯，Z 转向小卫星。拖动转向，滚轮或双指缩放。再按 E 回到风里。'],
@@ -192,12 +198,15 @@ function display(q,title,heading,copy,hint,arrival){
  active=q;compare(false);$('toggle').hidden=!q.base;$('now').src=q.url;$('now').alt=heading+' · '+clock(q);
  $('heading').textContent=heading;$('bodyCopy').textContent=copy;$('hint').textContent=hint;
  $('kicker').textContent=title;$('page').textContent=current<0?'':pad(current+1)+' / '+pad(route.length);
- $('full').href=q.url;$('read').href=q.name+'/notes.md';
+ $('full').href=q.url;
+ const paired=q.name==='meridian'&&!['plaza','brass-sill','brass-table'].includes(q.view);
+ $('read').href=paired?'meridian/index.html#photo/'+q.url.split('/').pop():q.name==='meridian'?'meridian/README.md':q.name+'/notes.md';
+ $('read').textContent=paired?'对照页 ↗':'手记 ↗';
  $('shotTime').textContent=timeText(q)+'　·　'+q.name;
- const fly=(q.view.startsWith('brass-')&&arrival==='plaza')||
+ const fly=q.perch||(q.view.startsWith('brass-')&&arrival==='plaza')||
     (q.view.startsWith('span-')&&arrival==='bridge');
- $('play').href='../../play/current.html?seed=331&at='+q.minute+(fly?'&perch='+q.view:'')+'#'+(arrival||'willow-quay');
- $('play').firstChild.nodeValue=fly?'从这里起飞  ':arrival?'进入游戏散步  ':'去柳岸看看  ';
+ $('play').href='../../play/current.html?seed=331&at='+q.minute+(q.entry?'&entry='+q.entry:'')+(fly?'&perch='+(q.perch||q.view):'')+'#'+(q.entry||arrival||'willow-quay');
+ $('play').firstChild.nodeValue=fly?'从这里起飞  ':(q.entry||arrival)?'进入游戏散步  ':'去柳岸看看  ';
  $('strip').querySelectorAll('button').forEach((node,i)=>node.setAttribute('aria-current',String(i===current)));
  const pick=$('strip').children[current];
  if(pick)$('strip').scrollTo({left:pick.offsetLeft-$('strip').offsetLeft-34,behavior:'instant'});
@@ -244,6 +253,9 @@ Object.assign(arrivals,{
  'east-flank':'east-length','lake-west':'lake-drawing','lake-sw':'lake-birds','seam-hearth':'seam-jam','seed-home':'field-approach'
 });
 const districtTerms=[
+ [/^(brass-|wind-home|street-bay|garden-sill|green-shuttle|garden-tilt|entry-112|west-chair|east-chair|shelf-top|bend-shade|from-islet|distant-glass)/,'金塔 Meridian 高空 落地窗'],
+ [/^(garden-sill|green-shuttle|garden-tilt|entry-112|west-chair|east-chair)/,'空中花园 换乘 112 层'],
+ [/^formia-/,'东侧公寓 Formia 住宅 阳台 Downtown'],
  [/^(glass-|south-window|north-window)/,'金塔 环景厅 148 层 Meridian'],
  [/^(plaza|meridian-|lobby|door|east-|summit-)/,'金塔 downtown Meridian'],
  [/^(sedge-|lake-|skiff-)/,'镜湖 lake'],
@@ -258,7 +270,7 @@ const districtTerms=[
  [/^(sapphire-|blue-)/,'蓝塔 Sapphire']
 ];
 const tags=q=>districtTerms.filter(([re])=>re.test(q.view)).map(([,s])=>s).join(' ');
-const words=captures.map(q=>findKey([q.view,tags(q),names[q.view]||'',textByView.get(q.view)||'',timeText(q),q.name].join(' ')));
+const words=captures.map(q=>findKey([q.view,tags(q),q.display||names[q.view]||'',textByView.get(q.view)||'',timeText(q),q.name].join(' ')));
 let results=captures,cursor=-1,previousStop=0,lastGrid=null;
 function filter(){
  const batch=$('section').value,period=$('weather').value,pair=$('pairs').checked;
@@ -275,7 +287,7 @@ function filter(){
  const grid=document.createDocumentFragment();
  for(const q of results){
     const btn=document.createElement('button');btn.innerHTML='<img loading="lazy" alt=""><span class="pack"></span><span class="name"></span><small></small>';
-    btn.querySelector('img').src=q.url;btn.querySelector('.name').textContent=names[q.view]||q.view;
+    btn.querySelector('img').src=q.url;btn.querySelector('.name').textContent=q.display||names[q.view]||q.view;
     btn.querySelector('.pack').textContent=q.name;
     btn.querySelector('small').textContent=timeText(q)+(q.base?' · 可对比':'');
     btn.onclick=()=>{lastGrid=q;change('frame/'+q.id)};
@@ -317,11 +329,11 @@ function refresh(){
     $('frameIndex').textContent=(cursor+1)+' / '+results.length;
     $('prevFrame').disabled=$('nextFrame').disabled=results.length<2;
     const r=route.find(a=>a[1]===q.id);
-    const parts=(names[q.view]||q.view).split(' · ');
+    const parts=(q.display||names[q.view]||q.view).split(' · ');
     const short=parts.length>1?parts.slice(1).join(' · '):parts[0];
     display(q,(parts.length>1?parts[0]:q.name)+'   /   '+q.view,short,
       r?.[5]||q.title+'。本张实机取景使用 '+q.draws+' 次绘制调用，三角面数为 '+q.tris+'。',
-      r?.[6]||({'skiff-water':'照片从湖面回望。进城后已在栈台尽头，按 E 解缆。06:00 开放，19:45 收桨，雷雨停航。','bank-walk':'从卵石岸入场，面前的河栏外就是照片里的水边。','skiff-book':'按 E 翻登记簿。雷雨时小艇停航，仍然可以在这里读一会儿。'}[q.view])||(q.view.startsWith('sample-')?'独立搭建的比例样街只在验收版中出现。':'入场位置选在附近可以落脚的地点。'),r?.[2]||arrivals[q.view])
+      r?.[6]||(q.entry==='garden112'?'从花园电梯口入场，走近长椅按 E 坐下。':q.perch?'从金塔前庭放飞相机。按 F 回到起点。':'')||({'skiff-water':'照片从湖面回望。进城后已在栈台尽头，按 E 解缆。06:00 开放，19:45 收桨，雷雨停航。','bank-walk':'从卵石岸入场，面前的河栏外就是照片里的水边。','skiff-book':'按 E 翻登记簿。雷雨时小艇停航，仍然可以在这里读一会儿。'}[q.view])||(q.view.startsWith('sample-')?'独立搭建的比例样街只在验收版中出现。':'入场位置选在附近可以落脚的地点。'),r?.[2]||arrivals[q.view])
  }else{
     current=Math.max(0,route.findIndex(a=>a[0]===h));
     cursor=-1;previousStop=current;lastGrid=null;

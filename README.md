@@ -2,7 +2,9 @@
 
 如果住在那片灯火里，一个寻常的日子会是什么样？
 
-![从旧港桥看见金塔和行星](docs/work/WO-03/bridge-blue.jpg)
+![从旧港桥看见金塔和行星](docs/work/meridian/frames/bridge-blue.jpg)
+
+**[金塔的落地窗 · 从旧港到 112 层](docs/work/meridian/)**　下载本分支后打开 `docs/work/meridian/index.html`，拖动分界线对比同一扇窗。可以在 148 层换梯去空中花园，或到东面的 Formia 公寓看看阳台。
 
 **[两岸初灯 · 散步手记与本轮实机图](docs/work/)**　下载本分支后，双击 `docs/work/index.html` 可以直接走到店门前。
 
@@ -16,7 +18,7 @@
 
 | 版本 | 试玩文件 | 独立源码 | 值得先看 |
 | --- | --- | --- | --- |
-| 两岸初灯 · 河口草甸分支 | [current.html](play/current.html) | [current](current/) | 旧港桥、柳岸公寓、镜湖、金塔 148 层、河口与西岬 |
+| 两岸初灯 · 河口草甸分支 | [current.html](play/current.html) | [current](current/) | 旧港桥、柳岸公寓、镜湖、金塔 112 层花园与 148 层环景厅、河口与西岬 |
 | 旧港详细版 | [legacy.html](play/legacy.html) | [legacy](legacy/) | 河畔旅店、星见湖、金塔 62 层和 80 层、工坊、茶座和夜班故事 |
 
 双击 [docs/work/index.html](docs/work/index.html) 查看正在更新的街区并直接进入试玩。最初一轮的 [index.html](index.html) 保留了 14 组实机图，按地点选取、填写意见，并把手记导出成 Markdown。笔记只留在本地。GitHub 上可直接读[图文版](docs/comparison.md)。

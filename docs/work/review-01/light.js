@@ -10,7 +10,7 @@ const chapters=[
   more:'三种灯态取自同一局。模拟步行输入上下楼，再调用游戏里的交互。三次往返共 845.6 米。旧港桥起步，途中没有飞行和传送。这里的入城链接会开新一局，清单里的灯态不会自动写入。',
   views:[['只开书桌灯','frames/lamp-dark.jpg','frames/lamp-desk-only.jpg','全关','书桌灯'],['屋里全亮','frames/lamp-dark.jpg','frames/lamp-all.jpg','全关','全开'],pair('新旧灯罩','home','jpg'),pair('日常视角','usual','jpg'),pair('回到室内','desk','jpg')]},
  {key:'glass',small:'金塔晴午',title:'白天看得见玻璃',at:'旧港桥与镜湖　/　12:14',where:'origin',minute:2174,go:'从旧港桥出发',zoom:3.45,spot:'31% 33%',near:true,
-  copy:'从桥上先看塔身中段。原先两片暗格把竖向线条截断了。现在让远处的玻璃接住天光，靠近或用长焦再看，阳台、窗帘和各家的室内仍然在。',
+  copy:'从桥上先看塔身中段。原先两片暗格把竖向线条截断了。这次取景时，远处玻璃接住了天光，近处还保留着阳台、窗帘和家具。后来的金塔把住户的阳台收进了楼体。',
   more:'晴天远景的变化随视距逐渐出现。傍晚保留住户自己的灯。选择镜湖可以从木栈道再看一次。',views:[pair('桥上','bridge-fair'),pair('镜湖栈桥','lake-pier-fair')]},
  {key:'porch',small:'窗里窗外',title:'沿着灯光进门',at:'柳岸 27 号　/　19:29',where:'home27-switch',minute:1169,go:'走到开关前',zoom:1.8,spot:'52% 49%',
   copy:'把纸灯移到防雨的玻璃窗格里，给折面加上细铜肋和墨绿木框。窗外的灯和屋里那盏墨绿色台灯共用一个开关。按 E 可以依次试三种状态。',
