@@ -144,6 +144,12 @@
 
 ![在草尖停了一会儿](WO-08b/perched.jpg)
 
+## 从街上看 Miette
+
+[沿着红窗走](index.html#redfront) · [看一眼长棍篮](index.html#miette) · [收摊前一分钟](index.html#lastloaf) · [夜里的空架子](index.html#ovenlight) · [橱窗各时段与位置](WO-07c/notes.md)
+
+![面包橱窗](WO-07c/miette-window-452.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

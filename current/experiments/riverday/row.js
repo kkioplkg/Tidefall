@@ -5,6 +5,7 @@ import {Draw,linear,frame,oct,rng,solid,edgeLoop,expand,belt,loft,shop,satin,gyp
 import {arc,disk,bow,strand,irisMark} from '../highline/garden/mould.js';
 import {guesthouse} from './inn.js';
 import {fitHome,sillLife,counterCase} from './window-rooms.js';
+import {miette,mietteHours} from './miette.js';
 import {address,windowPlan} from './room-plan.js';
 import {business,part,skins as palette} from './streetkit.js';
 import {road,home,iris,banks} from './layout.js';
@@ -193,7 +194,8 @@ function establish(q){
  const bays=max(2,round(w/3.645)),run=w/bays,lo=l;
  const heritage=mode%3===0,parlour=mode%4===1;
  const terms=[[6.5,21.5],[8,22],[8.5,20.75],[7,23.25],[9,19],[8,21]];
- const hours=name==='Margot'?[6,23.75]:terms[q.block%terms.length];
+ const bakery=name==='Miette';
+ const hours=bakery?mietteHours:name==='Margot'?[6,23.75]:terms[q.block%terms.length];
  const shopSeed=business(hours);
  const showroom=part({p:q.p,F,Y:A,K:palette.old,tag:'linn',shell:g,detail:joint,tiny:d,glass:q.screen});
  if(!q.inn)row(0,A+G*.5,-depth-.12,w,G,.267,mix(ink,0xb66b44,.31),wood);
@@ -237,14 +239,16 @@ function establish(q){
     }
     let at=(a,y)=>F.p(a,y,-.172);
     if(!q.inn||!door)q.screen.polygon([at(x-W/2,Y-H/2),at(x+W/2,Y-H/2),at(x+W/2,Y+H/2),at(x-W/2,Y+H/2)],0x51636a,q.inn?35:13);
-    const kind=name==='Margot'?[4,3,3,1][i%4]:(q.block+i*3)%5;
+    const trays=bakery&&i===bays-1;
+    const kind=trays?1:name==='Margot'?[4,3,3,1][i%4]:(q.block+i*3)%5;
     const active=q.fitted&&!door;
     const lampX=door?.169:.581;
     if(!q.inn)showroom.bulb(x,2.958,-1.611,W*lampX,.042,.136,hours,0xffdc9e,g,.894);
     if(!q.inn)q.p.streetLights.push([...F.p(x,A+2.613,-1.495),0xffc587,4.448,door?1.843:3.016,1,0,shopSeed]);
     if(!door){
        if(!q.inn)q.p.windowStock.ground.push({name,group:q.street,column:i,kind});
-       if(active&&!q.inn)counterCase(q,x,W,kind,hours);
+       if(trays)miette(showroom.sub(x,0),W);
+       else if(active&&!q.inn)counterCase(q,x,W,kind,hours);
        else if(!active){
           row(x,A+.621,-1.176,W*.71,1.091,.622,oak,wood);
           row(x,A+1.202,-1.176,W*.73,.073,.678,marble);
@@ -257,7 +261,9 @@ function establish(q){
           const a=x+s*W*.24;
           d.stick(...F.p(a,A+2.736,-1.146),.619,.013,coal,0,5);
           d.stick(...F.p(a,A+2.534,-1.146),.256,.219,parlour?ink:oak,49,9,.078);
-          showroom.bulb(a,2.522,-1.146,.271,.036,.261,hours,0xffd490,d,1.206)
+          const watch=trays&&s===1;
+          showroom.bulb(a,2.522,-1.146,.271,.036,.261,watch?undefined:hours,0xffd490,d,watch?.631:1.206);
+          if(watch)showroom.light(a,2.438,-1.146,2.52,2.877,0xffcd8c,undefined,true)
        }
     }
     if(!heritage&&(i!==entry||parlour))awning(q,x,B-.721,W+.126,ink,mode%2===1);
@@ -270,7 +276,7 @@ function establish(q){
     }
  }
  if(name){
-    const logo=mode%4===1||mode%5===2;
+    const logo=bakery||mode%4===1||mode%5===2;
     const ht=logo?.343:.306;
     // Raised enamel sits against the fascia beneath short brass hoods.
     row(0,B-.406,.564,w-.129,.613,.517,ink,wood);
@@ -280,7 +286,10 @@ function establish(q){
     for(let side of [-1,1]){
        const x=side*(w*.5-.843);
        detail(x,B-.69,.827,.068,.529,.091,coal);
-       d.stick(...F.p(x,B-1.21,.846),.532,.181,linear(0xffd598,.558),2,7,.129);
+       if(bakery){
+          d.stick(...F.p(x,B-1.21,.846),.532,.181,brass,bronze,7,.129);
+          showroom.bulb(x,G-1.218,.846,.217,.024,.217,hours,0xffd598,d,.611)
+       }else d.stick(...F.p(x,B-1.21,.846),.532,.181,linear(0xffd598,.558),2,7,.129);
        d.stick(...F.p(x,B-.731,.846),.163,.251,ink,0,7,.046);
        q.p.streetLights.push([...F.p(x,B-.966,.847),0xffc081,3.886,2.376,1,.013,shopSeed])
     }
@@ -376,7 +385,7 @@ export function lining(p){
  row(p,[[16,3,5],[14,2,2],[13.8,3,1,.02,4],[11.818,2,7,.049,6,'Marina']],-164.636,32.076,0,0,'Terrace',19);
  row(p,[[11.28,3,2,.095,8,'Mimosa'],[13.7,2,4],[16.45,2,0],[9.79,2,1]],155.97,26.121,PI,0,'Dyers',30);
  row(p,[[13.66,2,4,0,2],[16.87,3,0,.176,3],[11.48,2,1,-.073,4],[12.38,2,6,-.64,6]],105.25,-70.4,-PI/2,0,'Water court',0);
- row(p,[[13.6,2,7,0,1],[11.4,2,1],[14.97,3,5],[10.7,2,2]],104.61,-129.631,-PI/2,0,'Bank',4);
+ row(p,[[13.6,2,7,0,1],[11.4,2,1],[14.97,3,5,0,6,'Miette'],[10.7,2,2]],104.61,-129.631,-PI/2,0,'Bank',4);
  row(p,[[11.471,2,7],[14.87,3,6],[12.36,2,4],[16.93,3,3,-.38,1],[18.84,3,0,-1.109,6]],105.345,-266.945,-PI/2,0,'Press',8);
  row(p,[[21.06,3,5],[12.31,4,8,.5],[11.94,3,3,.034,7],[14.467,4,1]],112.24,-338.311,-PI/2-.108,0,'Pavilion',13);
  row(p,[[16.2,4,8,0,5],[18.7,4,0,.153,3],[13.7,3,6,.24,5],[11.346,4,1]],110.54,-408.2,-PI/2-.094,0,'Whitby',23);
