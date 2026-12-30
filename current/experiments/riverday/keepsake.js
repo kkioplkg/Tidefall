@@ -70,7 +70,7 @@ function story(k,sketch,t){
  // An earlier clock preset can move the date backwards, even after the
  // drawing is posted. Waiting and already posted are different states.
  check(k.farmDrawing?sketch==='posted'||
-    (Number.isFinite(sketch)&&sketch>=15&&sketch<lastMinute+15&&sketch>t):sketch===null)
+    (Number.isFinite(sketch)&&sketch<lastMinute+15&&sketch>t):sketch===null)
 }
 
 function decode(input){

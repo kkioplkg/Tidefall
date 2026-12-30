@@ -13,6 +13,17 @@ export const sundial=[
  {id:'blue',label:'蓝调',m:1169},
  {id:'rise',label:'晨光',m:372}
 ];
+// Advance the lived-in clock. A sunny day has no fabricated storm.
+// On a rainy day, stop at this street's peak and then just after it clears.
+export function nextMoment(t,event){
+ const base=Math.floor(t/1440)*1440;
+ const times=[372,734,1116,1169,1298,1440+372].map(m=>base+m);
+ if(event)times.push(Math.round(event.peak),Math.round(event.bow??event.end+8));
+ else times.push(base+930);
+ return Math.min(...times.filter(m=>m>t))
+}
+
+// The original six photographic times are kept as a separate replay.
 export const nextLight=t=>{
  let pick=0;
  for(let j=1;j<sundial.length;j++)

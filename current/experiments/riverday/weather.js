@@ -114,10 +114,10 @@ export function calendar(seed){
       front,dark,curtain,rain,wet,distant,bow,double:W.double,storm:W.storm&&shaft,deck:W.storm&&front>.015,
       orientation:pair('bearing'),direction:pair('change'),summit:W.storm?front:front*.516,event:e}
  }
- function report(d,region='quay'){
-    const w=at(d),e=eventFor(w,region),near=d*DAY;
-    const dry=n=>sample(near+n,region).cloud>.61?'阴':sample(near+n,region).cloud>.33?'多云':'晴';
-    const low=round(sample(near+dawn-12,region).heat),high=round(max(...[690,765,819,899,963,1000].map(n=>sample(near+n,region).heat)));
+ function report(d,region='quay',offset=region){
+    const w=at(d),e=eventFor(w,offset),near=d*DAY;
+    const dry=n=>sample(near+n,region,offset).cloud>.61?'阴':sample(near+n,region,offset).cloud>.33?'多云':'晴';
+    const low=round(sample(near+dawn-12,region,offset).heat),high=round(max(...[690,765,819,899,963,1000].map(n=>sample(near+n,region,offset).heat)));
     const morning=dry(549),afternoon=dry(879);
     const light=w.showSunset?'晚霞值得等':'日落 '+stamp(dusk);
     const title=e?(w.morning?'上午':'午后')+(e.storm?'雷阵雨':'阵雨'):morning===afternoon?morning:morning+'转'+afternoon;
@@ -125,18 +125,18 @@ export function calendar(seed){
     const lines=[e&&!w.morning?'上午'+morning:e?'早些时候有阵雨':'上午'+morning,e&&!w.morning?'午后有'+(e.storm?'雷阵雨':'阵雨'):'下午'+afternoon,w.showSunset?'傍晚的霞光可能很漂亮':'日落在'+spokenTime(dusk)];
     return {d,region,e,low,high,title,light,morning,afternoon,window,lines,sunset:w.showSunset,seed:w.key}
  }
- function script(t,region='quay'){
-    const q=sample(t,region),{d}=q,r=report(d,region),e=q.event;
+ function script(t,region='quay',offset=region){
+    const q=sample(t,region,offset),{d}=q,r=report(d,region,offset),e=q.event;
     const here=reaches.find(x=>x.id===region).name;
     const lines=['这里是潮落城河岸电台。现在是'+spokenTime(t)+'。'+here+label(q)+'，气温'+round(q.heat)+'度。'];
     if(e&&t<e.start){
-       lines.push('预计'+spokenTime(e.start)+'到'+spokenTime(e.end)+'有'+(e.storm?'雷阵雨':'阵雨')+'。'+(region==='quay'?'金塔一带会早一刻钟落雨。':''));
+       lines.push('预计'+spokenTime(e.start)+'到'+spokenTime(e.end)+'有'+(e.storm?'雷阵雨':'阵雨')+'。'+(region==='quay'?(lag(offset)===0?'金塔一带会早一刻钟落雨。':'金塔一带会先落雨。'):''));
     }else if(e&&t<e.end)lines.push('雨预计到'+spokenTime(e.end)+'停。'+(e.bow?'雨后记得往河对岸看看。':''));
     else if(q.bow>.15)lines.push('雨刚停，背向太阳，看看对岸的天空。');
     else lines.push(q.m>dusk?'今晚余下的时间没有降雨。':'今天接下来没有降雨。');
     if(r.sunset&&q.m<dusk)lines.push('今天日落前后可以去旧港等一等晚霞。');
     for(let i=1;i<=2;i++){
-       const f=report(d+i,region);
+       const f=report(d+i,region,offset);
        let l=relative(d+i,d)+'，'+f.lines[0]+'，'+f.lines[1];
        if(f.sunset)l+='，'+f.lines[2];
        lines.push(l+'。')

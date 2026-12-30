@@ -129,7 +129,9 @@ export function drawing(p,G,Y){
  let time=0,due=Infinity,seen=false;
  o.visible=false;
  p.ticks.push(q=>{
-    time=q.t;
+    // The title screen paints the harbour at dusk without changing the
+    // resident's clock. Looking at its backdrop must not finish the drawing.
+    time=p.exploring&&p.clock?p.clock.t:q.t;
     if(time>=due)seen=true;
     o.visible=o.visible&&seen
  });
@@ -138,9 +140,17 @@ export function drawing(p,G,Y){
     // The drawing stays up if the player turns the town clock back.
     // A second visit must not restart the original fifteen-minute wait.
     snapshot(){return seen?'posted':Number.isFinite(due)?due:null},
+    seek(from,to){
+       if(!seen&&Number.isFinite(due)){
+          if(from>=due||to>=due)seen=true;
+          else if(to<from)due=to+Math.min(15,due-from)
+       }
+       time=to
+    },
     restore(note,minute){
        time=minute;seen=note==='posted';
-       due=typeof note==='number'?note:Infinity;
+       // Older bookmarks may have been written after a backward jump.
+       due=typeof note==='number'?Math.min(note,minute+15):Infinity;
        o.visible=false
     }
  }

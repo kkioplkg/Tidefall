@@ -40,7 +40,13 @@ try{
  const hold=await check(()=>river.who.cruise.t);await shot('paused');assert.equal(await check(()=>river.who.cruise.t),hold);
  await press('j');await wait(t=>river.who.cruise?.t>t+.1,hold);
  await press('e');await wait(()=>!river.who.cruise&&river.who.airborne);await press('f');await wait(()=>river.who.p.place==='coast'&&!river.who.airborne);
- await press('Digit9');await press('l');await press('l');await shot('bows',1120);
+ await press('Digit9');
+ const earlier=await check(()=>river.time.t);
+ await press('l');await wait(t=>river.time.t>t+10,earlier);
+ // The opening pair of weather studies can still be replayed on demand.
+ await press('Shift+l');await wait(()=>river.q.storm);
+ await press('Shift+l');await wait(()=>river.q.double&&river.q.bow>.15);
+ await shot('bows',1120);
  const [download]=await Promise.all([p.waitForEvent('download',{timeout:30000}),press('p')]);
  const image=fs.readFileSync(await download.path());report.saved=[download.suggestedFilename(),image.readUInt32BE(16),image.readUInt32BE(20),image.length];await download.delete();
  assert.equal(report.saved[1],2400);assert.equal(report.saved[2],1500);

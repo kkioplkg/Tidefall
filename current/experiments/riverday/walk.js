@@ -245,7 +245,7 @@ export function neighbourhood(p){
  const {x,z,place,lvl}=p;
  if(place==='northseam')return ['北缝 · 花园路','NORTH SEAM   /   GARDEN LANE'];
  if(place==='jam')return ['花园路 8 号 · 邻居的厨房','GARDEN LANE   /   08'];
- if(place==='croft')return ['北缝 · 学校街','SCHOOL STREET'];
+ if(place==='croft'||(z>=-1728&&z< -1658&&x> -260&&x< -227))return ['北缝 · 学校街','SCHOOL STREET'];
  if(place==='orchard')return ['北缝 · 大家的果园','NORTH SEAM   /   ALLOTMENTS'];
  if(place==='halt')return ['北缝小站','NORTH SEAM   /   HALT'];
  if(reachStudy&&z< -1827)return countryLabel(p);
@@ -282,6 +282,9 @@ export function neighbourhood(p){
  if(x<-209&&abs(margin(x,z))<56)return ['镜湖','MIRROR LAKE'];
  if(x<banks(z)[0])return ['西岸林地','THE MEADOWS'];
  if(dist(p,M.x,M.door)<43)return z<M.door?['金塔 · 滨河门厅','MERIDIAN   /   G']:['金塔前庭','MERIDIAN   /   PLAZA'];
+ // The southern approach includes the arrival mark, well beyond
+ // the circle around the doors. Leave both side streets to Downtown.
+ if(z>=M.door&&z<M.z+167&&abs(x-M.x)<29)return ['金塔前庭','MERIDIAN   /   PLAZA'];
  if(z< -916)return ['金塔区','DOWNTOWN'];
  if(dist(p,8.247,-614.514)<33.413)return ['钟园','THE DIALS'];
  if(z< -681)return ['新城大道','THE AVENUE'];

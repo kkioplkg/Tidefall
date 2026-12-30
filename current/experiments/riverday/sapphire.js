@@ -70,8 +70,8 @@ function lobby(q){
  light(.19,3.527,1.639,3.668,6.283,0xffd692,late);
  light(-1.189,2.684,-4.299,3.981,5.187,0xffdcaa,office);
  light(2.391,2.584,-2.931,2.169,4.038,0xffd984,late);
- q.story(-1.861,-2.485,'看看研究所今晚的开放安排',(k,say)=>
-    say('二楼阅览室开到十点。今晚可以借一支小望远镜，去西岸看行星边上的那颗小卫星。',5700),1.424)
+ q.story(-1.861,-2.485,'问问哪里能看小卫星',(k,say)=>
+    say('想看那颗小卫星？从金塔 148 层再上一层。露天星台有架铜望远镜，跟着铜针转就能找到。',5700),1.424)
 }
 function weatherLab(q,bay,w){
  const {box,trim:B,post,line,bulb,type,light}=q;

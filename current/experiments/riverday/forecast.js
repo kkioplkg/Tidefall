@@ -15,7 +15,7 @@ const iconShape=(name)=>{
 export function icon(q){
   return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+iconShape(q.day<.14&&q.kind==='fair'?'night':q.kind)+'</svg>'
 }
-export function radio(cal,now,zone,notice){
+export function radio(cal,now,zone,notice,offset=id=>id){
  const synth=window.speechSynthesis;
  let serial=0,voice=null,state='idle',timer,lines=[],index=0,played=false,cancelled=false,txt='',enabled=true;
  const box=$('radio'),air=$('air');
@@ -33,7 +33,7 @@ export function radio(cal,now,zone,notice){
  }
  function play(){
     stop();let n=serial;const t=now(),region=zone();
-    lines=cal.script(t,region);index=0;
+    lines=cal.script(t,region,offset(region));index=0;
     air.classList.add('live');$('mic').setAttribute('aria-pressed','true');$('micText').textContent='停止播报';
     box.hidden=false;
     state='text';
@@ -72,11 +72,11 @@ export function radio(cal,now,zone,notice){
  return {stop,toggle,get state(){return state},get line(){return txt},get voice(){return voice?.name||''},get active(){return state!=='idle'}}
 }
 const outlook=['今天','明天','后天'];
-function graph(cal,d,id){
+function graph(cal,d,id,offset){
  let rain='',shade='',light='',labels='',temp='',marks='';
  const pts=[];
  for(let i=0;i<=96;i++){
-   const p=cal.sample(d*DAY+i*15,id);
+   const p=cal.sample(d*DAY+i*15,id,offset);
    const x=4*i;
    if(i<96){
      const c=p.day>.41?p.golden>.46?'#efa85e':'#94c8df':'#9a9bc3';
@@ -92,8 +92,11 @@ function graph(cal,d,id){
  return '<svg class="chart" viewBox="0 0 384 90" preserveAspectRatio="none">'+light+'<g stroke="#aac3cd" stroke-width=".64">'+marks+'</g>'+rain+
  '<path d="M'+pts.join('L')+'" fill="none" stroke="#f8ce8e" stroke-width="1.68"/><g font-size="10" fill="#c3d4d7">'+labels+'</g></svg>'
 }
-export function almanac({cal,time,zone,notice,onJump,onDismiss}){
- const box=$('weather'),minute=$('minute'),r=radio(cal,()=>time.t,()=>box.hidden?zone():id,notice);
+export function almanac({cal,time,zone,notice,onJump,onDismiss,here=zone,seek=t=>time.jump(t)}){
+ // Other regions have one general forecast. At the current position the
+ // front moves continuously, including across district boundaries.
+ const offset=region=>region===zone()?here():region;
+ const box=$('weather'),minute=$('minute'),r=radio(cal,()=>time.t,()=>box.hidden?zone():id,notice,offset);
  let base=0,d=0,v=0,id='quay',m=0,selected=0,hudKey='',infoKey='';
  function open(){
     base=date(time.t);d=base;m=floor(local(time.t));id=zone();
@@ -101,15 +104,15 @@ export function almanac({cal,time,zone,notice,onJump,onDismiss}){
  }
  function hide(){box.hidden=true}
  function paint(){
-    const q=cal.report(d,id),region=reaches.find(p=>p.id===id);
+    const q=cal.report(d,id,offset(id)),region=reaches.find(p=>p.id===id);
     $('radioRegion').textContent=region.name;
     $('weatherDay').textContent='第 '+(base+1)+' 日　·　'+stamp(time.t);
     $('tabs').innerHTML=outlook.map((a,i)=>{
-       const f=cal.report(base+i,id);
+       const f=cal.report(base+i,id,offset(id));
        return '<button type="button" data-day="'+i+'" aria-pressed="'+(base+i===d)+'"><small>'+a+'</small><b>'+f.title+'</b><span>'+f.low+'° – '+f.high+'°</span></button>'
     }).join('');
     $('districts').innerHTML=reaches.map(a=>'<button type="button" data-region="'+a.id+'" aria-pressed="'+(a.id===id)+'">'+a.name+'</button>').join('');
-    $('plot').innerHTML=graph(cal,d,id);
+    $('plot').innerHTML=graph(cal,d,id,offset(id));
     let wall=q.e;
     const times=[[dawn+8,'日出'],[800,'午后']];
     if(wall){
@@ -125,17 +128,17 @@ export function almanac({cal,time,zone,notice,onJump,onDismiss}){
  }
  function preview(n){
    m=clamp(round(n),0,1439);selected=d*DAY+m;minute.value=m;
-   const u=cal.sample(selected,id);
+   const u=cal.sample(selected,id,offset(id));
    $('timeSelect').textContent=stamp(m);$('condition').innerHTML=icon(u)+'<span>'+label(u)+'　'+round(u.heat)+'°</span>';
    $('wind').textContent=(u.breeze<2.6?'微风':u.breeze<4.9?'和风':'阵风')+'　'+u.breeze.toFixed(1)+' m/s';
    $('marker').style.left=100*m/1439+'%';
    $('act').textContent='前往'+outlook[d-base]+' '+stamp(m);
    minute.setAttribute('aria-valuetext',stamp(m)+' '+label(u));
-   box.querySelectorAll('[data-moment]').forEach(a=>a.setAttribute('aria-pressed',m===+a.dataset.moment))
+   box.querySelectorAll('[data-moment]').forEach(a=>a.setAttribute('aria-pressed',m===round(+a.dataset.moment)))
  }
  function jump(t){
-   r.stop();time.jump(t);
-   const q=cal.sample(t,zone());
+   r.stop();seek(t);
+   const q=cal.sample(t,zone(),here());
    notice('第 '+(q.d+1)+' 日　'+stamp(t)+'　·　'+label(q)+'　'+round(q.heat)+'°',2300);
    onJump(q);hudKey='';onDismiss()
  }

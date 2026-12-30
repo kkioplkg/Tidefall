@@ -17,7 +17,7 @@ const {max,min,abs,hypot,PI,floor,round}=Math;
 const $=id=>document.getElementById(id);
 const canvas=$('world'),body=document.body,query=new URLSearchParams(location.search);
 import {windStudy,reachStudy} from './wind/edition.js';
-import {views,sundial,nextLight} from './wind/spots.js';
+import {views,sundial,nextLight,nextMoment} from './wind/spots.js';
 const storageKey='Tidefall.Linn.riverday.2';
 const still=query.has('still'),pilot=query.has('play');
 const storeMode=!windStudy&&!still&&!query.has('seed')&&!query.has('fresh')&&!pilot;
@@ -67,8 +67,13 @@ function begin(){
  let state='title',active='',defer=0,aimed=0,down=false,readyTime=0,prevRegion='',disk=0,okSave=true,advance=0,freezeUntil=0,ext=0;
  g.exploring=()=>state==='play'&&!active;g.sound=sound;
  let pointer=null,pinch=null,stick={x:0,y:0,run:false},held=new Set();
- const map=atlas(g,who,travel,close,notice),wx=almanac({cal,time,zone,notice,onJump(){sceneTime+=.076;freezeUntil=performance.now()+460;change=2},onDismiss:close});
- let titleBase=0,where=0,hint=0,hotkey='',lastMode='';
+ function seek(to){
+    const from=time.t;
+    time.jump(to);
+    g.brio.sketch.seek(from,time.t)
+ }
+ const map=atlas(g,who,travel,close,notice),wx=almanac({cal,time,zone,notice,here:()=>drift(p.x,p.z),seek,onJump(){sceneTime+=.076;freezeUntil=performance.now()+460;change=2},onDismiss:close});
+ let titleBase=0,where=0,hint=0,hotkey='',lastMode='',entered=false;
  const shelf=windStudy?bookmarkPanel(book,label=>{
     sound.stopTake();wx.r.stop();map.cancel();
     if(g.iris.book.state().focus)g.iris.book.release();
@@ -145,7 +150,7 @@ function begin(){
  function open(id){
     if(active===id){close();return}
     shelf?.clear();
-    if(state==='title')start('resume',false);
+    if(state==='title')start(id==='atlas'?'blue':'resume',false);
     release();hud.hidden=true;body.classList.add('modal');body.classList.remove('clean');
     menu.hidden=false;active=id;
     $('toast').hidden=true;
@@ -170,8 +175,17 @@ function begin(){
        Object.assign(who.kept,saved.kept||{});
        time.jump(saved.t)
     }
-    if(windStudy&&kind!=='blue'){
-       who.at('cape',true);time.jump(sundial[0].m)
+    if(windStudy){
+       // A new visit to the title screen is not a new stay in the city.
+       const blue=kind==='blue',initial=blue?blueHour:sundial[0].m;
+       let target=initial;
+       if(entered){
+          target=floor(time.t/1440)*1440+initial%1440;
+          if(target<floor(time.t))target+=1440;
+          else target=max(target,time.t)
+       }
+       time.rate=1;seek(target);entered=true;
+       who.at(blue?'origin':'cape',true)
     }else if(kind==='blue'){
        time.jump(floor(time.t/1440)*1440+blueHour);who.at('origin',true)
     }else if(!saved||!who.load(saved.pose)){
@@ -202,7 +216,7 @@ function begin(){
     $('soundState').setAttribute('href',b?'#soundIcon':'#muteIcon')
  }
  $('startGame').onclick=()=>start('resume');$('blue').onclick=()=>start('blue');
- $('openMap').onclick=() =>{start('blue',false);open('atlas')};
+ $('openMap').onclick=()=>open('atlas');
  $('watch').onclick=()=>open('weather');$('atlasBtn').onclick=()=>open('atlas');
  $('volume').onclick=soundBtn;$('guideBtn').onclick=()=>open('guide');
  $('titles').onclick=titles;$('actHere').onclick=interact;$('photo').onclick=photo;
@@ -240,16 +254,18 @@ function begin(){
     open('guide')
  }
  const quick={Digit1:'origin',Digit2:'willow',Digit3:'plaza',Digit4:'glass',Digit5:'park',Digit6:'ship',Digit7:'quay',Digit8:'cape'};
- function stepLight(){
+ function stepLight(replay=false){
     if(!windStudy||state!=='play'||active)return;
-    const next=nextLight(time.t);
-    wx.r.stop();time.jump(next.m);change=2;freezeUntil=performance.now()+500;
-    const condition=seed===331&&p.z< -2651?next.label:label(sample(p,time.t));
-    notice(condition+'　·　第 '+(1+floor(time.t/1440))+' 日　'+stamp(time.t),1730);
+    const photo=replay?nextLight(time.t):null;
+    wx.r.stop();seek(photo?photo.m:nextMoment(time.t,sample(p,time.t).event));
+    change=2;freezeUntil=performance.now()+500;
+    const q=sample(p,time.t);
+    const condition=q.kind==='bow'&&q.double?'双虹':label(q);
+    notice((replay?'回看　·　':'')+condition+'　·　第 '+(1+floor(time.t/1440))+' 日　'+stamp(time.t),2310);
     canvas.focus({preventScroll:true})
  }
  if(windStudy){
-    $('daylight').onclick=stepLight;
+    $('daylight').onclick=e=>stepLight(e.shiftKey);
     for(let {key,id} of views)quick['Digit'+key]=id
  }
  function keydown(e){
@@ -279,7 +295,7 @@ function begin(){
     if(k.startsWith('Arrow')||k==='Space'||k==='ShiftLeft'||k==='ShiftRight')e.preventDefault();
     held.add(k);if(e.repeat)return;
     switch(k){
-       case 'KeyL':stepLight();break;
+       case 'KeyL':stepLight(e.shiftKey);break;
        case 'KeyO':soundBtn();break;
        case 'KeyR':wx.r.toggle();break;
        case 'KeyE':interact();break;
@@ -444,7 +460,7 @@ function begin(){
           reveal=true;body.classList.remove('loading');debug.ready=true;lastFrame=performance.now();
           if(windStudy){
              readyTime=lastFrame;
-             if(state==='play'&&(p.level==='cape'||reachStudy))arrive(stopsById[jump]||stopsById.cape);
+             if(state==='play'&&!visit&&stopsById[jump]&&(p.level==='cape'||reachStudy))arrive(stopsById[jump]);
              if(reachStudy&&state==='play'){
                 if(query.has('tour'))sail();
                 else if(!map.lead(query.get('to')))map.trace(query.get('walk'))
