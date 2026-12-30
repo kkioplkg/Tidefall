@@ -21,7 +21,7 @@ try{
       const view=r.view(),stats=river.draw(view,2174+t/5,scene);
       ctx.drawImage(c,0,0,width,height);
       const a=ctx.getImageData(0,0,width,height).data;
-      const row={t,draw:stats.calls,k:Math.round(stats.triangles*.001)};
+      const row={t,draw:stats.draws,k:Math.round(stats.triangles*.001)};
       if(before){
          let delta=0,flashes=0,light=0;
          for(let j=0;j<a.length;j+=4){
@@ -50,6 +50,7 @@ try{
    return {rate,frames,clock:(performance.now()-clock)/1e3,air,peak,anomalies,info,locations,finish:close(r.p.z,dest.z)&&close(r.p.x,dest.x)&&r.mode==='walk'}
  },+(process.env.SAMPLE||5));
  const {peak,anomalies,finish:arrived,clock,frames}=report.changes;
+ assert(report.changes.info.every(row=>Number.isFinite(row.draw)&&row.draw>0),'missing WebGL draw statistics');
  console.log(frames+' frames in '+clock+'s',peak.map(q=>[q.t,q.delta]),'anomalies',anomalies.slice(0,8));
  assert(arrived);assert.equal(anomalies.length,0);assert(!report.issues.length)
 }finally{await finish()}

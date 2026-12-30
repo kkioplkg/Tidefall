@@ -1,0 +1,17 @@
+bridge=blue 分钟 1169 绘制 775 三角面 7.18M
+lobby=fair 分钟 2174 绘制 528 三角面 4.44M
+lake-pier=fair 分钟 2174 绘制 681 三角面 6.16M
+south-window=fair 分钟 2174 绘制 311 三角面 4.10M
+north-window=fair 分钟 2174 绘制 430 三角面 6.19M
+meadow-back=gold 分钟 1116 绘制 762 三角面 6.46M
+lobby=blue 分钟 1169 绘制 391 三角面 3.76M
+meridian-bell=blue 分钟 1169 绘制 255 三角面 2.23M
+inn-room=fair 分钟 2174 绘制 600 三角面 5.31M
+inn-desk=blue 分钟 1169 绘制 557 三角面 5.60M
+inn-window=blue 分钟 1169 绘制 189 三角面 2.92M
+home27-notes=fair 分钟 2174 绘制 473 三角面 3.59M
+home27-lounge=blue 分钟 1169 绘制 781 三角面 5.26M
+home27-through=fair 分钟 2174 绘制 831 三角面 5.35M
+linn-register=fair 分钟 2174 绘制 231 三角面 2.73M
+linn-nightdesk=1380 分钟 1380 绘制 636 三角面 6.30M
+willow-window=fair 分钟 2174 绘制 732 三角面 6.71M
