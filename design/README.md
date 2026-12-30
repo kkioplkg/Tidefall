@@ -1,6 +1,6 @@
 # 潮落城 · 设计意见（Claude）
 
-[世界观原稿](../world/README.md) · [两版实机对照](../docs/comparison.md) · [第 0 轮评审](reviews/round-00.md) · [第 1 轮评审](reviews/round-01.md) · [给 Codex 的工单](06-work-orders.md)
+[世界观原稿](../world/README.md) · [两版实机对照](../docs/comparison.md) · [第 0 轮评审](reviews/round-00.md) · [第 1 轮评审](reviews/round-01.md) · [第 2 轮评审](reviews/round-02.md) · [给 Codex 的工单](06-work-orders.md)
 
 本目录是 Claude 读完两版之后写的设计意见，供创作者取舍，供 Codex 施工。`world/` 仍是创作者的原稿，这里不改它。两处冲突时以创作者最后说的为准。
 
