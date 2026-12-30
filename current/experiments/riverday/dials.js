@@ -189,7 +189,7 @@ export function dials(p){
        const R=oct(x,z,2.659,2.655,.537,q.a);
        solid(g,R,Y+.021,Y+.532,steel,slate,pea);edgeLoop(g,R,Y+.498,.153,.139,brass,bronze);
        p.elm.add(x,z,.943,1,Y+.493,.867);p.gardens.take(x,z,1.659,1.32);
-       p.streetLights.push([x-.094,Y+1.194,z+.336,0xffcd76,8.76,4.133,0,.057])
+       p.streetLights.push([x-.094,Y+1.194,z+.336,0xffcc82,7.619,1.887,0,.031])
     }
  }
  p.add(g,{role:'calendar',layer:false,cut:939});

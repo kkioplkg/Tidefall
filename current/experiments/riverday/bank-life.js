@@ -1,25 +1,18 @@
 // A day on the old bank: a fruit delivery, rainy tables and two
 // neighbours who always wait for each other at the end of the block.
+import {streetContacts} from './street-contacts.js';
 import {road} from './layout.js';
 import {frame,wood,cloth,bronze,porcelain} from './mesh.js';
 import {reachArm} from './reach-arm.js';
 import {visitor} from './visiting.js';
 import {session} from './parade.js';
-import {crate} from './tender.js';
-import {crossing,openUmbrella,carry,pauseAt} from './street-acts.js';
+import {supper} from './supper.js';
+import {margotDelivery} from './margot-delivery.js';
+import {crossing,openUmbrella,carry,pauseAt,slicker} from './street-acts.js';
 import {putAway,canvasOut,justCleared} from './life-clock.js';
 import {building,part} from './streetkit.js';
 const {PI,sin,cos}=Math;
-const green=0x204e4a,paper=0xffe4b4,orange=0xe8841f,wooden=0x805239;
-function orangeBox(p,root){
- const carton=carry(p,root,'Twelve oranges',u=>crate(u,'MARGOT',orange,.849));
- const arms=[-1,1].map(s=>[s,reachArm(root,root,s,root.name)]);
- return (t,q,o)=>{
-    const h=1.012+.013*sin(o.distance*10);
-    carton.position.set(0,h,.374);
-    for(let [s,f]of arms)f(s*.269,h+.046,.379,-1.061)
- }
-}
+const green=0x204e4a,paper=0xffe4b4,wooden=0x805239;
 function tray(p,root){
  const service=carry(p,root,'A half litre and two tumblers',q=>{
     q.post(0,-.026,0,.023,.251,wooden,wood,24);
@@ -80,8 +73,8 @@ function company(p){
     for(let i=0;i<styles.length;i++){
        const id=styles[i],pos=t.places[i];
        const life={area:'pier',name:names[i],act:i?'听同伴说话':'喝咖啡',group:key,rest:true,cover:t.shade};
-       const {root}=session(p,visitor(p,id),pos,{
-          y:road+.019,light:.186,cut:53,offset:1.72+3.473*i+.321*id,life,
+       const {root}=session(p,visitor(p,id,i?'listening':'speaking'),pos,{
+          y:road+.043,light:.186,cut:53,offset:1.72+3.473*i+.321*id,life,
           present:c=>!t.closed&&(!i||!p.taken||p.taken!==t.seat)&&times(c,i)
        });
        if(i)t.guest=root
@@ -135,18 +128,14 @@ function promenade(p){
  const walk=x=>[[x,-51.226],[x,-111.775]];
  crossing(p,role('Naia','往拱廊散步','从河边回家'),walk(97.736),{...fair,offset:10.612,jacket:0xb54229});
  crossing(p,role('Ilan','边走边看地图','从河边回家'),walk(98.547),{...fair,person:'reader',offset:10.193,jacket:0x275067});
- const sunny=role('Enzo','给玛戈送一箱橙子');
- const delivery=c=>!putAway(c)&&(c.m>625&&c.m<761||c.m>987&&c.m<1093);
- crossing(p,sunny,[[103.853,-56.34],[103.853,-71.614],[100.33,-74.466],[96.23,-74.466]],{
-    pace:.856,offset:5.693,turn:.038,wait:11.812,visible:delivery,carryItem:orangeBox,jacket:0x3e5973,range:20
- });
+ margotDelivery(p);
  const spell=c=>putAway(c)&&drinks(c);
  const rainy={pace:1.077,turn:.083,wait:4.614,visible:spell};
  const parent=crossing(p,role('Naia','给孩子撑伞','红雨伞',true),walk(97.916),{
     ...rainy,offset:3.218,range:16,carryItem:(p,r)=>openUmbrella(p,r,1,0xb03a26),jacket:0xc77f28
  });
  crossing(p,role('Pim','在伞下踩水','红雨伞',true),walk(98.335),{
-    ...rainy,person:'child',offset:3.619,jacket:0x397579,range:17,
+    ...rainy,person:'child',offset:3.619,carryItem:(p,r)=>slicker(p,r,0x347384),jacket:0x397579,range:17,
     pose(t){
        const a=parent.pose(t),u=cos(a.yaw),v=sin(a.yaw);
        a.x+=.552*u-.076*v;a.z-=.552*v+.076*u;
@@ -193,20 +182,20 @@ function chessLamp(p,game){
  hood.post(0,2.762,0,.034,.361,brass,bronze,18);
  hood.post(0,2.657,0,.105,.122,0xe6d7a3,porcelain,12,.148);
  hood.bulb(0,2.696,0,.246,.081,.149,[17,23],0xffdb92,q.detail,.63);
- hood.light(0,2.574,0,6.35,3.251,0xffc674,[17,23],true);
+ hood.light(0,2.574,0,33.76,3.129,0xffcb87,[17,23],true);
  q.stop(x,z,.404,.399,'棋桌灯');
  s.finish(136);
 }
 function byTheClock(p){
  const game=frame(15.453,-587.484,-.348);
- chessLamp(p,game);
+ chessLamp(p,game);streetContacts(p,game);
  const at=(u,v,a)=>frame(...game.at(u,v),game.a+a);
  const role=(name,act)=>({name,act,group:'一局没下完的棋',area:'clock'});
  const play=c=>!putAway(c)&&c.m>=547&&c.m<1201;
  // A torn page on a board. She is writing down the moves; the child
  // watches the piece in Marcel's hand every time he lifts it.
  pauseAt(p,role('Celia','记棋谱'),at(-.423,-1.412,.352),{
-    lit:.227,jacket:0x74454a,person:'reader',offset:1.32,visible:play,
+    lit:.347,jacket:0x74454a,person:'reader',offset:1.32,visible:play,
     look:t=>-.413+.224*sin(t*.754),
     carryItem:(p,root)=>{
        const page=carry(p,root,'Twelve moves',b=>{
@@ -231,7 +220,7 @@ function byTheClock(p){
     }
  });
  pauseAt(p,role('Louis','看马走日字'),at(.356,-1.131,-.301),{
-    lit:.234,jacket:0x327185,person:'child',offset:4.272,visible:play,look:t=>.392*sin(t*1.135),
+    lit:.326,jacket:0x327185,person:'child',offset:4.272,visible:play,look:t=>.392*sin(t*1.135),
     carryItem:(p,root)=>{
        const head=root.getObjectByName('Fina_Head');
        return t=>{head.rotation.x=.257+.122*sin(1.227*t)}
@@ -240,8 +229,8 @@ function byTheClock(p){
  const bench=p.terraces.find(t=>Math.abs(t.F.z+582.766)<.065);
  if(!bench)throw Error('no seat by the clock');
  for(let i of [0,1]){
-    const c=session(p,visitor(p,i?8:5),bench.places[i],{
-       y:road+.02,cut:49,offset:3.45+3.13*i,life:{name:i?'Camille':'Aron',act:'等钟声',rest:true,cover:true,area:'clock',group:'钟声'},
+    const c=session(p,visitor(p,i?8:5,i?'speaking':'thinking'),bench.places[i],{
+       y:road+.043,cut:49,offset:3.45+3.13*i,life:{name:i?'Camille':'Aron',act:'等钟声',rest:true,cover:true,area:'clock',group:'钟声'},
        present:c=>!bench.closed&&(!i||!p.taken||p.taken!==bench.seat)&&
           (c.m>1004&&c.m<1253||c.m>=533&&c.m<1005&&(!i||putAway(c))||!i&&c.m>=1253&&c.m<1387)
     });
@@ -249,5 +238,5 @@ function byTheClock(p){
  }
 }
 export function oldBank(p){
- veranda(p);company(p);promenade(p);byTheClock(p)
+ veranda(p);company(p);supper(p);promenade(p);byTheClock(p)
 }

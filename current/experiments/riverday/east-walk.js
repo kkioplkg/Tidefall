@@ -6,9 +6,10 @@ import {building,part,passer,neighbour,brass,ink,oak,paper} from './streetkit.js
 import {blade,doorway} from './frontage.js';
 import {bench,trough,bicycle,fitting,treeGrate,streetLamp} from './belongings.js';
 import {origin,stonePost,throughDoor,copperHall} from './civic-base.js';
-import {bayWidth as W,face,eastBays,endShops,lining} from './east-plan.js';
+import {bayWidth as W,face,eastBays,endShops,lining,eastHours} from './east-plan.js';
 import {eastReturn} from './east-return.js';
 import {tenancy} from './east-life.js';
+import {waitAlong} from './east-visitors.js';
 const {PI,sin,cos,hypot,atan2}=Math;
 const stone=0xc5b195,teak=0x845b3a,verde=0x304945,coal=0x323234,day=[0,24];
 function beam(q,w,post=true,doorLight=false,link=false){
@@ -35,7 +36,7 @@ function beam(q,w,post=true,doorLight=false,link=false){
     for(const s of [-1,1])a.line([0,3.82,0],[1.116*s,4.987,0],.082,brass,bronze,5,.098)
  }
  // Spaced, shielded sources keep the way home open when shops go dark.
- const ends=doorLight?[0,24]:[5.75,22];
+ const ends=doorLight?day:eastHours;
  B(0,5.203,2.833,.413,.107,1.863,coal,49);
  bulb(0,5.141,2.833,.284,.026,1.732,ends,0xffdfab,q.detail,doorLight?.614:.418);
  light(0,5.061,2.786,doorLight?4.618:2.474,5.793,0xffd792,ends,true)
@@ -144,12 +145,16 @@ function faceWalk(p){
        // The 2.05 m lane next to the columns stays clear of displays.
        if(i===1||i===7||i===13)fitting(q.sub(-W*.5,4.136),'papers',i===13?'MAIL':'PRESS');
        if(i===4||i===8||i===12)trough(q.sub(.533,4.732),1.364,plan.paint);
-       if(i===0||i===6||i===10||i===15)bench(q.sub(.161,4.597,PI),{sit:i===10?'在诊所外等人':'坐在东廊看街景',c:teak});
+       if(i===0||i===6||i===10||i===15){
+          const a=q.sub(.161,4.597,PI);
+          bench(a,{sit:i===10?'在诊所外等人':'坐在东廊看街景',c:teak,occupied:waitAlong(a,i)})
+       }
        if(i===6||i===13)bicycle(q.sub(.673,.748),plan.paint)
     }
     const centre=span===0?-24.866:24.866;
-    for(let j=0;j<3;j++)passer(axis,centre-22+j*5.647,centre+19.523-j*4.336,2.168+j*.673,
-       ['reader','neighbour','elder'][j],span*29+j*19.66,1.08+j*.073,j===2?[8,18.5]:[6.5,22.5],true);
+    // Leave the lane alongside the benches free of passing shoulders.
+    passer(axis,centre-22,centre+19.523,2.283,'reader',span*29+15.472,1.08,span?[8,18.5]:eastHours,true);
+    passer(axis,centre-16.48,centre+15.151,3.041,'neighbour',span*29+13.81,1.155,[8,18.5],true);
     set.finish(221)
  }
 }
@@ -201,7 +206,7 @@ function corner(p,south){
  for(let t of [3.517,4.32])sign.trim(0,t,.07,4.144,.052,.08,brass,bronze);
  sign.type(0,3.806,.092,south?'EAST  WALK':'NORTH  WALK',.242,3.23,{lit:true,hours:day});
  sign.light(0,3.337,.117,1.794,4.117,0xffcf88,day,true);
- neighbour(q,1.966,1.472,2.556,'reader',{hours:[7,21],shelter:true});
+ neighbour(q,1.966,1.472,2.556,'reader',{hours:eastHours,shelter:true});
  set.finish(228)
 }
 function mailPassage(p){
@@ -233,7 +238,7 @@ function mailPassage(p){
  const back=sign.sub(0,-.069,PI);
  back.type(0,3.722,.03,'148    /    SKY',.207,2.411,{lit:true,hours:day});
  for(let x of [-1.072,1.072])sign.line([x,4.121,0],[x,5.381,0],.023,brass);
- passer(a,.729,30.014,.557,'reader',.726,1.091,[6,23],true);
+ passer(a,.729,30.014,.557,'reader',.726,1.091,eastHours,true);
  set.finish(214)
 }
 // Offset benches and small hornbeams make the service pavement legible.
@@ -260,8 +265,8 @@ export function eastGarden(p){
        m.light(0,.894,.033,1.63,3.587,0xffba7a)
     }
  }
- passer(q,-39.767,30.54,6.944,'reader',26.653,1.127,[7,22]);
- passer(q,-30.223,38.167,7.576,'neighbour',74.081,.934,[8,20]);
+ passer(q,-39.767,30.54,6.288,'reader',26.653,1.127,eastHours);
+ passer(q,-30.223,38.167,7.092,'neighbour',74.081,.934,[8,20]);
  set.finish(219)
 }
 export function eastWalk(p){

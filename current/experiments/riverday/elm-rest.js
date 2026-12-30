@@ -85,7 +85,7 @@ export function resting(p){
  const present=t=>t.m>645&&t.m<1188&&t.rain<.041;
  for(let s of [-1,1]){
     const b=q.sub(s*.497,.014,-s*.186);
-    session(p,visitor(p,s<0?5:6),b.F,{y:q.Y+.008,
+    session(p,visitor(p,s<0?5:6,s<0?'speaking':'listening'),b.F,{y:q.Y+.008,
        light:.17,present,offset:s<0?4.213:9.11,cut:45})
  }
  q.trim(0,.741,.631,1.717,.045,.318,tea,wood);

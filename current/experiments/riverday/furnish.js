@@ -1,7 +1,7 @@
 import {wood,cloth,bronze,slate,porcelain} from './mesh.js';
 import {ink,paper,brass,oak,size,within} from './streetkit.js';
 import {desk,lamp,pot,books} from './belongings.js';
-import {makeGuest} from '../../migration/People/CafeGuest.mjs';
+import {visitor} from './visiting.js';
 import {session,seat,umbrella} from './parade.js';
 const {PI,sin,cos}=Math;
 export function sofa(q,w=2.137,c=0x596f68,solid=true){
@@ -59,7 +59,7 @@ export function cafeTable(q,{parasole=false,guest=false,sit=true,party=null,c=0x
     seat(detail,tiny,a.F,c);
     if(party)party(a,s);
     else if(s===-1&&guest){
-       session(p,makeGuest,a.F,{cut:39,y:a.Y,light:.155,offset:2.411*n,
+       session(p,visitor(p,Math.abs(Math.round(a.F.x*3.126+a.F.z*1.342))+n*3),a.F,{cut:39,y:a.Y,light:.155,offset:2.411*n,
           present:clock=>within(clock.m,hours)&&(parasole||clock.rain<.119)})
     }else{
        desk(a.sub(-.103,.569,.223,.757),'cup',0xf8e7ca);

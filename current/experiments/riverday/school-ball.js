@@ -51,9 +51,9 @@ export function shot(t){
  const elapsed=netTime-t;
  return [rad,-rim-.064*elapsed-.579*(1-Math.exp(-6.33*elapsed))]
 }
-function pickup(q){
- const {p}=q,G=new Draw('School Street · an old ball');
- ellipsoid(G,0,0,0,rad,rad,orange,cloth,18,11);
+export function schoolBall(p,c=orange,role='school-ball'){
+ const G=new Draw('School Street · an old ball');
+ ellipsoid(G,0,0,0,rad,rad,c,cloth,18,11);
  for(let u of [0,1,2]){
     const pt=i=>{
        const a=i*PI/18,s=rad*sin(a),c=rad*cos(a);
@@ -61,7 +61,10 @@ function pickup(q){
     };
     for(let j=0;j<36;j++)G.pin(pt(j),pt(j+1),.0028,ink,cloth,4)
  }
- const mesh=p.add(G,{role:'school-ball',layer:false});
+ return p.add(G,{role,layer:false})
+}
+function pickup(q){
+ const {p}=q,mesh=schoolBall(p);
  let start=null,now=0,finished=false;
  const base=q.sub(0,0,0,.064);
  const item=base.story(.218,-mark+.298,()=>finished?'把球捡回罚球线':'试着投一个篮',(_,say)=>{

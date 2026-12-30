@@ -146,11 +146,14 @@ function table(p,g,d0,F,n,shade,guest=false,wide=1){
     cafe.places.push(e);
     seat(fold?d:g,d,e,color);
     if(fold)seat(stacked,stacked,field(F,0,side*.293,side===1?PI:0),color,.222,true);
-    if(side===-1&&guest)continue;
-    const q=e.at(-.205,.59);
-    d.stick(q[0],Y+.795,q[1],.009,.091,0xeedeee,porcelain,14);
-    d.stick(q[0],Y+.806,q[1],.073,.039,0xfff4d7,porcelain,13,.05);
-    d.stick(q[0],Y+.879,q[1],.002,.042,0x502820,4,12);
+    // Where paired guests sit, animated cups already come with their hands.
+    const served=guest||[-67.138,-83.241,-88.419,-98.917,-109.433,-46.877].includes(F.z)||Math.abs(F.z+582.766)<.07;
+    if(!served){
+       const q=e.at(-.205,.59);
+       d.stick(q[0],Y+.795,q[1],.009,.091,0xeedeee,porcelain,14);
+       d.stick(q[0],Y+.806,q[1],.073,.039,0xfff4d7,porcelain,13,.05);
+       d.stick(q[0],Y+.879,q[1],.002,.042,0x502820,4,12);
+    }
     if(side>0&&n%3!==1){
        cafe.seat={id:'rue.'+x+'.'+z,label:'在露台坐一会儿',x:e.x,z:e.z,y:Y+1.263,a:e.a+PI,b:-.176,fov:71,
           available:()=>!cafe.closed&&!cafe.guest?.visible};
@@ -343,7 +346,7 @@ function chat(p,x,z,bearing,direction){
  const {x:u,z:v}=frame(x,z,bearing);
  const G=frame(u,v,bearing);
  const a=direction==='chess';
- const {root}=session(p,a?makeChessClub:makeWaiting,G,{y:Y+.049,cut:a?56:69,light:a?.268:.205});
+ const {root}=session(p,a?makeChessClub:makeWaiting,G,{y:Y+.049,cut:a?56:69,light:a?.453:.205});
  // The bench and the table stay. The pieces go back in the box.
  const actors=(a?['Marcel','Maud','Ivory_Ebony','Midnight_Ebony']:['Tessa','Pippin']).map(n=>root.getObjectByName(n));
  let here=false;

@@ -96,6 +96,12 @@
 
 ![镜湖边的画架](WO-13b/lake-drawing-fair.jpg)
 
+## 橙子、钟摆和放学铃
+
+[三个钟点的实机记录](WO-13c/notes.md) · [后厨收货](WO-13c/margot-pass-fair.jpg) · [修表铺](WO-13c/clock-wren-blue.jpg) · [早场](WO-13c/court-hoops-490.jpg) · [金塔南窗](WO-13c/south-window-fair.jpg)
+
+![旧埠的晚饭](WO-13c/margot-supper-blue.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

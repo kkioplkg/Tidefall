@@ -5,7 +5,7 @@ import {ellipsoid} from '../highline/detail.js';
 import {building,part,brass,ink,paper,oak,neighbour} from './streetkit.js';
 import {bench,desk,pot,books,lamp} from './belongings.js';
 import {session} from './parade.js';
-import {makeGuest} from '../../migration/People/CafeGuest.mjs';
+import {visitor} from './visiting.js';
 import {eastWalk} from './east-walk.js';
 import {origin,copperHall,podiumBase,southDoors,colonnade,roomShell} from './civic-base.js';
 const {PI,sin,cos,sqrt,abs,atan2}=Math;
@@ -281,7 +281,7 @@ function waiting(q){
  const a=q.sub(-4.441,77.698,-.396);
  bench(a,{length:1.753,sit:'在大厅里等一会儿',c:teak,occupied:true});
  q.p.sitting.at(-1).zone='meridian';
- session(q.p,makeGuest,a.sub(-.434,.019).F,{y:q.Y-.027,cut:49,offset:3.146,light:.189,present:t=>t.m>=388&&t.m<1338});
+ session(q.p,visitor(q.p,6),a.sub(-.434,.019).F,{y:q.Y-.027,cut:49,offset:3.146,light:.189,present:t=>t.m>=388&&t.m<1338});
  const b=q.sub(-8.611,80.393,PI/2-.194);
  bench(b,{length:1.737,sit:'坐在室内树下',c:oak});
  q.p.sitting.at(-1).zone='meridian';

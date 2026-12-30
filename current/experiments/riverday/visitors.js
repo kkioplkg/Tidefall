@@ -11,7 +11,7 @@ import {ease,clamp} from './weather.js';
 const {PI,cos,sin,hypot,max,min,abs,round,floor}=Math;
 import {farBody} from './people-lod.js';
 const disc=new T.PlaneGeometry(.862,.984);
-export function contact(p){
+export function contactMaterial(p){
  if(!p.feet){
     const W=48,tex=new Uint8Array(W*W*4);
     for(let i=0;i<W*W;i++){
@@ -21,7 +21,10 @@ export function contact(p){
     const map=new T.DataTexture(tex,W,W);map.needsUpdate=true;map.magFilter=map.minFilter=T.LinearFilter;
     p.feet=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})
  }
- let o=new T.Mesh(disc,p.feet);o.rotation.x=-PI*.5;o.renderOrder=5;
+ return p.feet
+}
+export function contact(p){
+ let o=new T.Mesh(disc,contactMaterial(p));o.rotation.x=-PI*.5;o.renderOrder=5;
  p.scene.add(o);return o
 }
 // Short pauses at both ends. The integrated speed is also the exact

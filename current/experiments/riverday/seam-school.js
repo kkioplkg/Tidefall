@@ -11,17 +11,18 @@ import {parked} from './town-bike.js';
 import {apple,fence} from './seam-gardens.js';
 import {linen} from './tender.js';
 import {basketball} from './school-ball.js';
+import {studios,schoolWalls,classroom} from './school-rooms.js';
 import {session} from './parade.js';
 import {visitor} from './visiting.js';
 const {PI,cos,sin,floor}=Math;
 const claret=0x974a39,stone=0xdec8a6,pine=0x3c5449;
 const streetLine=chord([-231.56,-1747.85],close);
-function shell(q,w,d,h,label){
+function shell(q,w,d,h,label,solid=true){
  const {p,F,Y}=q;
  p.blocks.push({x:F.x,z:F.z,a:F.a,w,d,label,floor:Y,height:Y+h});
  // The existing map and flight probes see the same footprint.
  p.parcels.push({x:F.x,z:F.z,a:F.a,w,d,height:Y+h,modern:false});
- q.box(0,h*.5,0,w-.82,h,d-.82,0x7e6653,wood)
+ if(solid)q.box(0,h*.5,0,w-.82,h,d-.82,0x7e6653,wood)
 }
 function shade(q,len,depth=1.476,c=pine){
  q.box(0,2.623,depth*.454,len,.123,depth,c,wood);
@@ -124,8 +125,8 @@ function terrace(q,num,tint){
  if(num%2)pot(front,-.636,.029,3.313,.241,claret)
 }
 function school(q){
- shell(q,43.6,14.3,7.468,'河湾学校');
- q.box(0,3.721,0,43.61,7.476,14.31,0xb26444,brick);
+ shell(q,43.6,14.3,7.468,'河湾学校',false);
+ schoolWalls(q);
  q.box(0,7.441,0,44.56,.37,15.78,0xe3cba9,4);
  q.box(0,7.754,0,42.96,.36,13.88,0x565649,4);
  for(let s of [-1,1]){
@@ -140,12 +141,20 @@ function school(q){
           }
           shade(b,4.916,2.251);
           b.trim(0,3.176,.047,5.196,.956,.189,pine);
-          b.type(0,2.921,.177,'ELM SCHOOL',.432,4.68,{color:paper,metal:true});
+          b.trim(0,2.864,2.118,4.931,.581,.134,pine,wood);
+          for(let y of [2.602,3.124])b.trim(0,y,2.198,4.944,.031,.06,brass,bronze);
+          b.type(0,2.672,2.199,'ELM SCHOOL',.379,4.266,{color:paper,metal:true});
           continue
        }
-       b.box(0,1.787,.027,3.47,2.579,.232,stone,4);
-       b.box(0,1.787,.143,3.193,2.326,.077,0x456062,1);
-       if(j< -2||j===3)b.bulb(0,1.703,.184,3.129,2.054,.04,[6.8,18.197],0xffd9a1,q.shell,.162);
+       if(s>0&&!f&&studios.includes(j))classroom(b,j);
+       else{
+          b.box(0,1.787,.027,3.47,2.579,.232,stone,4);
+          b.box(0,1.787,.143,3.193,2.326,.077,0x456062,1);
+          if(j< -2||j===3)b.bulb(0,1.703,.184,3.129,2.054,.04,[6.8,18.197],0xffd9a1,q.shell,.162);
+          const down=.213+.306*(1+sin(43*j+3*s+f));
+          b.trim(0,2.922-down/2,.212,3.199,down,.036,(j+f)%3===0?0xbfa78b:0xcdc0a0,wood);
+          b.trim(0,2.91-down,.242,3.222,.027,.049,pine,wood)
+       }
        for(let i=-2;i<=2;i++)b.trim(i*.808,1.713,.212,.064,2.352,.171,pine,wood);
        b.trim(0,2.187,.195,3.426,.067,.162,pine,wood);
        b.trim(0,3.133,.331,3.764,.123,.938,linen,wood);
@@ -171,9 +180,13 @@ function schoolyard(q){
  for(let s of [-1,1]){
     const f=q.sub(0,16.4*s);
     f.stop(0,0,17.511,.139,'球场围网');
-    for(let i=-4;i<=4;i++)f.post(2.187*i,0,0,3.428,.048,pine,49);
-    for(let j=0;j<18;j++)f.trim(0,.256+.175*j,0,17.489,.012,.012,pine,49);
-    for(let j=-46;j<=46;j++)f.trim(j*.19,1.753,0,.014,3.168,.011,pine,49);
+    for(let i=-4;i<=4;i++)f.post(2.187*i,0,0,3.428,.058,pine,49);
+    // The old 12 mm wires dropped below one pixel at the foul line.
+    // Tension the two backstops only, keeping both side paths open.
+    for(let h of [.178,1.725,3.352])f.trim(0,h,0,17.518,.058,.07,pine,49);
+    for(let j=0;j<15;j++)f.trim(0,.301+.209*j,0,17.496,.032,.027,pine,49);
+    for(let j=-39;j<=39;j++)f.trim(.221*j,1.754,-.019*s,.029,3.171,.032,pine,49);
+    for(let end of [-1,1])f.line([end*8.748,.184,0],[end*6.561,3.354,0],.035,pine,49)
     for(let i of [-1,1])streetLamp(f.sub(i*9.72,0),4.132)
  }
  for(let i=-1;i<=1;i++){
@@ -197,7 +210,7 @@ function schoolyard(q){
     g.rail(Array.from({length:i+3},(_,j)=>hop.F.at(x+.123*sin(2*PI*j/(i+3)),z+.114*cos(2*PI*j/(i+3)))),hop.Y+.049,.007,.02,0xf5dda7,4)
  }
  function lineTone(i){return [0xefe2b0,0x82462f,0x486966][i%3]}
- neighbour(hop,-1.236,-.214,1.359,'child',{hours:[15.36,17.97],range:18,offset:3.118});
+ neighbour(hop,-1.236,-.214,1.359,'child',{hours:[16.5,17.97],range:18,offset:3.118});
  neighbour(hop,1.621,.786,-1.92,'neighbour',{hours:[15.36,17.97],range:21,offset:1.265});
  parked(hop.sub(-2.839,6.957,1.492),0x438776)
 }

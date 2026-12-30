@@ -248,8 +248,9 @@ export function meridian(p){
  // The glazed gallery is set between the two plates, inside this profile.
  floorplate(g,deck,M.lounge-1.727,1.727,1,1);
  floorplate(g,rooftop,M.roof-1.699,1.699,1,1);
- // The lantern sits below the glass, outside the floor. No loss of view.
- edgeLoop(g,expand(deck,1.05),M.lounge-1.61,2.57,.81,linear(0xffcf87,1.45),glow);
+ // Keep the lantern flush with the turned edge of the floor plate.
+ // A projecting fascia cuts across the two bridges seen from the glass.
+ edgeLoop(g,expand(deck,1.012),M.lounge-1.982,2.57,.29,linear(0xffcf87,1.45),glow);
  crown(g,d);crest(g,d);
  p.add(g,{role:'gold'});
  p.add(d,{role:'gold-openings',cut:513});

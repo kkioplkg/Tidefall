@@ -1,4 +1,5 @@
 import {Draw,linear,rng,frame,ring,oct,expand,chord,sides,edgeLoop,solid,slate,glass,bronze,wood,brick,lime,glow,grass,shop,loft,plant,titan,street,rect,pave} from './mesh.js';
+import {windowClock} from './clock-window.js';
 import {word} from '../highline/garden/sign.js';
 import {irisMark,arc,disk} from '../highline/garden/mould.js';
 import {arcBoard,lathe,ellipsoid,band,oval} from '../highline/detail.js';
@@ -130,7 +131,7 @@ function bell(p,g,d){
  const F=places.chimes;
  const X=F.x,Z=F.z;
  const base=oct(X,Z,19.561,19.561,2.139,F.a);
- solid(g,base,y,y+39.981,0xae8e6d,47);
+ windowClock(p,F,base,g);
  place(p,F,-9.884,9.884,-9.884,9.884,'Town clock',y+75.35);
  for(let j=0;j<4;j++){
     const T=sub(F,0,0,j*Math.PI/2);

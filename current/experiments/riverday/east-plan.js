@@ -8,15 +8,18 @@ export const lining=3.59;
 // sign, use, opening hours, enamel, entry. Closed display doors retain a
 // real threshold. Open rooms have space for a visitor on the near side of
 // a counter or noticeboard, including when the shop staff have gone home.
+// The public notices, clinic, mail and wayfinding keep their night light.
+// Independent cafes and the newsstand run beyond the ordinary workday.
+export const eastHours=[7,20];
 const plan=[
  ['MORNING','bread',[6,15],0x913e2e],
- ['Opal','coffee',[6,23],0x285651,true],
- ['BREAKFAST CLUB','booth',[6,23],0x285651],
- ['VALE','florist',[8,20],0x3f594f,true],
+ ['Opal','coffee',[7,23],0x285651,true],
+ ['BREAKFAST CLUB','booth',[7,23],0x285651],
+ ['VALE','florist',[8,19],0x3f594f,true],
  ['STEMS','herbs',[8,19],0x596445],
  ['COBALT','repair',[9,19.5],0x314a67,true],
  ['FOLD','fabric',[10,19],0x803e46],
- ['TIDE','press',[5,22],0x28435c,true],
+ ['TIDE','press',[7,22],0x28435c,true],
  ['LANTERN','books',[10,23],0x804830],
  ['TIDAL COUNCIL','notices',[0,24],0x334f50,true],
  ['LINN','clinic',[0,24],0x34605e],
@@ -24,7 +27,7 @@ const plan=[
  ['FONT','arts',[9,18],0x855143],
  ['AEROMAIL','mail',[0,24],0x2c4666,true],
  ['OVERTONE','music',[11,19],0x52435f],
- ['NORTH   01','north',[6,22],0x284d4c,true]
+ ['NORTH   01','north',[7,22],0x284d4c,true]
 ];
 export const eastBays=plan.map(([name,use,hours,paint,open=false],i)=>
  ({name,use,hours,paint,open,i,s:northing(i)}));

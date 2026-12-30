@@ -16,7 +16,7 @@ export function collector(door){
  const spot=p.sitting.find(s=>Math.hypot(s.x-a.F.x,s.z-a.F.z)<.143);
  const present=c=>(c.m>=409&&c.m<619||c.m>=999&&c.m<=1236)&&c.rain<.067;
  if(spot)spot.available=()=>!watcher.root.visible;
- const watcher=session(p,visitor(p,7),a.F,{y:a.Y,offset:3.173,present,cut:42,light:.164});
+ const watcher=session(p,visitor(p,7,'thinking'),a.F,{y:a.Y,offset:3.173,present,cut:42,light:.164});
  const box=door.sub(-2.048,1.213,-.287,.055);
  box.stop(0,0,.668,.46,'木匣');
  box.trim(0,.186,0,.648,.373,.458,oak,wood);

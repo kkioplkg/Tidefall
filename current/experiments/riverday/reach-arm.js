@@ -6,7 +6,9 @@ const {abs,sqrt,max}=Math;
 const V=T.Vector3,Q=T.Quaternion;
 export function reachArm(root,base,side,person){
  const id=person+'_'+(side<0?'R_':'L_');
- const joint=name=>root.getObjectByName(id+name);
+ const cafe=person==='CafeGuest';
+ const suffix=side<0?'_R':'_L';
+ const joint=name=>root.getObjectByName(cafe?({Shoulder:'UpperArm',Elbow:'Forearm',Wrist:'Hand'})[name]+suffix:id+name);
  const upper=joint('Shoulder'),elbow=joint('Elbow'),wrist=joint('Wrist');
  const A=new V(),B=new V(),C=new V(),goal=new V(),pole=new V(),fwd=new V(),arm=new V(),hand=new V();
  const a=new Q(),b=new Q(),prev=new Q(),next=new Q(),r=new Q();
@@ -37,6 +39,7 @@ export function reachArm(root,base,side,person){
     wrist.parent.getWorldQuaternion(next).invert();
     wrist.quaternion.copy(next).multiply(r);
     wrist.rotateX(pitch);
+    if(cafe)wrist.rotateY(-side*1.31);
     wrist.updateWorldMatrix(false,true)
  }
 }

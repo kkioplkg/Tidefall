@@ -1,43 +1,25 @@
 // The guest rig caches its geometry. Own the colours of a particular
-// coat, keep skinning, morph data, eyes, fingers and the teacup shared.
-import * as T from 'three';
+// profile, keep the original bones, eyes, fingers and the teacup.
+import {reachArm} from './reach-arm.js';
+import {dressGuest,portrait} from './guest-clothes.js';
 import {Draw,linear,cloth,bronze} from './mesh.js';
 import {ellipsoid} from '../highline/detail.js';
 import {makeGuest} from '../../migration/People/CafeGuest.mjs';
 const {PI,sin,cos}=Math;
 
 const looks=[
- [0x3b6761,0x37251f,1.04,1.0,'bun'],
- [0xaa653d,0x633b24,.95,.96,'parting'],
- [0x364361,0x24252b,1.19,1.06,'cap'],
- [0xa37635,0x977962,1.03,1.04,'glasses'],
- [0x62465c,0x25181a,.94,.95,'waves'],
- [0x75372e,0xaaa697,1.015,.978,'reader'],
- [0x347179,0x814127,.947,.985,'swept'],
- [0x6b7843,0xccc1a5,1.083,1.016,'reader'],
- [0xa44532,0x3f2e1e,.937,.973,'waves'],
- [0x4d5d71,0x9d9a8b,1.089,1.031,'cap']
+ [0x37251f,1.04,1.0,'bun'],
+ [0x633b24,.95,.96,'parting'],
+ [0x24252b,1.19,1.06,'cap'],
+ [0x977962,1.03,1.04,'glasses'],
+ [0x25181a,.94,.95,'waves'],
+ [0xaaa697,1.015,.978,'reader'],
+ [0x814127,.947,.985,'swept'],
+ [0xccc1a5,1.083,1.016,'reader'],
+ [0x3f2e1e,.937,.973,'waves'],
+ [0x9d9a8b,1.089,1.031,'cap']
 ];
 
-function tailored(node,coat,hair){
- const src=node.geometry;
- // Only colour varies. Object3D.clone() would still link that buffer.
- const g=node.geometry=new T.BufferGeometry();
- g.setIndex(src.index);
- for(let [key,data] of Object.entries(src.attributes))g.setAttribute(key,key==='color'?data.clone():data);
- g.morphAttributes=src.morphAttributes;g.morphTargetsRelative=src.morphTargetsRelative;
- g.groups=src.groups;
- const attr=g.attributes.color,pt=g.attributes.position;
- for(let j=0;j<attr.count;j++){
-    const r=attr.getX(j),green=attr.getY(j),b=attr.getZ(j);
-    if(pt.getY(j)>1.608&&r<.055){
-       const t=.293+42.2*green;
-       attr.setXYZ(j,hair[0]*t,hair[1]*t,hair[2]*t)
-    }else if(r>.023&&r>green*3.4&&green>b*1.19){
-       const l=r/.334;attr.setXYZ(j,coat[0]*l,coat[1]*l,coat[2]*l)
-    }
- }
-}
 function spectacles(g,c){
  const u=.0244;
  for(let s of [-1,1]){
@@ -81,17 +63,45 @@ function hairdo(g,key,h){
  }
  if(key==='reader'||key==='glasses')spectacles(g,key==='reader'?0x59342b:0xbb9957)
 }
-export function visitor(p,n){
+// The right arm and cup keep the original pickup path. Use the free
+// hand to punctuate a sentence. A listener can rest it in their lap.
+function conversation(actor,profile,talk){
+ const root=actor.root,left=reachArm(root,root,1,'CafeGuest');
+ const head=root.getObjectByName('Head'),cup=root.getObjectByName('Nilo_Cup');
+ const tick=actor.tick,relax=[1,-1,-.32];
+ const speaker=talk==='speaking',reflect=talk==='thinking';
+ actor.tick=t=>{
+    tick(t);
+    const beat=t*(.739+.0167*profile)+profile*1.485;
+    const lift=speaker?.24+.76*(.5+.5*sin(beat))**2:reflect?.24+.76*(.5+.5*sin(beat*.61))**2:.017+.039*cos(beat);
+    if(cup.position.y<.768){
+       head.rotateY(.122*sin(.498*beat));
+       head.rotateZ(speaker?.043:-.074+.031*cos(beat));
+       head.rotateX(.052*cos(2.51*beat))
+    }
+    root.updateWorldMatrix(true,true);
+    if(speaker){
+       left(.286-.139*lift+.033*cos(beat*2),.854+.187*lift,.429-.023*lift,-1.41+.904*lift,relax)
+    }else if(reflect){
+       left(.182-.099*lift,.877+.285*lift,.381-.144*lift,-1.445+1.159*lift,relax)
+    }else{
+       left(.157+.027*sin(.613*beat),.655+lift,.253,-1.53,relax)
+    }
+ };
+ return actor
+}
+export function visitor(p,n,talk=''){
  return T=>{
-    const a=makeGuest(T),[c,h,w,y,key]=looks[n%looks.length];
+    const a=makeGuest(T),[h,w,y,key]=looks[n%looks.length];
     const root=a.root,head=root.getObjectByName('Head');
     root.userData.appearance=n%looks.length;
-    tailored(root.getObjectByName('Nilo_Coat'),linear(c),linear(h));
+    dressGuest(root.getObjectByName('Nilo_Coat'),root.userData.appearance,linear(h));
+    portrait(root.getObjectByName('Nilo_Portrait'),root.userData.appearance);
     root.scale.set(w,1,1);
     head.scale.set(1/y,y,1);
     const d=new Draw('Hair and glasses');
     hairdo(d,key,h);
     p.add(d,{parent:head,layer:false,role:'visitor',cast:false});
-    return a
+    return talk?conversation(a,root.userData.appearance,talk):a
  }
 }

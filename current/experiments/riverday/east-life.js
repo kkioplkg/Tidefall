@@ -4,6 +4,8 @@ import {Draw,wood,bronze,cloth,porcelain} from './mesh.js';
 import {ellipsoid} from '../highline/detail.js';
 import {paper,ink,oak,brass,neighbour,within} from './streetkit.js';
 import {books,pot,desk,lamp,fitting,bench} from './belongings.js';
+import {vale,opal,appointment,lantern} from './east-visitors.js';
+import {airmail,notices} from './east-mail.js';
 import {sofa,counter,chair,table,cafeTable} from './furnish.js';
 const {cos,sin,PI}=Math;
 const amber=0xc38e46,cream=0xe6cea6,cherry=0x944238,jade=0x345d54,blue=0x345472;
@@ -81,7 +83,7 @@ function coffee(q,bay){
  pot(q,2.138,.832,-.345,.17,0x966143);
  q.stop(1.247,-.392,2.481,.477,'咖啡窗台');
  pendants(q,bay);
- cafeTable(q.sub(1.094,1.162,PI*.5),{n:3,c:jade,hours:bay.hours});
+ cafeTable(q.sub(1.094,1.162,PI*.5),{n:3,c:jade,hours:bay.hours,party:opal});
  neighbour(q,-.617,-2.902,.236,'reader',{fill:2.961,shelter:true,hours:bay.hours});
  const signal=q.story(-1.031,-1.202,'看看 Opal 磨豆机旁的字条',(k,say)=>{
     k.opal=true;
@@ -108,16 +110,13 @@ function flowers(q,bay,herbs){
  }
  if(!herbs){
     q.stop(.854,-1.036,3.395,1.874,'花店展架');
-    for(let i=0;i<3;i++){
-       const x=.212+.733*i;
-       const a=q.sub(x,.657);
-       a.post(0,.033,0,.421,.186,[jade,amber,blue][i],49,10,.258);
-       pot(a,0,.324,0,.242,0x765946,true);
-       a.stop(0,0,.504,.504,'花筒')
-    }
+    const buckets=vale(q,bay);
     neighbour(q,-.941,-2.614,-.118,'neighbour',{shelter:true,hours:bay.hours,fill:2.169});
     q.story(-1.471,-1.322,'翻看今天的花卡',(k,say)=>{
        k.vale=true;
+       if(buckets.inside){
+          say('花筒已收回木架。最后一张卡片上写着“明天八点见，别忘了带上奶奶的蓝花瓶。”',6480);return
+       }
        say('“镜湖的白花不卖。暮色来时，在栈桥的背风面能闻到。” 下面是铅笔画的一艘小艇。',6480)
     },1.369).zone='eastshop'
  }
@@ -175,11 +174,15 @@ function pages(q,bay){
     },1.387).zone='eastshop'
  }else{
     books(q,0,.543,-2.513,4.032,5,47);
+    const stool=q.sub(-1.551,-1.376,.514);
+    chair(stool,jade);lantern(stool,bay);
+    lamp(q,-2.391,.014,-1.289,bay.hours,0x627653,1.649);
     lamp(q,1.95,1.861,-.962,bay.hours,0x687953,.486)
  }
  pendants(q,bay)
 }
 function council(q,bay){
+ notices(q);
  const {trim:B}=q;
  B(.297,1.754,-3.429,4.586,2.021,.197,oak,wood);
  B(.297,1.744,-3.317,4.422,1.872,.061,0x89583e,wood);
@@ -203,6 +206,7 @@ function waitingRoom(q,bay){
  const care=bay.use==='clinic';
  const {trim:B}=q;
  if(care){
+    appointment(q);
     B(.229,1.927,-2.626,.321,1.241,.051,paper,wood);
     B(.229,1.927,-2.617,1.237,.319,.055,paper,wood);
     for(let k=0;k<4;k++)chair(q.sub(-.674+k*.756,-1.321),jade);
@@ -238,10 +242,15 @@ function stamps(q,bay){
  B(.301,1.467,-3.417,4.483,2.134,.129,ink,49);
  for(let j=0;j<5;j++)for(let i=0;i<8;i++){
     const x=.317+(i-3.5)*.553,y=.659+.409*j;
+    if(i===4&&j===2)airmail(q,x,y+.056);
     B(x,y,-3.312,.531,.394,.108,(i+2*j)%5?0xad8250:0x957149,bronze);
     B(x,y+.056,-3.242,.346,.032,.031,ink,49);
-    q.bit(x-.099,y-.053,-3.236,.153,.063,.026,paper,wood)
+    q.bit(x-.099,y-.053,-3.236,.153,.063,.026,paper,wood);
+    q.type(x-.099,y-.068,-3.219,''+(101+i+8*j),.031,.118,{color:ink,g:q.tiny,depth:.003});
+    q.bit(x+.133,y-.046,-3.239,.057,.09,.035,brass,bronze);
+    q.bit(x+.133,y-.042,-3.218,.011,.041,.006,ink,49)
  }
+ for(let j=0;j<=5;j++)B(.301,.449+.409*j,-3.236,4.483,.026,.045,ink,49);
  counter(q.sub(1.174,-.687),2.296,.908,.741);
  for(let i=0;i<3;i++){
     const x=.618+.363*i;
@@ -343,9 +352,8 @@ export function tenancy(q,bay){
  case 'mail':stamps(q,bay);break;
  default:shopWindow(q,bay)
  }
- if(['clinic','books','music','bread'].includes(bay.use)){
-    const evening=bay.use==='clinic';
-    neighbour(q,evening?-1.631:-.498,evening?-1.541:1.06,evening?.043:2.991,'neighbour',
-       {hours:evening?[6,23.5]:bay.hours,offset:2.629,shelter:true,fill:2.194})
+ if(bay.use==='music'){
+    neighbour(q,-.498,1.06,2.991,'neighbour',
+       {hours:bay.hours,offset:2.629,shelter:true,fill:2.194})
  }
 }

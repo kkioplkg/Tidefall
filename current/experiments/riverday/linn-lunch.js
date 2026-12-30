@@ -99,7 +99,7 @@ function terrace(q){
           }
        }
        const id=i?Number(s===1)+1:0;
-       const {root}=session(p,visitor(p,[7,0,9][id]),f.F,{
+       const {root}=session(p,visitor(p,[7,0,9][id],['thinking','listening','speaking'][id]),f.F,{
           y:q.Y-.018,light:.17,cut:50,offset:2.537+id*3.276,
           life:role(['Yasmin','Jordi','Nora'][id],id===0?'看当天的报纸':'午休喝咖啡',i?'一人一半的梨挞':'',true,true),
           present:c=>(!chair||p.taken!==chair)&&c.m>421&&c.m<1327&&(id!==2||within(c.m,[11,14.75])||putAway(c)||within(c.m,[18.5,20.75]))
@@ -126,7 +126,8 @@ export function midday(q,office,florist,late){
     visible:chats,person:'neighbour',jacket:0x3c4e71,offset:5.098,carryItem:telephone
  });
  // The long side of the paths remains clear, even when the seats fill.
- const A=q.sub(19.624,5.486,PI-.249),B=q.sub(-10.914,5.62,PI);
+ // Rotate with the bend in the cycle path. Leave the painted edge clear.
+ const A=q.sub(19.624,5.19,PI+.602),B=q.sub(-10.914,5.62,PI);
  bench(A,{length:1.796,sit:false,c:0x875838});
  bench(B,{occupied:true,sit:'在花店对面的树荫下坐一会儿'});
  benchMate(p,role('Ada','午间读报'),B.sub(-.422,.045).F,{

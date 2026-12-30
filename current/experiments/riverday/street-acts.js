@@ -80,7 +80,52 @@ export function carry(p,parent,name,make){
  obj.name=name;
  return obj
 }
+// The shoulder cape rides on the ribs rather than the umbrella hand.
+// A small waxed collar folds down behind the neck; arms swing outside
+// the narrow side panels. Leave the back open for the school satchels.
+export function slicker(p,root,paint=0xc88732){
+ const ribs=root.getObjectByName(root.name+'_Ribs');
+ const neck=root.getObjectByName(root.name+'_Neck');
+ const shoulder=root.getObjectByName(root.name+'_L_Shoulder');
+ const pack=!!root.getObjectByName('Elm · schoolbag');
+ const u=neck.position.y,w=Math.abs(shoulder.position.x);
+ const elm=root.name==='Fina',base=elm?-.111:-.165;
+ const cape=carry(p,ribs,'Rain shell',q=>{
+    const tint=linear(paint,.761),hem=linear(paint,.493);
+    const panel=(t,x,z,h,angle=0)=>[w*x*sin(t),h,z*w*cos(t)+angle];
+    const ring=[
+       [.524,.572,u+.014],[.697,.646,u-.023],[1.349,.766,u-.087],
+       [1.431,.87,u-.139],[1.248,.896,u-.18],[.997,.91,u-.216],
+       [1.132,.917,u*.18],[1.172,.918,-.054],[1.251,.973,base+.017],[1.252,.973,base]
+    ];
+    const n=28,pt=(k,i)=>{
+       const a=i*PI*2/n,[x,z,y]=ring[k];
+       const v=panel(a,x,z*(pack&&cos(a)<0?.923:1),y);
+       if(k>4)v[1]+=.018*cos(5*a)*Math.max(0,(k-5)/4);
+       return v
+    };
+    for(let i=0;i<n;i++){
+       for(let j=0;j<ring.length-1;j++){
+          const l=j===0?hem:j===3?0xe2c999:j===4||j===8?tint:paint;
+          q.detail.polygon([pt(j,i),pt(j+1,i),pt(j+1,i+1),pt(j,i+1)],l,cloth)
+       }
+       if(!pack&&i>=8&&i<20){
+          const join=i=>panel(i*2*PI/n,1.137,1.087,u+.049*cos(i*2*PI/n)-.055);
+          const fold=i=>panel(i*2*PI/n,1.142,1.036,u+.114*cos(i*2*PI/n)-.147);
+          q.detail.polygon([pt(1,i),join(i),join(i+1),pt(1,i+1)],tint,cloth);
+          q.detail.polygon([join(i),fold(i),fold(i+1),join(i+1)],paint,cloth)
+       }
+    }
+    for(let i=1;i<9;i++)q.line(pt(i,0),pt(i+1,0),.007,tint,cloth,5);
+    for(let i of [3,5,6,7]){
+       const [x,y,z]=pt(i,0);
+       q.line([x,y,z],[x,y,z+.011],.009,0x906642,bronze,6)
+    }
+ });
+ return (t,c)=>{cape.visible=c.rain>.007||putAway(c)}
+}
 export function openUmbrella(p,root,side=1,colour=0xa44635){
+ const rain=slicker(p,root,({Olivier:0xd89637,Silas:0x375c6e,Edda:0x597566,Fina:0x37858a})[root.name]);
  const handle=carry(p,root,'A summer shower',a=>{
     a.post(0,-.115,0,.995,.011,0x513d30,bronze,6);
     a.post(0,-.117,0,.188,.024,0x7e5034,wood,8);
@@ -109,6 +154,7 @@ export function openUmbrella(p,root,side=1,colour=0xa44635){
  const grip=reachArm(root,root,side,root.name);
  const y0=root.name==='Edda'?1.176:1.302;
  return function(t,c,o){
+    rain(t,c);
     handle.visible=c.rain>.007||putAway(c);
     if(!handle.visible)return;
     const y=y0+.017*cos(t*3.54),x=side*.237,z=.289+.025*sin(t);
