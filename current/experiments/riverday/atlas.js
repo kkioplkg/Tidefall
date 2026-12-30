@@ -3,7 +3,8 @@ import {voyage} from './channelrun.js';
 import {lakeBoundary,trails,pavilion,landing} from './reserve.js';
 import {timber,shore,launch} from './slipway.js';
 import {marks,stopsById,coastStop} from './resident.js';
-import {navigator} from './directions.js';
+import {byTouch} from './flight-buttons.js';
+import {airVector,navigator} from './directions.js';
 import {dist} from './walk.js';
 import {route,link,gauge,meridian as M,home as H,iris as I,road,banks} from './layout.js';
 const {hypot,min,max,abs,cos,sin,round,atan2,PI}=Math;
@@ -84,7 +85,7 @@ export function atlas(g,r,travel,close,notice){
     const outside=!reachStudy&&(m===coastStop||r.p.level==='cape');
     $('pin').hidden=outside;
     const path=r.voyage||r.rowing||outside?null:guidePath.itinerary(r.p,m);
-    const walk=path?path.d<2.3&&!path.k?'就在这里':'步行约 '+round(path.d)+' m'+(path.k?'，乘梯 '+path.k+' 次':''):'直线 '+round(dist(r.p,m.pose.x,m.pose.z))+' m';
+    const walk=r.airborne?airVector(r.p,m).range:path?path.d<2.3&&!path.k?'就在这里':'步行约 '+round(path.d)+' m'+(path.k?'，乘梯 '+path.k+' 次':''):'直线 '+round(dist(r.p,m.pose.x,m.pose.z))+' m';
     focus=id;$('point').textContent=m.name;$('description').textContent=m.caption+'　·　'+walk;
     $('previewLine').setAttribute('points',points(path?.legs?.flat()||[]));
     container.querySelectorAll('[data-mark]').forEach(el=>{
@@ -114,7 +115,10 @@ export function atlas(g,r,travel,close,notice){
     $('towardSea').onclick=()=>trace('sea',true);
     $('towardHome').onclick=()=>trace('home',true)
  }
- $('pin').onclick=()=>{lead(focus);close();notice('方向提示已打开。按 N 可以收起。')};
+ $('pin').onclick=()=>{
+    lead(focus);close();
+    notice(byTouch()?'方向提示已打开。点 × 可以收起。':r.airborne?'空中显示方位和高差。按 M 可直接前往，按 N 收起。':'方向提示已打开。按 N 可以收起。')
+ };
  function toggle(){if(walk){cancel();return}if(reachStudy&&r.p.z< -1500){
     pin=pin?null:stopsById[r.p.z< -3670?'lyre':'cape'];return
  }if(r.p.level==='cape'){notice(bywater+'在市区以外。按 M 选择城内目的地，按 1 回旧港。');return}pin=pin?null:stopsById[(r.p.level==='glass'?'summit':r.p.z> -138?'iris':r.p.z> -914?'plaza':'glass')]}
@@ -144,7 +148,9 @@ export function atlas(g,r,travel,close,notice){
        notice('到达'+previous+'　·　下一处　'+pin.name,3190);
        return tick()
     }
-    guide.querySelector('i').style.transform='rotate('+q.bearing+'rad)';
+    const arrow=guide.querySelector('i'),face=q.arrow||'↑';
+    if(arrow.textContent!==face)arrow.textContent=face;
+    arrow.style.transform='rotate('+q.bearing+'rad)';
     guide.querySelector('span').textContent=q.txt
  }
  return {open,toggle,cancel,tick,guidePath,lead,trace,get route(){return walk?.toward},hide(){container.hidden=true},get pin(){return pin?.id}}

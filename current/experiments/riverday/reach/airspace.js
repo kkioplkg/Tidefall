@@ -1,11 +1,12 @@
 // The camera can skim low along streets or rise over them. Use the actual
 // storey profiles, avoiding sudden forced climbs near Meridian's setbacks.
 import {meridian as M} from '../layout.js';
+import {towerClearance} from './tower-clearance.js';
 import {rooftop} from '../meridian.js';
 const {sin,cos,min,max,abs,hypot,floor,ceil}=Math,cell=79;
 const bin=(a,b)=>a*8192+b;
 export function cityAir(g){
- const tiles=new Map();
+ const tiles=new Map(),meridian=towerClearance(g.list,g.elm?.terraces);
  function cover(x,z,dx,dz,roof,contains){
     if(!(roof>0))return;
     const record={roof,contains};
@@ -41,8 +42,9 @@ export function cityAir(g){
  for(const arr of tiles.values())arr.sort((a,b)=>b.roof-a.roof);
  function ceiling(x,z){
     const row=tiles.get(bin(floor(x/cell),floor(z/cell)));
-    if(row)for(let q of row)if(q.contains(x,z))return q.roof;
-    return 0
+    const height=meridian(x,z);
+    if(row)for(let q of row)if(q.contains(x,z))return max(height,q.roof);
+    return height
  }
  function move(p,X,Z){
     const dx=X-p.x,dz=Z-p.z,n=max(1,ceil(hypot(dx,dz)/1.43)),x=dx/n,z=dz/n;

@@ -258,27 +258,37 @@ function make(g,G,level){
  }
  return {nodes,byID,course}
 }
+// Point to the actual destination while airborne, independent of the last
+// floor the player stood on. A direction alone is ambiguous above a stop.
+export function airVector(p,dest){
+ const a=dest.pose,d=dist(p,a),dy=a.y-p.y;
+ const total=hypot(d,dy),vertical=d<1.5,level=abs(dy)<1.5;
+ const height=level?'同高度':(dy>0?'上方 ':'下方 ')+round(abs(dy))+' m';
+ const range=vertical?(level?'就在这里':'正'+height):'水平 '+round(d)+' m · '+height;
+ const bearing=vertical?0:p.a-atan2(p.x-a.x,p.z-a.z);
+ return {bearing,d,done:false,txt:dest.name+'　·　'+range,range,vertical,
+   arrow:vertical?(level?'•':dy>0?'↑':'↓'):'↑',target:a,total,link:null,routed:false}
+}
 export function navigator(g,r){
  const graph={};let memory=start();
  function get(p,dest,fresh=false){
     if(!dest)return null;
+    if(r.airborne)return airVector(p,dest);
     const k=first(p.level,dest),id=k?':'+k:dest.id;
     const end=k?stops[k]:dest.pose;
     let data=null;
-    if(!r.airborne){
-       const level=p.level,net=graph[level]??=make(g,r.ground,level);
-       const small=level!=='street'||p.place==='stairs'||p.place==='home'||p.place==='arcade'||dist(p,end)<12;
-       if(fresh||memory.key!==id||memory.level!==level||dist(p,memory)>(small?.164:.934)||memory.data&&dist(p,memory.data.target)<1.637&&dist(p,memory)>.063){
-          data=net.course(p,id);
-          memory={key:id,level,x:p.x,z:p.z,data}
-       }else data=memory.data;
-    }
+    const level=p.level,net=graph[level]??=make(g,r.ground,level);
+    const small=level!=='street'||p.place==='stairs'||p.place==='home'||p.place==='arcade'||dist(p,end)<12;
+    if(fresh||memory.key!==id||memory.level!==level||dist(p,memory)>(small?.164:.934)||memory.data&&dist(p,memory.data.target)<1.637&&dist(p,memory)>.063){
+       data=net.course(p,id);
+       memory={key:id,level,x:p.x,z:p.z,data}
+    }else data=memory.data;
     const a=data?.target||end,heading=p.a-atan2(p.x-a.x,p.z-a.z),near=dist(p,a);
     const total=data?near+a.left:dist(p,end);
     const done=!k&&abs(p.y-end.y)<2.32&&dist(p,end)<2.327&&(!data||total<3.627);
     const label=k?(total<4.1?change[k][0]:change[k][1]):dest.name;
     const txt=done?'已到达　'+dest.name:k&&r.action()?.code===k?'按 E　'+change[k][0]:
-       label+'　·　'+(r.airborne?'直线 ':!data?'方位 ':total<3?'':'约 ')+(total<3?'就在旁边':round(total)+' m');
+       label+'　·　'+(!data?'方位 ':total<3?'':'约 ')+(total<3?'就在旁边':round(total)+' m');
     return {bearing:heading,d:near,done,txt,target:a,total,link:k,routed:!!data}
  }
  // The map shows horizontal streets and bridges. A lift ride is a

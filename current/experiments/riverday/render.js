@@ -83,7 +83,8 @@ export function studio(canvas,anticipate=false){
     game.tick?.(q,time,quality);
     sky.draw(engine,camera,sw,sh,quality>=2?114:quality===1?63:39,q,time,options.flash||0);
     game.mirror?.(q,time,quality,w,h,options.sphere);
-    engine.setRenderTarget(fx.full);engine.render(scene,camera);
+    engine.setRenderTarget(fx.full);
+    if(game.views)game.views.paint(camera);else engine.render(scene,camera);
     fx.finish(engine,q,camera,quality,options.sphere);
     return {draws:engine.info.render.calls,triangles:engine.info.render.triangles,mem:engine.info.memory}
  }

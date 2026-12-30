@@ -124,7 +124,7 @@ dd{margin:0;color:#d3dcdb}dt{color:#f9d195;letter-spacing:.042em}
 #journey{border-top:1px solid var(--line);margin-top:auto;padding-top:15px}
 #point{font-size:19px;font-weight:400;letter-spacing:.09em;color:var(--gold)}
 #description{display:block;font-size:14px;color:#c0d3d2;margin:5px 0 15px;min-height:1.52em}
-#moPad,#moFast{display:none}
+#moPad,#moFast,#moFlight,#moClimb{display:none}
 @media(max-height:740px){
  .sheet header{margin-bottom:12px}.sheet{padding:19px 24px}.sheet h2{font-size:22px}
  #tabs{margin:8px 0}.chart{height:80px}#tabs button{min-height:72px;padding:6px 9px}.forecast{padding:8px 0}#moments{margin:9px 0}#guide dl{gap:4px}
@@ -135,6 +135,21 @@ dd{margin:0;color:#d3dcdb}dt{color:#f9d195;letter-spacing:.042em}
  #atlas{padding:19px 20px}.mapBody{gap:15px;grid-template-columns:1.28fr 1fr}
 }
 @media(pointer:coarse){
+ #moFlight,#moClimb{display:flex;position:absolute;align-items:center;border-radius:28px;border:1px solid #fff9;touch-action:none;background:#0d2031ac;color:#fff6e5}
+ #moFlight{right:calc(7vw + 64px);bottom:5vh;height:54px;min-width:64px;font-size:15px;justify-content:center}
+ #moClimb{bottom:calc(5vh + 64px);right:7vw;width:54px;flex-direction:column;overflow:hidden}
+ #moClimb button{display:block;width:100%;height:50px;font:400 24px/1 system-ui;padding:0;touch-action:none}
+ #moClimb button+button{border-top:1px solid #fff5}
+ #moClimb [data-finger],#moFlight:active{background:#ac7139}
+ #hud:has(#moClimb:not([hidden])) #info{left:4vw;right:calc(7vw + 66px);bottom:max(19vh,160px)}
+ #hud:has(#heading:not([hidden]))~#toast,
+ #hud:has(#moClimb:not([hidden]))~#toast{bottom:auto;top:max(85px,14vh);font-size:13px;max-width:82vw;padding:8px 14px}
+ #hud:has(#moClimb:not([hidden])) #heading{font-size:13px;gap:8px;max-width:100%}
+ @media (orientation:landscape){
+   #hud:has(#moClimb:not([hidden])) #info{left:calc(6vw + 106px);right:calc(7vw + 133px);bottom:5vh}
+   #hud:has(#moClimb:not([hidden]))~#toast{max-width:58vw}
+ }
+
  #moPad,#moFast{display:flex;position:absolute;bottom:5vh;width:99px;height:99px;left:6vw;border-radius:100%;border:1px solid #fffb;align-items:center;justify-content:center;touch-action:none;background:#11213241}#moPad i{width:35px;height:35px;border-radius:100%;background:#fff9}#moFast{left:auto;right:7vw;width:54px;height:54px}#moFast[aria-pressed=true]{background:#c27e3ecc}
  #keys{display:none}#hud #tools button{padding-inline:6px}#start .mast{top:12%}
 }

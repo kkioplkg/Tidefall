@@ -132,6 +132,10 @@
 
 ![二层的家](WO-14a/home27-lounge-blue.jpg)
 
+## 金塔的四座空中花园
+
+在[午后的桦树下](index.html#skyshade)停一会儿，到了傍晚再去看看[共用书架](index.html#aftersix)。抬头有两片临河阳台，对比一下 [19:29](index.html#highhomes) 和 [23:00](index.html#lastwindows)。这几个入口从金塔前庭起飞，按 F 回到地上。详情见[近塔飞行与窗内的光](WO-03b/notes.md)。
+
 ## 金塔的南窗和星台
 
 [从窗台认出旧港桥](index.html#sill) · [跟在后面的小鳐](index.html#goldfish) · [倒一杯薄荷茶](index.html#mint) · [十四楼的灯](index.html#fourteen) · [等小卫星经过](index.html#transit) · [互动实拍与走法](WO-14b/notes.md)

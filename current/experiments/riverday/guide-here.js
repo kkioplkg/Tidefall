@@ -3,6 +3,7 @@
 import {neighbourhood} from './walk.js';
 import {stamp} from './weather.js';
 import {lastOar} from './rowing.js';
+import {byTouch} from './flight-buttons.js';
 
 const localWalk={
  '旧港桥':'向东过桥就是柳岸公寓。沿右岸北行，经过旧书店和钟园，河湾后面就是金塔。',
@@ -60,6 +61,7 @@ const localWalk={
 };
 function nearby(who,t,name,q){
  const m=t%1440;
+ if(who.mode==='air'&&byTouch())return who.cruise?'点「接管飞行」就能自己飞。点「返回」回到出发处。':'用左侧摇杆移动，按住右侧箭头升降。点「返回」回到起飞处，也可以在开阔处点「在这里落地步行」。';
  if(who.mode==='air')return who.cruise?'按 J 暂停或继续飞览，按 E 接管。想回到出发处，按 F。':'在开阔处按 E 落地，或按 F 回到起飞处。落地后可以导出书签。';
  if(who.mode==='rowing'){
     const s=who.rowing;

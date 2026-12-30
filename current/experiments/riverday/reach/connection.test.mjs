@@ -97,16 +97,19 @@ assert.deepEqual(report.handover.seat,['skerry-view','skerry-view','sit','stand'
  assert(Object.values(avoid).every(q=>!q[1]&&q[2]==='air'));
  assert.deepEqual(landed.slice(2,4),['touchdown','coast']);
  assert.equal(landed[5],'walk');assert(landed[6]>.09);assert(!f.glass.air&&f.cape.air);
- const {cityAir}=await import('./airspace.js'),{across,span}=await import('./crosswind.js');
-const g=await e(()=>({blocks:river.model.game.blocks.map(({x,z,w,d,a,height})=>({x,z,w,d,a,height})),solids:river.model.game.solids.map(({P,height})=>({P,height}))}));
-const nav=cityAir(g),frames=Array.from({length:span*30+1},(_,i)=>across(i/30));let hazards=[];
-const heights=await e(f=>f.map(({x,z,y})=>{const g=river.model.game;return Math.max(g.cape.clearance(x,z),g.groundAt(x,z)||0)}),frames);
+ const {across,span}=await import('./crosswind.js');
+// Query the same world the player flies through, including mesh setbacks.
+const frames=Array.from({length:span*30+1},(_,i)=>across(i/30));let hazards=[];
+const heights=await e(f=>f.map(({x,z})=>{
+ const g=river.model.game;
+ return [river.who.skyline.ceiling(x,z),Math.max(g.cape.clearance(x,z),g.groundAt(x,z)||0)]
+}),frames);
 let low=Infinity,minAt=0,length=0,vmax=0,amax=0;
 for(let i=0;i<frames.length;i++){
- const {x,z,y}=frames[i],roof=nav.ceiling(x,z),hi=Math.max(roof,heights[i]),margin=y-hi;
+ const {x,z,y}=frames[i],[roof,ground]=heights[i],margin=y-Math.max(roof,ground);
  if(i){const last=frames[i-1],s=Math.hypot(last.x-x,last.y-y,last.z-z);length+=s;vmax=Math.max(vmax,s*30);amax=Math.max(amax,Math.abs(last.a-frames[i].a)*30)}
  if(margin<low){low=margin;minAt=i/30}
- if(margin<2.7&&(i%10===0||margin===low))hazards.push([+(i/30).toFixed(1),+margin.toFixed(1),~~roof,~~heights[i]]);
+ if(margin<2.7&&(i%10===0||margin===low))hazards.push([+(i/30).toFixed(1),+margin.toFixed(1),~~roof,~~ground]);
 }
 const flight=await e(()=>{let r=river.who,q=r.p;r.at('plaza',true);r.fly();q.a=0;let t=1,m=[];const push=(u,v,h,d)=>{for(let i=0;i<d*50;i++)r.update(.02,t+=.02,u,v,h,true);m.push([Math.round(q.x),Math.round(q.y),Math.round(q.z)])};push(0,1,0,1.48);push(0,0,1,7);push(0,1,0,.67);push(0,0,-1,3.05);push(1,0,0,1.43);r.fly();m.push([q.x,q.z,r.mode]);return m});
 report.flying={flight,span,length,vmax,amax,low,minAt,hazards};

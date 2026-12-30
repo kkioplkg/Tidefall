@@ -1,3 +1,5 @@
+import {viewBoxes} from './view-boxes.js';
+import {skyCourts} from './sky-courts.js';
 import {northSeam} from './seam-street.js';
 import {cycleShop} from './portside.js';
 import {sunnybank} from './sunnybank.js';
@@ -59,7 +61,7 @@ export function world(ctx){
  railing(p);arches(p);salon(p);p.elm=arboretum(p);promenade(p);lining(p);homeGeometry(p);forum(p);passage(p);district(p);avenues(p);plaza(p);middle(p);gardenPlan(p);parade(p);dials(p);openGallery(p);foglight(p);commons(p);greenway(p);riverwalk(p);willows(p);headland(p);lowlands(p);
  if(reachStudy){lyre(p);footpath(p);outcrops(p);westLight(p)}
  if(typeof __TIDEFALL_STREET_TEST__!=='undefined'&&__TIDEFALL_STREET_TEST__)testStreet(p);
- eastGarden(p);lakeHouse(p);sunnybank(p);treeLines(p);cycleShop(p);if(reachStudy)northSeam(p);p.elm.finish();waterbus(p);embankments(p);oldBank(p);makeFieldLife(p);makeWillowLife(p);makeQuayGulls(p);makeSchoolLife(p);makePlazaLife(p);makeLakeLife(p);makeUpperLife(p);visitors(p);voyagers(p);lampsOn(p);atmosphereLights(p);p.water=water(p);showers(p);
- if(reachStudy)p.nearDepth=interiorDepth(p);
+ eastGarden(p);lakeHouse(p);sunnybank(p);treeLines(p);cycleShop(p);if(reachStudy)northSeam(p);skyCourts(p);p.elm.finish();waterbus(p);embankments(p);oldBank(p);makeFieldLife(p);makeWillowLife(p);makeQuayGulls(p);makeSchoolLife(p);makePlazaLife(p);makeLakeLife(p);makeUpperLife(p);visitors(p);voyagers(p);lampsOn(p);atmosphereLights(p);p.water=water(p);showers(p);
+ if(reachStudy){p.nearDepth=interiorDepth(p);p.views=viewBoxes(p)}
  return p
 }

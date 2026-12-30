@@ -1,9 +1,11 @@
 import {keepsake} from './keepsake.js';
+import {flightButtons,byTouch} from './flight-buttons.js';
 import {guideHere} from './guide-here.js';
 import {bookmarkPanel} from './bookmark-panel.js';
 import {arrival,blueHour,calendar,area,drift,clock,stamp,label,clamp} from './weather.js';
 import {strolls} from './strolls.js';
 import {rail,aim} from './lens.js';
+import {balconies} from './reach/tower-views.js';
 import {studio} from './render.js';
 import {resident,marks,commute,stopsById} from './resident.js';
 import {neighbourhood} from './walk.js';
@@ -67,6 +69,9 @@ function begin(){
  let state='title',active='',defer=0,aimed=0,down=false,readyTime=0,prevRegion='',disk=0,okSave=true,advance=0,freezeUntil=0,ext=0;
  g.exploring=()=>state==='play'&&!active;g.sound=sound;
  let pointer=null,pinch=null,stick={x:0,y:0,run:false},held=new Set();
+ const buttons=flightButtons(who,stick,()=>{
+    release();who.fly();if(who.airborne)hint=0;change=2
+ });
  function seek(to){
     const from=time.t;
     time.jump(to);
@@ -108,7 +113,7 @@ function begin(){
  }
  function release(){
     sound.still();
-    held.clear();pointer=pinch=null;stick.x=stick.y=0;$('moPad').firstElementChild.style.transform='';
+    buttons.clear();held.clear();pointer=pinch=null;stick.x=stick.y=0;$('moPad').firstElementChild.style.transform='';
     who.stop()
  }
  function arrive(m){
@@ -302,7 +307,7 @@ function begin(){
        case 'KeyE':interact();break;
        case 'KeyV':who.switchEye();change=2;break;
        case 'KeyJ':if(reachStudy)sail();break;
-       case 'KeyF':who.fly();change=2;break;
+       case 'KeyF':who.fly();if(who.airborne)hint=0;change=2;break;
        case 'Space':who.jump();break;
        case 'KeyN':map.toggle();break;
        case 'KeyH':body.classList.toggle('clean');break;
@@ -369,14 +374,15 @@ function begin(){
        const k=g.taken?.scope?p.fov/59:1;
        who.glance(turn*dt*1.623*k,tilt*dt*1.16*k);aimed=performance.now()
     }
-    const lift=key('Space')-key('ControlLeft','ControlRight','KeyC');
+    const lift=clamp(key('Space')-key('ControlLeft','ControlRight','KeyC')+stick.rise,-1,1);
     // Sub-steps keep the collision radius consistent at lower GPU rates.
     const n=max(1,Math.ceil(dt/.027));
     for(let i=0;i<n;i++)who.update(dt/n,t,u,v,lift,fast,key('KeyX'))
  }
  function hudUpdate(now,q){
+    buttons.draw();
     const c=who.cruise;
-    const [a,b]=c?[c.name,(c.hold?'已暂停':'飞览')+'　·　'+floor(c.t/60)+'∶'+String(floor(c.t)%60).padStart(2,'0')+' / 2∶48']:who.rowing?['镜湖 · MINNOW',who.rowing.home?'正在返航':who.rowing.bow?'船头视角　/　V 跟船':'自由划船　/　V 船头']:who.voyage?['河湾渡船',who.voyage.out?'LINN  /  DUNE':'LINN  /  WILLOW']:who.airborne?(reachStudy?['飞行相机','空格 ↑　CTRL ↓　·　F 返回起飞处']:['飞行相机','FREE CAMERA']):who.ride?['观光梯','MERIDIAN  /  '+round(p.y-1.604)+' M']:neighbourhood(p);
+    const [a,b]=c?[c.name,(c.hold?'已暂停':'飞览')+'　·　'+floor(c.t/60)+'∶'+String(floor(c.t)%60).padStart(2,'0')+' / 2∶48']:who.rowing?['镜湖 · MINNOW',who.rowing.home?'正在返航':who.rowing.bow?'船头视角　/　V 跟船':'自由划船　/　V 船头']:who.voyage?['河湾渡船',who.voyage.out?'LINN  /  DUNE':'LINN  /  WILLOW']:who.airborne?(reachStudy?['飞行相机',byTouch()?'按住箭头升降　·　右下角返回':'空格 ↑　CTRL ↓　·　F 返回起飞处']:['飞行相机','FREE CAMERA']):who.ride?['观光梯','MERIDIAN  /  '+round(p.y-1.604)+' M']:neighbourhood(p);
     const title=a+b;
     if(title!==prevRegion){prevRegion=title;$('area').textContent=a;$('locality').textContent=b}
     wx.header(q);map.tick();
@@ -386,9 +392,9 @@ function begin(){
        $('say').textContent=text;$('aimScope').hidden=!g.taken?.scope
     }
     if(g.taken?.scope&&$('nextBody').textContent!==g.taken.nextBody)$('nextBody').textContent=g.taken.nextBody
-    $('intro').hidden=hint<=now||!!text||!!map.pin||!$('toast').hidden;
+    $('intro').hidden=who.airborne||hint<=now||!!text||!!map.pin||!$('toast').hidden;
     $('keys').style.opacity=(now-readyTime<13900&&!text)?'1':'0';
-    $('keys').hidden=now-readyTime>14800;
+    $('keys').hidden=who.airborne||now-readyTime>14800;
     if(lastMode!==who.mode){lastMode=who.mode;hud.classList.toggle('reading',lastMode==='sit');change=2}
  }
  function size(level,frame=false){
@@ -462,7 +468,7 @@ function begin(){
           reveal=true;body.classList.remove('loading');debug.ready=true;lastFrame=performance.now();
           if(windStudy){
              readyTime=lastFrame;
-             if(state==='play'&&!visit&&stopsById[jump]&&(p.level==='cape'||reachStudy))arrive(stopsById[jump]);
+             if(state==='play'&&!who.airborne&&!visit&&stopsById[jump]&&(p.level==='cape'||reachStudy))arrive(stopsById[jump]);
              if(reachStudy&&state==='play'){
                 if(query.has('tour'))sail();
                 else if(!map.lead(query.get('to')))map.trace(query.get('walk'))
@@ -507,6 +513,14 @@ function begin(){
           p.fov=clamp(focal,19,86);p.shift=clamp(shift,0,1);
        }
        sceneTime=5
+    }
+    const perch=query.get('perch');
+    if(placed&&reachStudy&&jump==='plaza'&&p.level==='street'&&Object.hasOwn(balconies,perch)){
+       const v=aim(...balconies[perch]);
+       if(v.y>=who.skyline.ceiling(v.x,v.z)){
+          who.fly();
+          if(who.airborne){Object.assign(p,v);hint=0}
+       }
     }
  }
  else if(pilot)start('resume',false);

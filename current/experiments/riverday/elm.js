@@ -50,7 +50,7 @@ attribute vec3 tint;
 attribute vec2 style;
 varying vec2 st;
 varying vec3 shade,nl,wp;
-varying float local;
+varying float local,terrace;
 uniform float wavePhase,wind;
 void main(){
   vec4 worldPosition=modelMatrix*instanceMatrix*vec4(position,1.);
@@ -61,6 +61,7 @@ void main(){
   worldPosition.xz+=min(7.,wind)*vec2(.0273,.0118)*lift*ripple;
   worldPosition.y+=.0631*lift*sin(5.02*wavePhase+phase*6.23);
   wp=worldPosition.xyz;st=uv;shade=tint*instanceColor;
+  terrace=instanceMatrix[3].y>110.?1.-smoothstep(1.,11.,position.y):0.;
   nl=normalize(mat3(instanceMatrix)*normal);local=style.y;
   vec3 transformedNormal=normalize(mat3(viewMatrix)*nl);
   gl_Position=projectionMatrix*viewMatrix*worldPosition;
@@ -78,7 +79,7 @@ uniform bool receiveShadow;
 uniform sampler2D leaf;
 varying vec2 st;
 varying vec3 shade,nl,wp;
-varying float local;
+varying float local,terrace;
 void main(){
   vec4 col=texture2D(leaf,st);
   float dist=length(cameraPosition-wp);
@@ -97,6 +98,11 @@ void main(){
   vec3 glow=sunlight*(.19+.35*sun)*(.33+.67*v)*internal;
   glow+=rim*vec3(.71,1.,.41)*sunlight*(.34+.63*local)*v;
   vec3 c=shade*(.207+col.r*col.r*1.147)*(glow+ambientLeaf+airFlash);
+  if(terrace>0.){
+     float t=mod(timeLocal,1440.);
+     float on=smoothstep(1035.,1039.,t)*(1.-smoothstep(1346.,1350.,t));
+     c+=shade*(.44+col.r)*vec3(1.,.704,.277)*terrace*.891*on*(lamps+.051);
+  }
   gl_FragColor=vec4(aerial(c,V,dist,(wp.y+cameraPosition.y)*.5),1.);
 }
 `;
@@ -332,9 +338,9 @@ function treesInRange(p,data,materials){
 import {reachStudy} from './wind/edition.js';
 import {verge} from './reach/path.js';
 export function arboretum(p){
- const materials=foliage(p),data=[];
+ const materials=foliage(p),data=[],terraces=[];
  const temp=new T.Object3D(),c=new T.Color();
- function add(x,z,m=1,id=0,y=road,light=1,spread=1,rotation){
+ function add(x,z,m=1,id=0,y=road,light=1,spread=1,rotation,raised=false){
     if(reachStudy&&!p.seam&&reserveSeam(x,z))return;
     if(reachStudy&&z<-1827&&p.groundAt){
        const surface=p.groundAt(x,z);
@@ -353,13 +359,17 @@ export function arboretum(p){
     temp.updateMatrix();
     c.setHex([0xfff7be,0xd1f7ee,0xeffcff,0xf9ffa7,0xe3ffc8,0xccede4,0xeeffe7][Math.abs(floor(x*563))%7]);
     c.multiplyScalar(light*(.81+.39*(.5+.5*sin(x*z))));
-    data.push({x,z,y,id,m,matrix:temp.matrix.clone(),color:c.clone()});
+    const trunk={x,z,y,id,m,matrix:temp.matrix.clone(),color:c.clone()};
+    // Trees planted high up should not mark the street map or block walkers.
+    if(raised){terraces.push(trunk);return}
+    data.push(trunk);
     if(m>.27)p.props.push({x,z,r:m*.314+.092})
  }
  function finish(){
-    treesInRange(p,data,materials)
+    treesInRange(p,data.concat(terraces),materials)
  }
- return {add,finish,data}
+ const terrace=(x,z,m,id,y,l,s,a)=>add(x,z,m,id,y,l,s,a,true);
+ return {add,finish,data,terraces,terrace}
 }
 export function promenade(p){
  const tree=p.elm.add,g=new Draw('The green · orchard meadows'),R=rng(41693);

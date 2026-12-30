@@ -257,7 +257,8 @@ export function water(o){
     const old=engine.shadowMap.needsUpdate;
     engine.shadowMap.needsUpdate=false;
     engine.setClearColor(0,0);
-    engine.render(scene,reflected);engine.setClearColor(0,1);
+    if(o.views)o.views.paint(reflected);else engine.render(scene,reflected);
+    engine.setClearColor(0,1);
     engine.shadowMap.needsUpdate=old
  }
  o.mirror=mirror;

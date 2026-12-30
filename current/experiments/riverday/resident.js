@@ -1,3 +1,4 @@
+import {byTouch} from './flight-buttons.js';
 import {walkhouse} from './door.js';
 import {rowing} from './rowing.js';
 import {launch as jetty,shore,timber} from './slipway.js';
@@ -170,7 +171,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     }
     flight={...p};mode='air';stop();
     p.fov=68;p.shift=.287;p.b=-.128;p.y+=7.6;
-    notice(reachStudy?'空格上升　Ctrl 下降　·　E 在开阔处落地　F 回起点':'飞行相机　·　空格上升　Ctrl 下降　F 回到原处',4600)
+    notice(byTouch()?'按住右边的箭头升降。点「返回」回到起飞处。':reachStudy?'空格上升　Ctrl 下降　·　E 在开阔处落地　F 回起点':'飞行相机　·　空格上升　Ctrl 下降　F 回到原处',4600)
  }
  function scenic(){
     if(!reachStudy)return false;
@@ -191,7 +192,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  }
  function takeFlight(){
     outing=null;stop();p.shift=.32;
-    notice('现在可以自由飞行。按 E 落地步行，按 F 返回出发处。',4100)
+    notice(byTouch()?'按住箭头升降。点「返回」回到起飞处。':'现在可以自由飞行。按 E 落地步行，按 F 返回出发处。',4100)
  }
  // The flying camera may rejoin a walk without a map jump. Probe both
  // the footprint and a short step in each direction before leaving it.
@@ -463,7 +464,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     return shoulder.view(q,time,walk())
  }
  at('origin',true);
- return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
+ return {p,shoulder,place,at,ground,skyline,load,save,kept,fly,scenic,
    get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
    get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,changeBody,update,view,stop,
    get shield(){return !flight&&(covered(p)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portside'||p.place==='boatshed')?1:0},

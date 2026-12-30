@@ -145,6 +145,10 @@ const route = [
  ['longdesk','14b/glass-night-blue','glass-night','Four places taken','四个人各想各的事','一位在看潮报，一位等水彩干，另一位算着小卫星什么时候经过。还有一位刚从楼下上来。','沿桌边走到铜壶前，给自己倒杯茶。'],
  ['mint','14b/glass-raise-blue','glass-raise','Mint from Sunnybank','薄荷还在杯底打转','水壶下的白瓷杯很小。要是把它翻过来，可以看见晴棚十七号的印章。','按 E 倒茶，等两秒再按 E 端起。沿长桌靠厅内的一边走，找紫外套对面的空椅。'],
  ['fourteen','14b/glass-office-seat-blue','glass-office-seat','One window on fourteen','十四楼那间办公室','对面的人也在喝茶。过桥的时候，你也许见过她说的那扇窗。','按 E 坐下，听她说完。自己带来的茶会出现在桌上，低头就能看见。'],
+ ['skyshade','03b/brass-sill-fair','plaza','Shade above the river','在空中乘凉','一过中午，到临河的白桦下坐坐。过了树荫，是塔身另一边的两张书桌。','这里从空中进入。拖动环顾，空格升高，按住 Ctrl 下降。F 回金塔前庭。'],
+ ['aftersix','03b/brass-table-blue','plaza','The shared shelf','两盏灯，一架书','下班后把杯子捧出来，翻完白天剩下的几页。隔着栏杆，可以望到城外的平原。','向左绕到树影前，看看亮灯的树池。按 F 返回前庭。'],
+ ['highhomes','03b/brass-house-blue','plaza','Supper time','有人已经回家','同一面墙上，有人晾着遮阳篷，有人把书摞在窗台。隔着一格的阳台，灯还没开。','以金塔外的飞行视角进入。按 T 换个时间，也可以在下一站原地等到夜深。'],
+ ['lastwindows','03b/brass-house-1380','plaza','Eleven o’clock','还剩三盏灯','塔背后的几扇窗已经暗了。临河这面，三户人家还亮着吊灯。','用 A、D 横移，拖动视角绕到北面，沿窗看过去。想下楼就按 F。'],
  ['distantlight','14b/glass-west-fair','glass-west','West Light','沿着河，直到入海口','西岬与北缝之间隔着大片草地。两块小小的铜牌，让人知道这一路走了多远。','按 E 看刻度。坐电梯上露天星台，朝北走就能看见望远镜。'],
  ['dial','14b/summit-plate-fair','summit-plate','North by east','地上一根黄铜针','星台的地面嵌着一只小小的圆盘。奥洛斯在天上挪动，地面上的针也跟着它转。','按 E 读今天的方位，顺着指针再走两三步。'],
  ['transit','14b/summit-lens-blue','summit-lens','Transit','它走到了云带前面','从旧港桥上看到的那道大弧线，在这里铺满了整个目镜。等小卫星经过，朝着光的一侧会留下一道细边。','按 E 看奥洛斯，Z 转向小卫星。拖动转向，滚轮或双指缩放。再按 E 回到风里。'],
@@ -174,8 +178,9 @@ function display(q,title,heading,copy,hint,arrival){
  $('kicker').textContent=title;$('page').textContent=current<0?'':pad(current+1)+' / '+pad(route.length);
  $('full').href=q.url;$('read').href=q.name+'/notes.md';
  $('shotTime').textContent=timeText(q)+'　·　'+q.name;
- $('play').href='../../play/current.html?seed=331&at='+q.minute+'#'+(arrival||'willow-quay');
- $('play').firstChild.nodeValue=arrival?'进入游戏散步  ':'去柳岸看看  ';
+ const fly=q.view.startsWith('brass-')&&arrival==='plaza';
+ $('play').href='../../play/current.html?seed=331&at='+q.minute+(fly?'&perch='+q.view:'')+'#'+(arrival||'willow-quay');
+ $('play').firstChild.nodeValue=fly?'从这里起飞  ':arrival?'进入游戏散步  ':'去柳岸看看  ';
  $('strip').querySelectorAll('button').forEach((node,i)=>node.setAttribute('aria-current',String(i===current)));
  const pick=$('strip').children[current];
  if(pick)$('strip').scrollTo({left:pick.offsetLeft-$('strip').offsetLeft-34,behavior:'instant'});
@@ -210,6 +215,7 @@ const placeLabels={
 };
 Object.assign(names,placeLabels);
 Object.assign(arrivals,{
+ 'brass-sill':'plaza','brass-canopy':'plaza','brass-corner':'plaza','brass-house':'plaza','brass-window':'plaza','brass-tram':'plaza','brass-pass':'plaza','brass-reading':'plaza','brass-peel':'plaza','brass-silk':'plaza','brass-table':'plaza','brass-shadow':'plaza','brass-north':'plaza','brass-descent':'plaza',
  'meridian-stoop':'meridian-door','meridian-view':'meridian-door','meridian-walk':'meridian-post',
  'east-flank':'east-length','lake-west':'lake-drawing','lake-sw':'lake-birds','seam-hearth':'seam-jam','seed-home':'field-approach'
 });

@@ -236,6 +236,17 @@ void main(){
   }else if(m==22.||m==23.||m==33.){
      c=facade(a,N,V,d,P,seed,shade,sh,m);
   #endif
+  }else if(m==72.){
+     // A small pool below each pendant and the reflected light that reaches
+     // its table, the folded curtains, the plaster and the neighbouring jamb.
+     vec3 local=vec3(uv,24.*(spec.x-72.));
+     float side=1.-.47*smoothstep(0.,1.75,local.y);
+     float core=dot(local,local);
+     float wash=side*(.077+1.63/(1.06+core)+.286*exp2(-core*.69));
+     float hour=openShop(seed)*(.12+1.14*lamps);
+     float edge=.79+.21*sat(1.-abs(local.y)*.35);
+     c=a*edge*(.9*shade+hour*wash*vec3(1.,.59,.291));
+     c+=.024*hour*wash*vec3(1.,.69,.363);
   }else if(m==61.){
      // Interior lime wash. Very little relief, no masonry, no rain film.
      vec2 plane=vec2(P.x*.814+P.z*.524,P.y+.362*P.z);
