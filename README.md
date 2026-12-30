@@ -6,6 +6,8 @@
 
 **[两岸初灯 · 散步手记与本轮实机图](docs/work/)**　下载本分支后，双击 `docs/work/index.html` 可以直接走到店门前。
 
+[桥上的一盏灯 · 同机位对照](docs/work/review-01/)　从学校巷二楼的花窗，到自家窗里的纸灯，再到晴午的金塔。下载后打开 `docs/work/review-01/index.html`，按 C 切换前后画面，按 Z 看细节。
+
 [两岸初灯 · 放映室](docs/work/day/)　从旧港桥醒来，到柳岸 27 号亮灯。38 个镜头都能回到城里。下载后打开 `docs/work/day/index.html` 即可看图、选时刻和入城。[拍摄手记](docs/work/day/notes.md)里有逐帧渲染与短片合成方法，MP4 单独存放。
 
 [世界观与创作方向](world/README.md) · [两版实机对照](docs/comparison.md) · [迁移评估](docs/migration.md) · [给 Claude 的阅读入口](CLAUDE.md)

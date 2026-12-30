@@ -1,0 +1,71 @@
+{
+  "seed": 331,
+  "minute": 1169,
+  "width": 960,
+  "height": 600,
+  "sha256": "853e30d32d244ea302ecd11c2cdd9eec4cc01972f5b40c873b930c817e7ae8ff",
+  "updateCount": 18378,
+  "distance": 845.614985,
+  "maxHeightStep": 0.028067,
+  "diffs": {
+    "walk": {
+      "all": {
+        "red14": 1532,
+        "red70": 240,
+        "core": 44,
+        "peak": 185,
+        "box": [
+          399,
+          263,
+          526,
+          383
+        ]
+      },
+      "desk-only": {
+        "red14": 740,
+        "red70": 181,
+        "core": 32,
+        "peak": 170,
+        "box": [
+          447,
+          277,
+          497,
+          383
+        ]
+      }
+    },
+    "matched": {
+      "all": {
+        "red14": 1539,
+        "red70": 244,
+        "core": 45,
+        "peak": 186,
+        "box": [
+          444,
+          263,
+          526,
+          326
+        ]
+      },
+      "desk-only": {
+        "red14": 726,
+        "red70": 183,
+        "core": 33,
+        "peak": 177,
+        "box": [
+          459,
+          277,
+          495,
+          323
+        ]
+      }
+    }
+  },
+  "waypoints": 58,
+  "verticalSteps": 930,
+  "switches": [
+    "室内灯光　·　自动",
+    "室内灯光　·　常亮",
+    "书桌灯　·　开灯"
+  ]
+}

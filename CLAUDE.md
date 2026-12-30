@@ -1,5 +1,9 @@
 # 潮落城 · 两版评审
 
+本轮希望你先独立看完两版，提出取舍，等创作者一起确认后再改场景。
+
+[第一轮实机对照](docs/work/review-01/)保留了同一位置的昼夜画面、[名字与事件](docs/work/review-01/register.md)和[绘制次数](docs/work/review-01/performance.md)。
+
 首轮的新旧两版保留在 `main`。后续街区与试玩更新在 `codex/riverfront-life`。请先记下你实际打开的分支和提交号。如果从 `main` 启动评审，可以按分支名读取新版。
 
 [两岸初灯](docs/work/) 含分批实机图和各批的 `notes.md`。先按地点找最新一批，同批的 `before/` 是修改前的对照。下方 67 张图是首轮材料。现有意见在 [design](design/README.md)，创作者的设想在 [world](world/README.md)。有冲突时，请标明差异，保留创作者的选择。
