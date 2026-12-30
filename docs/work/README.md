@@ -114,6 +114,12 @@
 
 ![从窗边看向柜台](WO-13d/pale-writing-fair.jpg)
 
+## 船尾亮了两扇窗
+
+[和孩子一起点灯](index.html#lightsaboard) · [下雨了，换一张桌子](WO-13e/blue-coffee-rain.jpg) · [镜湖北岸的书](WO-13e/port-north-walk-rain.jpg) · [人物与遮雨复查](WO-13e/notes.md)
+
+![街角的小渡船](WO-13e/port-boat-hand-blue.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

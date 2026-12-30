@@ -116,8 +116,24 @@ function walkers(p){
        carryItem:umbrella?(p,root)=>openUmbrella(p,root,1,0xc95033):null
     })
  }
- along('Leonie','elder',-.416,1.508,0xa64226,true);
- along('Denis','neighbour',.412,.994,0x355f74,false)
+ // Two friends leave a lane on the right for the through walker. His
+ // outward leg stays on its old line. He keeps right on the way back.
+ along('Leonie','elder',-.906,1.508,0xa64226,true);
+ along('Denis','neighbour',-.078,.994,0x355f74,false);
+ p.lakeWalker=job=>{
+    const west=job.a<path.len/2;
+    const route=west?{...job,v:.965,width:.222}:job;
+    const points=[route.a,route.b].map(s=>{const f=path.at(s);return [f.x,f.z]});
+    const role={area:'lake',name:west?'Olivier':'Emrys',act:'绕湖走一段',cover:true};
+    // One rig holds the same spot in clear weather and under its umbrella.
+    // A pooled actor may instead be needed indoors during a downpour.
+    const person=crossing(p,role,points,{
+       ...route,limit:131,range:21,turn:route.width,h:route.y,lit:.179,
+       visible:c=>c.m>292&&c.m<1419,pose:t=>promenadePosition(route,t),
+       keepItem:true,carryItem:(p,root)=>openUmbrella(p,root,1,west?0x337775:0x945a3d,false)
+    });
+    person.job=route
+ }
 }
 
 export function makeLakeLife(p){

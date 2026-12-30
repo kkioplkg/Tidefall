@@ -124,8 +124,8 @@ export function slicker(p,root,paint=0xc88732){
  });
  return (t,c)=>{cape.visible=c.rain>.007||putAway(c)}
 }
-export function openUmbrella(p,root,side=1,colour=0xa44635){
- const rain=slicker(p,root,({Olivier:0xd89637,Silas:0x375c6e,Edda:0x597566,Fina:0x37858a})[root.name]);
+export function openUmbrella(p,root,side=1,colour=0xa44635,coat=true){
+ const rain=coat&&slicker(p,root,({Olivier:0xd89637,Silas:0x375c6e,Edda:0x597566,Fina:0x37858a})[root.name]);
  const handle=carry(p,root,'A summer shower',a=>{
     a.post(0,-.115,0,.995,.011,0x513d30,bronze,6);
     a.post(0,-.117,0,.188,.024,0x7e5034,wood,8);
@@ -154,7 +154,7 @@ export function openUmbrella(p,root,side=1,colour=0xa44635){
  const grip=reachArm(root,root,side,root.name);
  const y0=root.name==='Edda'?1.176:1.302;
  return function(t,c,o){
-    rain(t,c);
+    if(rain)rain(t,c);
     handle.visible=c.rain>.007||putAway(c);
     if(!handle.visible)return;
     const y=y0+.017*cos(t*3.54),x=side*.237,z=.289+.025*sin(t);
@@ -172,11 +172,12 @@ export function crossing(p,role,points,options={}){
  const pose=options.pose||(t=>promenadePosition(job,t));
  const rig=walker(person),root=rig.root;
  root.scale.setScalar(scale);jacket(root,tint);
+ const empty=carryItem&&!options.keepItem;
  const bodies=[];root.traverse(o=>{if(o.isMesh){
-    if(carryItem)freeHands(o);
+    if(empty)freeHands(o);
     bodies.push(o)
  }});
- const distant=farBody(root,person+'-'+tint+(carryItem?'-free':''),bodies);
+ const distant=farBody(root,person+'-'+tint+(empty?'-free':''),bodies);
  peopleBounds(root);const shade=localBody(p,root,lit);
  for(const mesh of [...bodies,distant])mesh.castShadow=false;
  p.scene.add(root);const blob=contact(p),shadow=footing(p,root);

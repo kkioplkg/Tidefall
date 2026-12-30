@@ -38,7 +38,7 @@ function telephone(p,root){
     R(-.173-.058*j,1.04+.153*j,.31+.113*j,-1.146)
  }
 }
-function oneMorePage(p,root,R,L){
+function oneMorePage(p,root,R,L,share=false){
  const leaf=carry(p,root,'Lunch break · river plan',q=>{
     for(let s of [-1,1]){
        q.box(.082*s,-.018,0,.161,.011,.207,0x8f4533,wood);
@@ -54,11 +54,13 @@ function oneMorePage(p,root,R,L){
     q.box(.066,.004,-.079,.115,.002,.008,oak,wood)
  });
  return (t,c,o,head,torso)=>{
-    const h=.849+.021*cos(.958*t);
+    const aside=share?(.5+.5*sin(.677*t))**3:0;
+    const h=.849+.021*cos(.958*t)+.052*aside,x=.021-.11*aside;
     leaf.rotation.set(-.431-.033*sin(.484*t),0,0);
-    leaf.position.set(.021,h,.411);
-    L(.167,h-.039,.38,-1.276);R(-.129,h-.04,.397,-1.423);
-    head.rotation.x=.427+.094*cos(.885*t);head.rotation.y=.126*sin(t*1.145)
+    leaf.position.set(x,h,.411);
+    L(x+.146,h-.039,.38,-1.276);R(x-.15,h-.04,.397,-1.423);
+    head.rotation.x=.427+.094*cos(.885*t)-.36*aside;
+    head.rotation.y=.126*sin(t*1.145)-.834*aside
  }
 }
 function lunch(p,root,R,L){
@@ -86,22 +88,33 @@ function lunch(p,root,R,L){
  }
 }
 
+const readingHours=c=>c.m>535&&c.m<1123;
 function terrace(q){
  const p=q.p,places=[];
+ // Shift the tables together. Leave room for the backs, the sloping
+ // edge of the awning and the flower collection shelf by the doorway.
  for(let i=0;i<2;i++){
-    const a=q.sub(i?18.263:15.98,i?1.852:1.806,PI/2);
+    const a=q.sub(i?17.895:15.612,i?1.741:1.714,PI/2);
     cafeTable(a,{c:i?sea:0xa15636,n:i+1,party(f,s){
        let chair=null;
        if(s>0){
           f.sit(0,0,'在小桌旁坐一会儿',0,-.31);chair=p.sitting.at(-1);
           if(i===0){
-             desk(f.sub(-.103,.569,.223,.76),'cup',0xf8e7ca);return
+             desk(f.sub(-.182,.639,.223,.76),'cup',0xf8e7ca);
+             // Ada brings the same open page from the bench when rain
+             // is due. No one takes the chair out from under the player.
+             const reader=benchMate(p,role('Ada','等雨停，读完这一页','',true),f.F,{
+                visible:c=>readingHours(c)&&putAway(c)&&p.taken!==chair,
+                person:'elder',jacket:0x654235,activity:oneMorePage,lit:.165
+             });
+             chair.available=()=>!reader.root.visible;
+             return
           }
        }
        const id=i?Number(s===1)+1:0;
        const {root}=session(p,visitor(p,[7,0,9][id],['thinking','listening','speaking'][id]),f.F,{
           y:q.Y-.018,light:.17,cut:50,offset:2.537+id*3.276,
-          life:role(['Yasmin','Jordi','Nora'][id],id===0?'看当天的报纸':'午休喝咖啡',i?'一人一半的梨挞':'',true,true),
+          life:role(['Yasmin','Jordi','Nora'][id],id===0?'看当天的报纸':'喝咖啡，分一块梨挞',i?'一人一半的梨挞':'',true,true),
           present:c=>(!chair||p.taken!==chair)&&c.m>421&&c.m<1327&&(id!==2||within(c.m,[11,14.75])||putAway(c)||within(c.m,[18.5,20.75]))
        });
        if(chair)chair.available=()=>!root.visible;
@@ -131,30 +144,37 @@ export function midday(q,office,florist,late){
  bench(A,{length:1.796,sit:false,c:0x875838});
  bench(B,{occupied:true,sit:'在花店对面的树荫下坐一会儿'});
  benchMate(p,role('Ada','午间读报'),B.sub(-.422,.045).F,{
-    visible:c=>c.m>535&&c.m<1123&&!putAway(c),person:'elder',jacket:0x654235,activity:oneMorePage
+    visible:c=>readingHours(c)&&!putAway(c),person:'elder',jacket:0x654235,activity:oneMorePage
  });
  A.sit(.463,.058,'在长椅上看咖啡窗',0,-.094);
  const chair=p.sitting.at(-1);
- const lunchTime=c=>!putAway(c)&&(within(c.m,[8.25,14.532])||within(c.m,[17.984,20.322]));
- benchMate(p,role('Arlo','吃无花果挞','研究所午休'),A.sub(-.421,.044,.138).F,{
-    visible:lunchTime,person:'neighbour',jacket:0x2c6064,activity:lunch,offset:1.985,lit:.174
+ const breakTime=c=>!putAway(c)&&(within(c.m,[8.25,14.532])||within(c.m,[17.984,20.322]));
+ benchMate(p,role('Arlo','吃无花果挞','一张河湾图'),A.sub(-.421,.044,.138).F,{
+    visible:breakTime,person:'neighbour',jacket:0x2c6064,activity:lunch,offset:1.985,lit:.202
  });
- const mate=benchMate(p,role('Mira','翻看河湾地图','研究所午休'),A.sub(.461,.051,-.146).F,{
-    visible:c=>lunchTime(c)&&c.m>=613&&c.m<852&&chair!==p.taken,
-    person:'reader',jacket:0x8c532c,activity:oneMorePage,offset:3.281
+ const mate=benchMate(p,role('Mira','商量沿河散步的路线','一张河湾图'),A.sub(.461,.051,-.146).F,{
+    visible:c=>breakTime(c)&&(c.m>=613&&c.m<852||within(c.m,[18.5,20.25]))&&chair!==p.taken,
+    person:'reader',jacket:0x83536d,activity:(...arms)=>oneMorePage(...arms,true),offset:3.281,lit:.226
  });
  chair.available=()=>!mate.root.visible;
  const locals=[
-    [-6.83,.986,2.853,'reader',office],[-7.671,1.319,2.346,'elder',[9,17.25]],
+    [-6.83,.986,2.853,'reader',[7,18.25],true],[-7.671,1.319,2.346,'elder',[9,17.25],true],
     [-2.727,-4.211,.092,'reader',office,true],[1.683,-2.312,-.977,'neighbour',office,true],
     [10.897,-1.768,2.483,'neighbour',late,true],[10.262,1.21,2.239,'elder',late,true]
  ];
  for(let [i,[x,z,a,person,hours,shelter]]of locals.entries())
     neighbour(q,x,z,a,person,{hours,shelter,focus:.264,offset:i*1.571,range:13});
  passer(q,-17.188,17.61,3.481,'neighbour',11.583);
- passer(q,-23.127,21.591,7.114,'reader',17.142,.913,[7.083,23.63]);
- crossing(p,role('Jia','打伞去上晚班','',true),[q.F.at(24.124,4.058),q.F.at(-18.617,4.058)],{
-    visible:c=>putAway(c)&&within(c.m,[6.5,22.5]),pace:1.291,offset:1.113,person:'elder',carryItem:(p,r)=>openUmbrella(p,r,-1,0xd08538),jacket:0x46533a
+ p.neighbours.at(-1).present=c=>within(c.m,[7,22])&&!putAway(c);
+ // A straight line parallel to the window used to cut across the red
+ // cycleway. Follow the far pavement under the elms to the crossing,
+ // with a different walker carrying an umbrella during the shower.
+ const route=p.boulevard.drive,a=1017.66,b=1025.1,v=-6.419,y=q.Y-.006;
+ p.neighbours.push({person:'reader',route,a,b,v,y,width:.083,pace:.892,wait:4.13,offset:5.72,range:14,
+    present:c=>within(c.m,[7.083,23.63])&&!putAway(c)});
+ crossing(p,role('Jia','打伞去上晚班','',true),[a,(a+b)/2,b].map(s=>route.at(s).at(0,v)),{
+    visible:c=>putAway(c)&&within(c.m,[6.5,22.5]),h:y,pace:.977,offset:4.37,wait:4.33,turn:.079,
+    person:'elder',carryItem:(p,r)=>openUmbrella(p,r,-1,0xd08538),jacket:0x46533a
  });
  p.linnLunch={F:q.F,display,places,chair}
 }

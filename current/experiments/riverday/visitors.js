@@ -98,7 +98,15 @@ function party(p){
  // A shop can contribute a few timed encounters without owning a
  // permanent character rig. Only nearby, on-duty people enter the pool.
  for(const role of p.neighbours||[])(role.spot?residents:jobs).push(role);
- return {jobs,residents,pool,nearby}
+ // Keep each walker's original shift even when a route gets a dedicated
+ // rig. Re-indexing after removing someone would change who works at night.
+ const allHours=new Set(jobs.filter((k,i)=>i%4===1));
+ const pooled=jobs.filter(k=>{
+    if(k.route!==lawn||!allHours.has(k)||!p.lakeWalker)return true;
+    p.lakeWalker(k);
+    return false
+ });
+ return {jobs:pooled,residents,pool,nearby,allHours}
 }
 // The imported rig shares its source materials. Clone before the first
 // local light is attached, including for actors not drawn from this pool.
@@ -112,7 +120,7 @@ export function walker(person='neighbour'){
  return actor
 }
 export function visitors(p){
- const {jobs,residents,pool,nearby}=party(p);
+ const {jobs,residents,pool,nearby,allHours}=party(p);
  function newcomer(person){
     const actor=walker(person),root=actor.root;
     const bodies=[];root.traverse(k=>{if(k.isMesh)bodies.push(k)});
@@ -155,8 +163,8 @@ export function visitors(p){
           if(d<(job.horizon??(room?59:131))**2)nearby.push({job,d,o:{...o,job},room})
        };
        for(let k of residents)if(!k.present||k.present(q))consider(k.spot,k,true);
-       if(q.m>292&&q.m<1419)for(let [i,k]of jobs.entries()){
-          if(k.present?!k.present(q):(q.rain>.065||q.m<373||q.m>1357)&&i%4!==1)continue;
+       if(q.m>292&&q.m<1419)for(const k of jobs){
+          if(k.present?!k.present(q):(q.rain>.065||q.m<373||q.m>1357)&&!allHours.has(k))continue;
           consider(promenadePosition(k,t),k)
        }
     }

@@ -128,7 +128,9 @@ function wing(q,side){
     }
     A.trim(0,1.119,-2.168,4.872,.084,.471,oak,wood);
     for(let i=-3;i<=3;i++)A.post(i*.311,1.171,-2.203,.318,.083,i%2?0xcd9f5f:0xce714e,porcelain,10,.058);
-    canopy(A.sub(.061,0),6.034,'fabric',0x93462b,late,2.046);
+    // The hem covers the outside chair as well as both cups. Keep the
+    // outer edge over the plinth, inside its 19.036 m rain shadow.
+    canopy(A.sub(.124,0),6.174,'fabric',0x93462b,late,2.222);
     for(const u of [-1.932,0,1.932]){
        A.post(u,2.339,1.446,.237,.144,0x69482b,49,10,.076);
        A.bulb(u,2.319,1.446,.178,.046,.184,late,0xffd68b);

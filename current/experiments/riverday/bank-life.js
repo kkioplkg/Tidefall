@@ -6,6 +6,7 @@ import {frame,wood,cloth,bronze,porcelain} from './mesh.js';
 import {reachArm} from './reach-arm.js';
 import {visitor} from './visiting.js';
 import {session} from './parade.js';
+import {portEvening} from './port-evening.js';
 import {supper} from './supper.js';
 import {margotDelivery} from './margot-delivery.js';
 import {crossing,openUmbrella,carry,pauseAt,slicker} from './street-acts.js';
@@ -238,5 +239,5 @@ function byTheClock(p){
  }
 }
 export function oldBank(p){
- veranda(p);company(p);supper(p);promenade(p);byTheClock(p)
+ veranda(p);company(p);supper(p);promenade(p);portEvening(p);byTheClock(p)
 }
