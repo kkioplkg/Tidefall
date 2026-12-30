@@ -39,7 +39,7 @@ try{
     check(r.place({x:bx,z:bz,a:0,b:0,fov:65,shift:.56}),'pier');
     draw(r.view(),1169,t);use('歇业');
     check(seam.pantry===1,'closed counter retains the jar');
-    draw(r.view(),2174,t);use('烤的什么');
+    draw(r.view(),2174,t);use('果酱换一份面包');
     check(seam.pantry===2&&r.kept.northJar===2,'return');
     check(r.load(inTown),'back in kitchen');
     use('放在');use('回信');check(seam.pantry===3,'served');

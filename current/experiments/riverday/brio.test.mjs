@@ -30,5 +30,16 @@ try{
     assert.equal(spoke,visits+=baker)
  }
  assert(result[2][6]>=3&&result[2][6]<=4);
+ // A pear dropped off at 14:54 is posted at 15:09, after closing.
+ const late=await page.evaluate(()=>{
+    const {who:r,draw}=river;
+    const read=m=>{draw(r.view(),m,12);return r.action()?.label};
+    r.kept.farmPear=true;
+    const a=[read(894)];r.use();a.push(read(894),read(908.99),read(909));
+    r.use();a.push(read(909));return a
+ });
+ for(const [i,expected] of [/像飞船的梨/,/窗边的画/,/歇业牌/,/黄油箱下面的画/,/歇业牌/].entries())
+    assert.match(late[i],expected);
+ report.late=late;console.log(late);
  assert.deepEqual(report.issues,[])
 }finally{await finish()}

@@ -304,28 +304,41 @@ const local=(p,g,d,G)=>{
  for(let [u,v,a,person,j]of [[-.34,2.212,3.121,'reader',0],[-1.025,2.89,2.481,'neighbour',1],[-1.784,3.371,2.206,'elder',2],[-1.963,3.973,3.008,'child',3]]){
     neighbour({p,F:G,Y:E},u,v,a,person,{offset:1.04+2.039*j,fill:1.746,present:q=>q.m>=399+j*11&&q.m<588-j*14&&q.rain<.223})
  }
+ // The picture faces the street. It can be read after the counter shuts.
+ // Keep the prompt and the action on the same branch, including on reload.
+ const offers={posted:'看看黄油箱下面的画',closed:'看看 BRIO 的歇业牌',jam:'用花园路的果酱换一份面包',
+    pear:'把像飞船的梨给画画的人看',waiting:'问问窗边的画',bread:'问问今天烤的什么'};
+ function offer(k={}){
+    if(k.farmDrawing&&sketch.ready&&!k.pearPost)return 'posted';
+    if(!serving)return 'closed';
+    if(k.northJar===1&&p.seam)return 'jam';
+    if(k.farmPear&&!k.farmDrawing)return 'pear';
+    if(k.farmDrawing&&!sketch.ready)return 'waiting';
+    return 'bread'
+ }
  p.stories.push({x:G.at(0,1.66)[0],z:G.at(0,1.66)[1],r:2.936,
-    get label(){return serving?'问问今天烤的什么':'看看 BRIO 的歇业牌'},id:'brio',visit:(k,tell)=>{
-    if(k.farmDrawing&&sketch.ready&&!k.pearPost){
+    get label(){return offers[offer(p.kept)]},id:'brio',visit:(k,tell)=>{
+    const next=offer(k);
+    if(next==='posted'){
        k.pearPost=true;
        tell('柜台左边，黄油箱下面多了一幅小画。那只梨装上了舷窗，朝着环星飞去。',6580);
        return
     }
-    if(!serving){
+    if(next==='closed'){
        tell('明早六点见。西岸农场的黄油箱旁边，有张字条写着“给明天留一筐”。',5570);
        return
     }
-    if(k.northJar===1&&p.seam){
+    if(next==='jam'){
        k.northJar=2;p.seam.pantry=2;
        tell('“花园路的？这一罐我收下了。面包刚出炉，带回 8 号，告诉他们明天不用多放糖。”',6210);
        return
     }
-    if(k.farmPear&&!k.farmDrawing){
+    if(next==='pear'){
        k.farmDrawing=true;sketch.leave();
        tell('“呀，跟我们箱子上画的是同一只！画画的人就在窗边。过一刻钟，再来看看？”',5700);
        return
     }
-    if(k.farmDrawing&&!sketch.ready){
+    if(next==='waiting'){
        tell('“在给它画窗户呢，马上就好。”',4340);
        return
     }

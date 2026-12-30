@@ -131,13 +131,13 @@ try{
     journeys.push(route('pier'));
     walk(86.892,-55.985);walk(86.254,-61.322);
     frame(719);
-    use('烤的什么');
+    use('像飞船的梨');
     check(r.kept.farmPear&&r.kept.farmDrawing&&r.kept.farmWaybill,'carry pear');
     const close=aim(86.862,4.539,-62.801,87.781,3.921,-62.82,43,.47);
     frame(733.98,close,'before');
     check(!g.brio.sketch.o.visible,'sketch too early');
     frame(734,close,'drawing');
-    check(g.brio.sketch.o.visible,'sketch missing');use('烤的什么');
+    check(g.brio.sketch.o.visible,'sketch missing');use('黄油箱下面的画');
     check(r.kept.pearPost,'sketch response');
     frame(2175,close);
     check(g.brio.sketch.o.visible,'postcard next day');

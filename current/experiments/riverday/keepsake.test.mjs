@@ -202,16 +202,17 @@ if(process.env.HTML){
        // The recipe has a first-read state distinct from taking the jar.
        const jam=g.seam.lots[7].F.at(1.255,-2.412),counter=g.brio.G.at(.41,2.357);
        land(...jam);step();use('食谱');const recipe=book.write();use('带一罐');
-       land(...counter);step();use('烤的什么');const bread=book.write();
+       land(...counter);step();use('果酱换一份面包');const bread=book.write();
        book.read(recipe);use('带一罐');check(g.seam.pantry===1,'jar pickup');
        book.read(bread);check(g.seam.pantry===2,'bread pickup');
        land(...jam);use('放在');check(k.northJar===3,'kitchen');
        land(-917.117,-162.474);step(719);use('挑一只');
-       land(...counter);step();use('烤的什么');
+       land(...counter);step();use('像飞船的梨');
        const due=book.write();
-       step(734);use('烤的什么');check(k.pearPost,'posted sketch');
+       step(734);use('黄油箱下面的画');check(k.pearPost,'posted sketch');
        book.read(due);step(733.98);check(!g.brio.sketch.ready&&!k.pearPost,'too early');
        step(734);check(g.brio.sketch.ready,'due sketch');
+       step(913);use('黄油箱下面的画');check(k.pearPost&&r.action().label.includes('歇业牌'),'posted after hours');
 
        // Active views always come back to their safe standing point.
        const tea=g.stories.find(o=>o.id==='glass.tea');

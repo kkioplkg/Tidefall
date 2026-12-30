@@ -44,6 +44,8 @@
 
 [船屋](WO-08/skiff-shed-fair.jpg) → [长凳上的书](WO-08/skiff-bench-fair.jpg) → [船头](WO-08/ride-bow-gold.jpg) · [如何划船与验收](WO-08/notes.md)
 
+[梨的飞船画](WO-13f/notes.md)贴在面包亭外面。即使刚刚收摊，站在街上也还读得到。
+
 [八秒镜湖试听](WO-08c/minnow.mp3) · 按 O 开声音，在船头和船尾各听一程。[桨声、还艇与换乘](WO-08c/notes.md)
 
 ![在水上看金塔](WO-08/ride-astern-gold.jpg)
