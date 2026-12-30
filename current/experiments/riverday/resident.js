@@ -37,7 +37,7 @@ export const marks=[
  marker('north','北窗','148 层 · 平原与河流',aim(-355.36,M.lounge+eye,-1210.33,-884,0,-2780,62,.111),'glass'),
  marker('summit','露天星台','塔顶 · 俯瞰两岸',aim(-339.74,M.roof+eye,-1149.26,-62,0,-623,54,.109),'summit'),
  marker('park','镜湖栈桥','西岸 · 长椅望金塔',aim(-392,road+eye+.089,-97,-350,192,-1180,56,.785)),
- marker('boathouse','镜湖船屋','西南岸 · 六点开门借艇',(()=>{
+ marker('boathouse','镜湖船屋','西南岸 · 六点起借艇',(()=>{
     const [x,z]=shore(jetty.u,.356),[X,Z]=shore(jetty.u,19.932);
     return aim(x,timber.h+eye,z,X,2.92,Z,67,.513)
  })()),

@@ -68,6 +68,8 @@
 
 ## 镜湖借艇
 
+从[船屋前的坡口](../../play/current.html?seed=331&at=852#boathouse)出发，沿正前方木栈台下坡。面向湖水，右手边的绿艇叫 MINNOW。按 E 解缆，等小艇滑出去再按住 W。E 返航，再按一次 E 立即靠岸。每天 06:00 开借，19:45 收桨。普通阵雨照常，雷雨停航。[雷雨中的登记簿](../../play/current.html?seed=331&at=984#skiff-papers)仍可翻看，借艇不必先登记。
+
 [船屋](WO-08/skiff-shed-fair.jpg) → [长凳上的书](WO-08/skiff-bench-fair.jpg) → [船头](WO-08/ride-bow-gold.jpg) · [如何划船与验收](WO-08/notes.md)
 
 [梨的飞船画](WO-13f/notes.md)贴在面包亭外面。即使刚刚收摊，站在街上也还读得到。

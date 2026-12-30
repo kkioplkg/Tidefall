@@ -133,14 +133,14 @@ const route = [
  ['darter','08b/sedge-point-fair','sedge-point','A small blue visitor','翅膀透得过光','停着的时候，翅膀也在轻轻地动。蓝色的腹部上，一节一节扣着小小的黑环。','等它停下来。滚轮拉远，可以看到第二根香蒲。'],
  ['darterrain','08b/sedge-pair-rain','sedge-pair','After it took shelter','雨替它落了下来','午后的阵雨来了。刚才落脚的两根香蒲还在，再等也不见它飞回来。','沿水边往西，船屋的长廊可以躲雨。'],
  ['sedgecity','08b/sedge-song-blue','sedge-song','The lanterns across the water','对岸的窗开始亮了','快入夜，水边安静下来。一道道细长的灯影，一直往这边伸。','从这里抬头看一眼，再沿湖往船屋走。'],
- ['lakewalk','08/skiff-city-fair','skiff-city','Mirror Lake','又看见刚才那座塔','在南门前仰头看不到塔顶。换到湖的另一边，整座塔刚好装进木檐和栏杆之间。','向右转，沿木廊走四十来米就是借艇屋。'],
+ ['lakewalk','08/skiff-city-fair','skiff-city','Mirror Lake','又看见刚才那座塔','在南门前仰头看不到塔顶。换到湖的另一边，整座塔刚好装进木檐和栏杆之间。','稍向右看，顺着木栈台下坡就能借艇。沿有顶的长廊往右走四十来米，能找到登记簿。'],
  ['friends','10b/skiff-friends-fair','skiff-friends','One more cup','一块儿来的','长凳上多了两只小杯子。两个人都背对着草地，一起看着湖。','顺着木廊往右前方走几步，靠近花盆旁的空长椅，按 E 坐下。'],
  ['rainbook','13e/port-north-walk-rain','port-north-walk','A dry book','把书护在伞下','一只手撑伞，另一只手把书抱在怀里。刚才看风景的人还等在画棚下。','沿碎石路慢慢走。另一段湖岸上有人拎着包，伞是深绿色的。'],
  ['rainwait','09b/skiff-wait-rain','skiff-wait','Summer shower','等这阵雨过去','几个人从环湖小路跑过来躲雨。长凳上的书还扣着，草帽的主人去哪儿了呢？','在靠背长椅前按 E 坐下，T 可以查天气、挑一个傍晚。'],
- ['boatbook','09b/skiff-papers-blue','skiff-papers','Last launch','第一位借船的人','名字是第一位借它出湖的人起的。铜筹已经磨圆了边，纸上还看得出好几个人的笔迹。','按 E 读登记簿。06:00 到 19:45 开放，雷雨天暂歇。'],
+ ['boatbook','09b/skiff-papers-blue','skiff-papers','Last launch','第一位借船的人','名字是第一位借它出湖的人起的。铜筹已经磨圆了边，纸上还看得出好几个人的笔迹。','按 E 读登记簿。小艇 06:00 开借，19:45 收桨，遇雷雨停航。'],
  ['mirror','08/ride-astern-gold','skiff-launch','MINNOW  /  01','把桨放进晚霞里','从船尾望过去，飞行器划过塔尖。停一会儿，水面又把整座城接了回来。','进入游戏后按 E 解缆。W / S 划桨，A / D 转向，V 看船头，E 返航。'],
  ['bow','08/ride-bow-gold','skiff-launch','Row into the light','听一会儿湖水','船头朝着城里的灯，旧港和老街藏在右岸的树后。下次可以从另一边绕过芦苇岛。','O 开声音，E 解缆。滑出栈台后按 W 划桨，V 换到船头。听听哪支桨先碰到水。'],
- ['bluehour','09b/ride-astern-blue','skiff-launch','19.29','桨尖的星球','日落以后，先是塔顶，再是湖面，慢慢浮出一条金线。等波纹散开，水底还有半个星球。','按 E 离岸，往前划一会儿，V 看船头。到 19:45 会自动还艇。'],
+ ['bluehour','09b/ride-astern-blue','skiff-launch','19.29','桨尖的星球','日落以后，先是塔顶，再是湖面，慢慢浮出一条金线。等波纹散开，水底还有半个星球。','按 E 离岸，往前划一会儿，V 看船头。19:45 开始自动返航，按 E 可以直接靠岸。'],
  ['truck','10/farm-cart-316','farm-cart','05.16','还有两分钟','谷仓的门开了一条缝。小车装满了第一批货，车灯开着，院子里还是深蓝色。','等到 05:18 看它开出院子。路上遇见你，它会升高让行。'],
  ['milk','10/farm-crossing-350','farm-crossing','Old quay','谁比面包师起得早','沿着湖边的小路绕了半圈，那辆小车正从旧港桥上经过。','朝老街的方向看。05:56 到 06:16，车会停在面包亭背后。'],
  ['orchard','10/farm-honesty-fair','farm-honesty','Help yourself','一只长得像飞船的梨','摊位上没有价目表。花瓶旁的铜罐里，有人放了几枚小小的铜筹。','在左边按 E 挑一只梨。往右挪两步可以看铜罐。'],
@@ -321,7 +321,7 @@ function refresh(){
     const short=parts.length>1?parts.slice(1).join(' · '):parts[0];
     display(q,(parts.length>1?parts[0]:q.name)+'   /   '+q.view,short,
       r?.[5]||q.title+'。本张实机取景使用 '+q.draws+' 次绘制调用，三角面数为 '+q.tris+'。',
-      r?.[6]||({'skiff-water':'照片在水上拍摄。先到栈台，天气允许时在 06:00 至 19:45 按 E 解缆。','bank-walk':'从卵石岸入场，面前的河栏外就是照片里的水边。','skiff-book':'走到登记簿前按 E。雷雨时小艇停航，仍然可以留下来读一会儿。'}[q.view])||(q.view.startsWith('sample-')?'独立搭建的比例样街只在验收版中出现。':'入场位置选在附近可以落脚的地点。'),r?.[2]||arrivals[q.view])
+      r?.[6]||({'skiff-water':'照片从湖面回望。进城后已在栈台尽头，按 E 解缆。06:00 开放，19:45 收桨，雷雨停航。','bank-walk':'从卵石岸入场，面前的河栏外就是照片里的水边。','skiff-book':'按 E 翻登记簿。雷雨时小艇停航，仍然可以在这里读一会儿。'}[q.view])||(q.view.startsWith('sample-')?'独立搭建的比例样街只在验收版中出现。':'入场位置选在附近可以落脚的地点。'),r?.[2]||arrivals[q.view])
  }else{
     current=Math.max(0,route.findIndex(a=>a[0]===h));
     cursor=-1;previousStop=current;lastGrid=null;
