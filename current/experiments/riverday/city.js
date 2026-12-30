@@ -11,15 +11,20 @@ const mortar=[0xc1af93,0xc9ac93,0x945a45,0xbb9272,0x856854,0xa78265,0xdbc6ac,0xd
 const metals=[0x627076,0x575769,0x3c474f,0x9b8872,0x778687,0x79634d,0x7d7673,0x444653,0x756157];
 const choose=(v,r)=>v[floor(v.length*r())];
 export function district(p){
- const R=rng(919163),block=new Map();
+ const R=rng(919163),block=new Map(),districts=new Map();
  const parks=[[161,219,176],[-299,-218,394],[-721,-642,198],[-949,-865,191],[-445,-1476,174],[397,-607,124],[741,-1127,173],[722,195,194],[148,-1594,141]];
  const added=[],greenery=[];
  const sectors=[],sites=fabric(p),V=rng(3383);
  p.wards=sectors;
  function zone(i,j){
-    const k=floor(i/239)+' / '+floor(j/239);
+    const cell=239,group=2*cell;
+    const k=floor(i/cell)+' / '+floor(j/cell);
     const name='Estuary · '+k;
-    if(!block.has(k))block.set(k,{g:new Draw(name),f:new Draw(name+' infill'),d:new Draw(name+' streets'),ground:new Draw(name+' lawns')});
+    if(!block.has(k)){
+       const tile=floor(i/group)+' / '+floor(j/group);
+       if(!districts.has(tile))districts.set(tile,{g:new Draw('Ward group · '+tile),ground:new Draw('Ward plots · '+tile)});
+       block.set(k,{tile,g:new Draw(name),ground:districts.get(tile).ground,f:new Draw(name+' infill'),d:new Draw(name+' streets')})
+    }
     return block.get(k)
  }
  const mainStreet=route.slice(1).map((v,i)=>chord(route[i],v));
@@ -219,10 +224,20 @@ export function district(p){
  for(let [x,z,w,d,h,a,k]of edge){
     if(free(x,z,27)&&!added.some(o=>hypot(o.x-x,o.z-z)<48))building(x,z,w,d,h,a,k,true,true)
  }
- for(let {g,f,d,ground}of block.values()){
-    p.add(g,{role:'wards'});
+ // Preserve independent bounds for dense blocks and all short-range trim.
+ // Neighbouring light shells share one draw, including the far shadow pass.
+ for(let {g,f,d,tile}of block.values()){
+    if(g.i.length>=3*2000)p.add(g,{role:'wards'});
+    else{
+       const batch=districts.get(tile).g,base=batch.p.length/3;
+       for(const key of ['p','n','b','t','c'])for(const v of g[key])batch[key].push(v);
+       for(const i of g.i)batch.i.push(i+base)
+    }
     p.add(f,{role:'ward-windows',cut:277,layer:false});
-    p.add(d,{role:'lanes',cut:197,layer:false});
+    p.add(d,{role:'lanes',cut:197,layer:false})
+ }
+ for(const {g,ground} of districts.values()){
+    p.add(g,{role:'wards'});
     p.add(ground,{role:'sites',cast:false,layer:false})
  }
  p.parcels=added;p.starts=greenery;p.urban=sites

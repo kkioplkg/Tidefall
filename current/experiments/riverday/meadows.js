@@ -47,9 +47,10 @@ export function upland(x,z){
  const y=tidalHeight(x,z,h,gap);
  return reachStudy?gradeSeam(x,z,northernLand(x,z,y)):y
 }
+import {meadowTiles} from './meadow-tiles.js';
 import {distantFields} from './distant-fields.js';
 export function prairie(p){
- const farFields=distantFields(p);
+ const farFields=distantFields(p),inland=[];
  // Hedges, field margins and rushes grow on the triangulated surface,
  // including the irregular edge along the river. Query a short list of
  // strips rather than planting at an unrelated analytical height.
@@ -158,6 +159,8 @@ export function prairie(p){
     geom.setIndex(ix);geom.computeVertexNormals();
     geom.computeBoundingSphere();geom.name='The open country';
     const rim=end<=-3400&&start>=-8250;
+    // Only the inland reach. The coastal and far-field meshes have their own visibility rules.
+    if(reachStudy&&!rim&&end<=-1827&&start>=-3445){inland.push(geom);return}
     const mesh=p.add(geom,{role:'land',cast:false,layer:rim});
     if(reachStudy&&rim)farFields.add(mesh,r,ds,s,end)
  }
@@ -231,6 +234,8 @@ export function prairie(p){
        lookup.get(j).push(slice)
     }
  }
+ for(const g of meadowTiles(inland))p.add(g,{role:'land',cast:false,layer:false});
+ inland.length=0;
  stitch();farFields.finish();
  p.add(slope,{role:'land',cast:false,layer:false})
 }
