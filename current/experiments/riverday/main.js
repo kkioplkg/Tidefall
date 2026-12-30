@@ -61,8 +61,8 @@ function begin(){
  const sound=soundscape(notice),menu=$('panel'),hud=$('hud');
  let quality=clamp(+saved?.quality||(windStudy&&innerWidth>=930?2:1),0,2);if(saved?.quality===0)quality=0;
  let state='title',active='',defer=0,aimed=0,down=false,readyTime=0,prevRegion='',disk=0,okSave=true,advance=0,freezeUntil=0,ext=0;
- g.exploring=()=>state==='play';g.sound=sound;
- let pointer=null,stick={x:0,y:0,run:false},held=new Set();
+ g.exploring=()=>state==='play'&&!active;g.sound=sound;
+ let pointer=null,pinch=null,stick={x:0,y:0,run:false},held=new Set();
  const map=atlas(g,who,travel,close,notice),wx=almanac({cal,time,zone,notice,onJump(){sceneTime+=.076;freezeUntil=performance.now()+460;change=2},onDismiss:close});
  let titleBase=0,where=0,hint=0,hotkey='',lastMode='';
  function refresh(){
@@ -91,7 +91,7 @@ function begin(){
     change=1
  }
  function release(){
-    held.clear();pointer=null;stick.x=stick.y=0;$('moPad').firstElementChild.style.transform='';
+    held.clear();pointer=pinch=null;stick.x=stick.y=0;$('moPad').firstElementChild.style.transform='';
     who.stop()
  }
  function arrive(m){
@@ -199,6 +199,11 @@ function begin(){
     if(who.scenic()){hint=0;map.cancel();change=2;prevRegion=''}
  }
  if(reachStudy)$('flyAlong').onclick=sail;
+ function aimScope(){
+    if(!g.taken?.scope||active||state!=='play')return;
+    who.changeBody(small.matches);change=2;aimed=performance.now();canvas.focus({preventScroll:true})
+ }
+ $('aimScope').onclick=aimScope;
  function interact(){
     const q=who.use();
     if(reachStudy&&who.airborne&&!q)notice('脚下不适合落脚。移到平地或桥面，再按 E。F 可回到起飞处。',3670);
@@ -268,7 +273,7 @@ function begin(){
        case 'KeyN':map.toggle();break;
        case 'KeyH':body.classList.toggle('clean');break;
        case 'KeyP':photo();break;
-       case 'KeyZ':who.zoom(p.fov<49?66:31);break;
+       case 'KeyZ':if(g.taken?.scope)aimScope();else who.zoom(p.fov<49?66:31);break;
     }
  }
  addEventListener('keydown',keydown);
@@ -278,18 +283,39 @@ function begin(){
     e.preventDefault();who.zoom(p.fov*Math.exp(clamp(e.deltaY,-124,124)*.00163));aimed=performance.now()
  },{passive:false});
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+ const finger=e=>({id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'});
+ const span=other=>max(8,hypot(pointer.x-other.x,pointer.y-other.y));
  canvas.onpointerdown=e=>{
-    if(state!=='play'||active||pointer)return;
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);
+    if(state!=='play'||active)return;
+    if(pointer){
+       if(!pointer.touch||e.pointerType!=='touch'||pinch||(!g.taken?.scope&&!g.taken?.bearing))return;
+       const other=finger(e);
+       pinch={other,start:span(other),lens:Math.tan(p.fov*Math.PI/360),seat:g.taken}
+    }else pointer=finger(e);
+    canvas.setPointerCapture(e.pointerId);
     canvas.focus({preventScroll:true})
  };
  canvas.onpointermove=e=>{
-    if(!pointer||pointer.id!==e.pointerId)return;
+    if(!pointer)return;
+    if(pinch){
+       if(pointer.id===e.pointerId)pointer=finger(e);
+       else if(pinch.other.id===e.pointerId)pinch.other=finger(e);
+       else return;
+       if(pinch.seat===g.taken){
+          who.zoom(Math.atan(pinch.lens*pinch.start/span(pinch.other))*360/Math.PI);
+          aimed=performance.now()
+       }
+       return
+    }
+    if(pointer.id!==e.pointerId)return;
     const a=e.clientX-pointer.x,b=e.clientY-pointer.y;pointer.x+=a;pointer.y+=b;
     const f=(e.pointerType==='touch'?2:1)*Math.PI*p.fov/180/max(307,innerHeight)*1.85;
     who.glance(-a*f,-b*f);aimed=performance.now()
  };
- canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{if(pointer?.id===e.pointerId)pointer=null};
+ canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+    if(pointer?.id===e.pointerId){pointer=pinch?.other??null;pinch=null}
+    else if(pinch?.other.id===e.pointerId)pinch=null
+ };
  const pad=$('moPad');
  function slide(e){
     if(!pad.hasPointerCapture(e.pointerId))return;
@@ -305,7 +331,10 @@ function begin(){
  function pump(dt,t){
     const turn=key('ArrowLeft')-key('ArrowRight'),tilt=key('ArrowUp')-key('ArrowDown'),fast=key('ShiftRight','ShiftLeft')||stick.run;
     const u=key('KeyD')-key('KeyA')+stick.x,v=key('KeyW')-key('KeyS')+stick.y;
-    if(turn||tilt){who.glance(turn*dt*1.623,tilt*dt*1.16);aimed=performance.now()}
+    if(turn||tilt){
+       const k=g.taken?.scope?p.fov/59:1;
+       who.glance(turn*dt*1.623*k,tilt*dt*1.16*k);aimed=performance.now()
+    }
     const lift=key('Space')-key('ControlLeft','ControlRight','KeyC');
     // Sub-steps keep the collision radius consistent at lower GPU rates.
     const n=max(1,Math.ceil(dt/.027));
@@ -318,12 +347,16 @@ function begin(){
     if(title!==prevRegion){prevRegion=title;$('area').textContent=a;$('locality').textContent=b}
     wx.header(q);map.tick();
     const act=who.action(),text=act?.label||'';
-    if(text!==lastAction){lastAction=text;$('actHere').hidden=!text;$('say').textContent=text}
+    if(text!==lastAction){
+       lastAction=text;$('actHere').hidden=!text;$('actionRow').hidden=!text;
+       $('say').textContent=text;$('aimScope').hidden=!g.taken?.scope
+    }
+    if(g.taken?.scope&&$('nextBody').textContent!==g.taken.nextBody)$('nextBody').textContent=g.taken.nextBody
     $('intro').hidden=hint<=now||!!text||!!map.pin||!$('toast').hidden;
     $('keys').style.opacity=(now-readyTime<13900&&!text)?'1':'0';
     $('keys').hidden=now-readyTime>14800;
     $('wash').style.opacity=who.fade;
-    if(lastMode!==who.mode){lastMode=who.mode;change=2}
+    if(lastMode!==who.mode){lastMode=who.mode;hud.classList.toggle('reading',lastMode==='sit');change=2}
  }
  function size(level,frame=false){
     const ratio=innerWidth/innerHeight;

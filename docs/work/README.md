@@ -126,6 +126,12 @@
 
 ![二层的家](WO-14a/home27-lounge-blue.jpg)
 
+## 金塔的南窗和星台
+
+[从窗台认出旧港桥](index.html#sill) · [跟在后面的小鳐](index.html#goldfish) · [倒一杯薄荷茶](index.html#mint) · [十四楼的灯](index.html#fourteen) · [等小卫星经过](index.html#transit) · [互动实拍与走法](WO-14b/notes.md)
+
+![南窗的两条鳐](WO-14b/glass-pair-fair.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

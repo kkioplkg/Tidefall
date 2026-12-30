@@ -59,8 +59,11 @@ h1,h2,p{margin:0;font-weight:400}
 #info{position:absolute;bottom:max(22px,4.3vh);left:4%;right:4%;gap:12px;flex-direction:column;text-align:center}
 #info>*,#toast,#radio{border-radius:5px;background:#0a192ac9;box-shadow:0 2px 30px #11162412}
 #intro{padding:10px 21px;font-size:14px}
-#actHere,#heading{padding:7px 14px;min-height:40px;text-shadow:none}
-#actHere{color:#fff4d9;gap:.91em;pointer-events:auto}
+#actHere,#aimScope,#heading{padding:7px 14px;min-height:40px;text-shadow:none}
+#actHere,#aimScope{color:#fff4d9;gap:.91em;pointer-events:auto}
+#aimScope{border-left:1px solid #f6dfad45;color:#ffe6b9}
+#actionRow{max-width:100%}
+@media(max-width:720px){#actHere,#aimScope{gap:.48em;padding:7px 10px}#hud:has(#actHere:not([hidden]))~#toast{bottom:calc(20vh + 61px)}}
 #info button:hover{background-color:#243a49e8}
 kbd{font:18px/1 Barlow;border:1px solid #f4d69aab;color:var(--gold);border-radius:4px;padding:2px 5px 3px}
 #heading{display:flex;align-items:center;gap:13px;font-size:14px;padding-block:3px}#heading i{display:block;color:var(--gold);font-size:22px;font-style:normal}#unpin,#hush{font-size:22px;min-height:29px;padding:0 5px}
@@ -154,6 +157,9 @@ dd{margin:0;color:#d3dcdb}dt{color:#f9d195;letter-spacing:.042em}
  #moments button,.pace button,#districts button{padding:0 .47em}
  #timeSelect{font-size:23px}#wind,.status,#description,#regionFlag{font-size:12px}
  #journey{padding-top:7px}#description{margin:3px 0 7px}#point{font-size:16px}
+}
+@media(orientation:portrait) and (max-width:720px){
+ #hud.reading:has(#actHere:not([hidden]))~#radio[hidden]~#toast{top:max(111px,16vh);bottom:auto;font-size:13px;padding:10px 14px}
 }
 @media(max-height:500px){
  .lower{bottom:10px}.arrival,.ornament,#keys{display:none}#panel{padding:1.6vh 2vw}.mapBody{height:350px}

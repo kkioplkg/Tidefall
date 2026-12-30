@@ -211,12 +211,25 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        notice('已落地　·　'+neighbourhood(p)[0],2300)
     },'touchdown')
  }
+ let slew=null;
+ function changeBody(noMotion=false){
+    if(!g.taken?.sight)return;
+    const goal=g.taken.sight();
+    if(noMotion){Object.assign(p,goal);slew=null;return}
+    slew={a:p.a,b:p.b,fov:p.fov,goal,t:0}
+ }
  function sit(q,inside=false){
+    slew=null;
+    if(q.scope)q.moon=false;
     seat={...p};g.taken=q;mode='sit';stop();
     Object.assign(p,{x:q.x+(inside?H.x:0),y:q.y+(inside?H.y:0),z:q.z+(inside?H.z:0),a:q.a,b:q.b,fov:q.fov,shift:q.scope?0:(q.shift??.518)});
-    notice(q.message??(q.scope?'拖动转向　·　滚轮调焦　·　E 离开望远镜':'拖动环顾　·　E 或移动起身'))
+    const touch=globalThis.matchMedia?.('(pointer:coarse)').matches;
+    const steer=touch?'拖动转向　·　双指缩放':'拖动转向　·　滚轮缩放　·　Z 切换天体';
+    const help=q.scope?steer:touch?'拖动环顾　·　移动起身':'拖动环顾　·　E 或移动起身';
+    notice((q.message??help)+(q.bearing&&touch?'　左右拖动，双指缩放。':''))
  }
  function glance(u,v){
+    slew=null;
     if(mode==='postcard')return;
     g.iris.book.release();
     if(outing){
@@ -230,6 +243,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
     p.a+=u;p.b=clamp(p.b+v,-1.435,1.436);
  }
  function zoom(n){
+    slew=null;
     if(mode==='postcard')return;
     if(outing){outing.zoom=clamp(n,19,86)/across(outing.t).fov;return}
     if(!lift&&!warp){g.iris.book.release();p.fov=g.taken?.scope?clamp(n,6,42):clamp(n,19,86)}}
@@ -399,7 +413,16 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        else {g.inn.letter.advance(dt);return}
     }
     if(seat&&(u||v||y))stand();
-    if(seat)return;
+    if(seat){
+       if(slew&&g.taken?.scope){
+          slew.t+=dt;
+          const f=ease(0,.43,slew.t),to=slew.goal;
+          p.a=turn(slew.a,to.a,f);p.b=lerp(slew.b,to.b,f);
+          p.fov=lerp(slew.fov,to.fov,f);
+          if(slew.t>=.43)slew=null
+       }
+       return
+    }
     const speed=flight?(fast?131:35.6):(fast?7.26:stealth?1.38:3.418);
     const L=max(1,hypot(u,v)),pace=speed/L,k=-expm1(-dt*(flight?11:19));
     const side=cos(p.a),forward=sin(p.a);
@@ -442,7 +465,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  at('origin',true);
  return {p,shoulder,place,at,ground,load,save,kept,fly,scenic,
    get rowing(){return paddle.boat},switchEye(){if(paddle.active())paddle.lens();else shoulder.toggle()},
-   get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,update,view,stop,
+   get cruise(){return outing&&{name:cue(outing.t),t:outing.t,hold:outing.hold,duration:flightTime}},stand,use,action,glance,jump,zoom,changeBody,update,view,stop,
    get shield(){return !flight&&(covered(p)||indoors(p.place)||lift||p.level==='glass'||inHome()&&p.z>H.z||p.place==='stairs'||p.place==='arcade'||p.place==='winter'||p.place==='liner'||p.place==='echo'||p.place==='portico'||p.place==='meridian'||p.place==='mailhall'||p.place==='eastwalk'||p.place==='eastshop'||p.place==='portside'||p.place==='boatshed')?1:0},
    get mode(){return mode},get voyage(){return voyage},get moving(){return walking||paddle.active()||!!voyage||!!lift||!!warp},get ride(){return lift},get fade(){return transition},get steps(){return stepLength},get airborne(){return !!flight}}
 }
