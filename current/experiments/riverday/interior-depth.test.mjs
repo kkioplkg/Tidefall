@@ -15,12 +15,14 @@ const frames=[
  ['home27-notes',2174,2],['home27-lounge',1169,0],['home27-before',1169,1],
  ['linn-register',2174,2],['linn-nightdesk',1380,0],['linn-teller',984,1],
  ['inn-desk',1169,2],['inn-window',2174,1],['inn-room',2174,0],
+ ['plaza',1169,2],['door',2174,0],['meridian-stoop',723,1],['east-flank',1169,2],
+ ['east-vale',984,1],['passage-spill',1169,2],['arbor-porch',2174,2],['west-mews',1169,0,false],
  ['bridge',1169,2,false],['miette-front',452,0,false],['sedge-point',2174,1,false],
  ['glass-bay',2174,2,false],['north-window',984,0,false],['summit-lens',1169,2,false]
 ];
-const views=frames.map(([key,m,q,inside=true])=>{
+const views=frames.map(([key,m,q,covered=true])=>{
  assert(cameras[key],key);
- return {key,m,q,inside,args:cameras[key]}
+ return {key,m,q,covered,args:cameras[key]}
 });
 const {p:page,report,finish}=await start('interior-depth','?still&seed=331');
 try{
@@ -57,7 +59,7 @@ try{
           return null
        }finally{gl.deleteQuery(query)}
     };
-    for(const {args,key,m,q,inside} of views){
+    for(const {args,key,m,q,covered} of views){
        model.resize(w,h,q);
        const v=aim(...args);
        api.enabled=false;draw(v,m,12);read(pixel);
@@ -65,8 +67,8 @@ try{
        check(!api.count&&!root.visible,'previous proxies survived at '+key);
        api.enabled=true;
        const on=draw(v,m,12);read(b);
-       check(inside?api.count>0:api.count===0,'unexpected coverage at '+key);
-       if(!inside)check(off.draws===on.draws&&off.triangles===on.triangles,'outside overhead at '+key);
+       check(covered?api.count>0:api.count===0,'unexpected coverage at '+key);
+       if(!covered)check(off.draws===on.draws&&off.triangles===on.triangles,'inactive overhead at '+key);
        let changed=0;
        for(let i=0;i<a.length;i+=4){
           if(a[i]!==b[i]||a[i+1]!==b[i+1]||a[i+2]!==b[i+2]||a[i+3]!==b[i+3])changed++

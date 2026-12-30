@@ -1,10 +1,15 @@
-// Early depth for the inhabited rooms. Re-use a subset of the existing
+// Early depth for rooms and the foot of Meridian. Re-use a subset of the existing
 // opaque wall triangles. No extra surface or substitute silhouette. The
 // colour pass still draws every object, including both sides of each window.
 import * as T from 'three';
 import {home,meridian} from './layout.js';
 
-const reach=7;
+const reach=7,streetReach=103;
+function podium(role,b){
+ return (role==='gold'||role==='porticoes')&&b.min.y<48&&
+    b.max.x>meridian.x-98&&b.min.x<meridian.x+98&&
+    b.max.z>meridian.z-98&&b.min.z<meridian.z+98
+}
 const shells=new Set(['porticoes','arcade-trim','door','stairs','joinery','mansards',
  'emporiums','quay-flats','fronts','houses','inlay','street-willow','street-meridian']);
 
@@ -26,7 +31,10 @@ function interior(g,{x,y,z}){
 
 // Position buffers remain shared. Faces below a quarter square metre
 // (hardware, sashes and small props) cost more than they save.
-function broadFaces(geo,area=.255){
+// From the street, only the lower storeys and the largest panels repay
+// the extra draw. Keep whole triangles even when they straddle that cut.
+function broadFaces(geo,street){
+ const area=street?3.65:.255;
  const pos=geo.attributes.position;
  const index=geo.index;
  if(geo.groups.length||!index||!pos||pos.itemSize!==3||pos.normalized||pos.isInterleavedBufferAttribute||
@@ -34,6 +42,7 @@ function broadFaces(geo,area=.255){
  const ids=index.array,p=pos.array,keep=[];
  for(let i=0;i<ids.length;i+=3){
     const a=3*ids[i],b=3*ids[i+1],c=3*ids[i+2];
+    if(street&&Math.min(p[a+1],p[b+1],p[c+1])>86)continue;
     const x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2];
     const X=p[c]-p[a],Y=p[c+1]-p[a+1],Z=p[c+2]-p[a+2];
     const u=y*Z-z*Y,v=z*X-x*Z,w=x*Y-y*X;
@@ -43,6 +52,13 @@ function broadFaces(geo,area=.255){
  const g=new T.BufferGeometry();
  g.setIndex(keep);g.setAttribute('position',pos);
  g.boundingSphere=geo.boundingSphere;g.boundingBox=geo.boundingBox;
+ if(street){
+    // A shared position buffer still contains the 640 m crown. Bound only
+    // the indexed subset, so facing away skips the entire street pass.
+    const box=new T.Box3(),v=new T.Vector3();
+    for(const i of keep)box.expandByPoint(v.fromBufferAttribute(pos,i));
+    g.boundingBox=box
+ }
  return g
 }
 
@@ -65,37 +81,58 @@ export function interiorDepth(g){
     vertexShader:project,fragmentShader:'void main(){gl_FragColor=vec4(0.);}'
  });
  const root=new T.Group(),identity=new T.Matrix4(),items=[];
+ const view=new T.Frustum(),clip=new T.Matrix4(),rays=new T.Box3(),ray=new T.Vector3();
  root.name='Indoor depth';root.visible=false;
- for(const o of g.list){
-    const geo=o.geometry,b=geo.boundingBox;
-    if(o.parent!==scene||o.material!==wall||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh||
-       geo.morphAttributes.position||!b||!o.layers.isEnabled(0)||!shells.has(o.userData.role)||
-       b.max.x-b.min.x>218||b.max.z-b.min.z>218||!nearby(b))continue;
-    const cells=broadFaces(geo);
-    if(!cells)continue;
+ function add(o,geo,street){
+    const cells=broadFaces(geo,street);
+    if(!cells)return;
     // Layer zero only, never the mirror, sun or wide shadow cameras.
     const copy=new T.Mesh(cells,material);
     copy.name='Depth / '+o.name;copy.renderOrder=-490;
     copy.matrixAutoUpdate=false;copy.layers.set(0);
-    root.add(copy);items.push({o,b,geo,copy});
+    root.add(copy);items.push({o,b:cells.boundingBox,geo,copy,street});
     api.faces+=cells.index.count/3;api.bytes+=cells.index.array.byteLength
+ }
+ for(const o of g.list){
+    const geo=o.geometry,b=geo.boundingBox,role=o.userData.role;
+    if(o.parent!==scene||o.material!==wall||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh||
+       geo.morphAttributes.position||!b||!o.layers.isEnabled(0)||
+       b.max.x-b.min.x>218||b.max.z-b.min.z>218)continue;
+    if(shells.has(role)&&nearby(b))add(o,geo,false);
+    if(podium(role,b))add(o,geo,true)
  }
  api.source=items.length;api.enabled=api.source>0;
  if(!api.enabled)return api;
  scene.add(root);
  g.ticks.push(()=>{
     api.count=0;
-    root.visible=api.enabled&&interior(g,camera.position)&&wall.depthWrite&&!wall.transparent&&wall.visible&&
+    const p=camera.position,indoor=interior(g,p);
+    const court=!indoor&&p.y>0&&p.y<36&&Math.abs(p.x-meridian.x)<185&&Math.abs(p.z-meridian.z)<186;
+    root.visible=api.enabled&&(indoor||court)&&wall.depthWrite&&!wall.transparent&&wall.visible&&
        !wall.wireframe&&wall.side===material.side&&!scene.overrideMaterial&&scene.matrixWorld.equals(identity);
     if(!root.visible)return;
-    for(const {o,b,geo,copy} of items){
+    if(court){
+       view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),
+          camera.coordinateSystem,camera.reversedDepth);
+       // Long facades can straddle several frustum planes even behind the
+       // observer. Also test the world axes, including off-centre lenses.
+       rays.makeEmpty().expandByPoint(p);
+       for(let x=-1;x<=1;x+=2)for(let y=-1;y<=1;y+=2){
+          ray.set(x,y,.5).applyMatrix4(camera.projectionMatrixInverse);
+          ray.multiplyScalar(-camera.far/ray.z).applyMatrix4(camera.matrixWorld);
+          rays.expandByPoint(ray)
+       }
+    }
+    for(const {o,b,geo,copy,street} of items){
        copy.visible=false;
-       if(!o.visible||o.parent!==scene||o.material!==wall||o.geometry!==geo||!o.layers.isEnabled(0)||
-          geo.drawRange.start||geo.drawRange.count!==Infinity||b.distanceToPoint(camera.position)>reach)continue;
+       if(street!==court||!o.visible||o.parent!==scene||o.material!==wall||o.geometry!==geo||!o.layers.isEnabled(0)||
+          geo.drawRange.start||geo.drawRange.count!==Infinity||b.distanceToPoint(p)>(street?streetReach:reach))continue;
+       if(street&&(!rays.intersectsBox(b)||!view.intersectsBox(b)))continue;
        if(o.matrixAutoUpdate)o.updateMatrix();
        if(!o.matrix.equals(identity))continue;
        copy.frustumCulled=o.frustumCulled;copy.visible=true;api.count++
     }
+    root.visible=api.count>0
  });
  return api
 }

@@ -41,4 +41,6 @@
 
 [窗户检查](../../../current/experiments/riverday/meridian-glass.test.mjs)从不同位置向 30 户投出 180 条视线，检查窗前有没有多余的墙面。另测了 33 格临街书廊、28 处阳台、花园的座位视线和 148 层的灯带宽度。[花园检查](../../../current/experiments/riverday/garden-lift.test.mjs)覆盖换乘、两张长椅、门禁、回程和原来的星台电梯。
 
+街角多了能看进屋的窗。靠近塔脚时，支持反向深度的设备会先用原有的大块实墙判断遮挡，减少对墙后景物的计算。玻璃、房间和家具仍照常绘制。[画面对照测试](../../../current/experiments/riverday/interior-depth.test.mjs)在 26 个视角分别开关这一步，逐像素比较画面。走到西巷背对金塔时，测试还会确认没有额外的绘制。
+
 [窗格与楼层](../../../current/experiments/riverday/meridian-grid.js) · [室内和反射](../../../current/experiments/riverday/meridian-glass.js) · [花园](../../../current/experiments/riverday/meridian-conservatory.js) · [换乘梯](../../../current/experiments/riverday/garden-lift.js) · [Formia](../../../current/experiments/riverday/formia.js) · [迁移试验](../../migration.md) · [回沿河画册](../)
