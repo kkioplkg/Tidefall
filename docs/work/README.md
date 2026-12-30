@@ -138,6 +138,12 @@
 
 ![有人把回音写在下一页](WO-04b/page-p0.jpg)
 
+## 镜湖的两根香蒲
+
+[从画架旁出发](index.html#lakebend) · [蓝蜻蜓](index.html#darter) · [它一来一回的路](index.html#twoheads) · [对岸灯火](index.html#sedgecity) · [同一片水岸的前后对照](WO-08b/notes.md)
+
+![在草尖停了一会儿](WO-08b/perched.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)

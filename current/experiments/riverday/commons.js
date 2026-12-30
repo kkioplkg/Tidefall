@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {Draw,frame,oct,chord,sides,oval,ring,expand,edgeLoop,solid,bronze,wood,glass,porcelain,slate,glow,grass,plant,cloth,street,linear,rng} from './mesh.js';
-import {reservedShore} from './slipway.js';
+import {summerVisitor} from './darter.js';
+import {bulrush,marshFan} from './wetland.js';
 import {bankHeight,pondEdge,lakeBoundary,trails,landing as B,pavilion as H} from './reserve.js';
 import {road as Y,banks,link} from './layout.js';
 import {word} from '../highline/garden/sign.js';
@@ -106,9 +107,13 @@ function lilyBed(d){
  }
 }
 function lakeside(p){
- const R=rng(23841),g=new Draw('Mirror lake · meadow edges'),d=new Draw('Mirror lake · iris'),canes=new Draw('Lowland · tree line');
+ const R=rng(23841),g=new Draw('Mirror lake · meadow edges');
+ // Index near details by arc. A single lake-sized box would submit every
+ // stem even from the far side of the lake, twice with their reflections.
+ const perches=[];
+ const arcs=Array.from({length:8},(_,i)=>new Draw('Mirror lake · reeds '+(i+1)));
  for(let i=0;i<261;i++){
-    const a=T2*i/261,m=R();
+    const a=T2*i/261,m=R(),d=arcs[floor(i*arcs.length/261)];
     const [c,e]=pondEdge(a,-.377);
     if(sin(a*5.116)+R()<.03||abs(c-B.x)<6.31&&abs(e-B.z)<24.83)continue;
     for(let j=0;j<9;j++){
@@ -121,17 +126,17 @@ function lakeside(p){
           z=-110.27-.275*u+.0021*u*u+.182*(z+110.64+.275*d);
           x=-413.8+u
        }
-       const y=reservedShore(x,z,.177)?-4:bankHeight(x,z)-.127,r=(.741*R()+.216)*(inlet?.56:1);
+       const r=(.741*R()+.216)*(inlet?.56:1);
        const q=R();
        const foot=x< -406.5&&x> -449&&z> -120&&z< -84;
        if(foot)reedBed(g,d,x,z,r,q);
-       else g.stick(x,y-.338,z,.55+.24*q,r*.83,q<.34?0x737946:q<.61?0x536433:0x617837,plant,6,r*.761);
+       else marshFan(g,x,z,r,q);
        for(let k=0;k<4;k++){
-          const X=x+R()-.46,Z=z+R()-.48,t=y+.866+R()*.737;
+          const X=x+R()-.46,Z=z+R()-.48,t=.866+R()*.737;
           const head=k===0||R()>.8,h=.124+.171*R(),s=k%2?-1:1;
           if(foot){
              if(head){
-                const base=bankHeight(X,Z),H=base+.65*(t-y);
+                const base=bankHeight(X,Z),H=base+.65*t;
                 const point=l=>[X+.103*l*l,H+(l-1)*(H-base),Z-.058*l];
                 for(let n=0;n<4;n++)d.pin(point(n*.25),point((n+1)*.25),.009,0x747c37,plant,5);
                 const a=point(1),b=point(1.206);
@@ -140,14 +145,15 @@ function lakeside(p){
              }
              continue
           }
-          const P=[X+.148,t,Z-.075];
-          d.pin([X,y-.126,Z],P,.013,0x857d2f,plant,4);
-          if(head)d.stick(...P,.188,.037,0x653b25,wood,4,.023);
-          d.polygon([[X-h*.4,y+.13,Z],[X+.083,y+.11,Z-.076],[X+h*.96*s,t-.44,Z-s*.24],[X+h*1.662*s,t-.513,Z-.313]],m>.43?0x889342:0x6d7a32,plant)
+          const tip=bulrush(d,X,Z,h,t,head,q,s);
+          // Two heads on a single bend, picked from the unchanged seed bed.
+          if(i===69&&j===2&&k===3)perches[0]=tip;
+          if(i===69&&j===7&&k===2)perches[1]=tip
        }
     }
  }
- lilyBed(d);
+ lilyBed(arcs[1]);
+ summerVisitor(p,perches);
  // Planted island and fringe. Grass clearances follow the actual lake walk.
  for(let i=0;i<37;i++){
     const a=T2*R(),r=sqrt(R()),x=-535+19*cos(a)*r,z=-254+15*sin(a)*r;
@@ -166,8 +172,8 @@ function lakeside(p){
        p.gardens.sapling(x+cos(a)*dx,z+sin(a)*dz,.781+.708*R(),j%5===1?1:2,.817+R()*.517)
     }
  }
- p.add(g,{role:'reeds',cut:2116,layer:false,cast:false});
- p.add(d,{role:'rushes',cut:123,cast:false,layer:false})
+ p.add(g,{role:'reeds',cut:2116,cast:false});
+ for(const d of arcs)p.add(d,{role:'rushes',cut:148,cast:false})
 }
 export function commons(p){
  walks(p);lakeside(p);pier(p);orangery(p);kite(p);pasture(p)

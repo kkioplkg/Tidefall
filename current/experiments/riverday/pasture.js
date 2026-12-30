@@ -21,7 +21,8 @@ function soil(p,X=-922,Z=-866,dim=1024){
        if(z> -.41&&z<21&&x>-245||greenhouse(x,z,.112)||onDeck(x,z)||reservedShore(x,z,.383))continue;
        if(x>-269&&z>14&&z<56)continue;
        const border=min(i,dim-i,j,dim-j);
-       raw[a+1]=round(255*min(1,h*2.1,border/21))
+       const verge=h<1?1+.391*sin(x*1.462+z*.782)+.281*cos(z*1.179-.937*x):1;
+       raw[a+1]=round(255*min(1,h*2.93*verge,border/21))
     }
  }
  function leave(x,z,r,rail=false){
@@ -92,23 +93,63 @@ function willowGrass(p){
  const tx=new T.DataTexture(data,n,n,T.RGFormat);
  tx.minFilter=tx.magFilter=T.LinearFilter;tx.needsUpdate=true;return tx
 }
+// Close to a person's feet, the same four blades curve and the pale
+// seed triangle resolves into an oxeye head on a stem. At the boundary
+// all midpoints lie on the coarse triangles. Both grids use the same
+// world-space cells, breeze, heights and clearances.
+function tuftGeometry(){
+ const v=[],bud=[];
+ function vertex(a,b,c,x=0,y=0,z=0){v.push(a,b,c);bud.push(x,y,z)}
+ for(const a of [0,.294,.645,.859]){
+    const l=[-1,0,a],r=[1,0,a],m=[-.511,.46,a],n=[.569,.46,a],t=[.063,1,a];
+    for(const p of [l,r,m,m,r,n,m,n,t])vertex(...p)
+ }
+ for(const [x,y] of [[-1.4,.827],[1.4,.827],[.13,1.011]])vertex(x,y,1.859);
+ for(const [x,y] of [[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]])vertex(0,y,2.1,x*.0036,0,0);
+ const floret=(a,r,h)=>[r*cos(a),h,r*sin(a)];
+ for(let j=0;j<6;j++){
+    const a=j*Math.PI/3;
+    const b=floret(a-.411,.017,.003),c=floret(a+.411,.017,.003);
+    const tip=floret(a,.026,.007);
+    for(const p of [[0,0,0],c,tip,[0,0,0],tip,b])vertex(0,1,2.2,...p);
+    if(j%2===0)for(const p of [[0,.006,0],floret(a+2.094,.01,.003),floret(a,.01,.003)])
+       vertex(0,1,2.3,...p)
+ }
+ const geo=new T.InstancedBufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(v,3));
+ geo.setAttribute('bud',new T.Float32BufferAttribute(bud,3));
+ return geo
+}
 const vertex=atmosphere+`
 #include <common>
 #include <logdepthbuf_pars_vertex>
 uniform sampler2D lawn;
 uniform vec4 bed;
 uniform vec4 patchInfo;
+#ifdef FOOTPATH
+attribute vec3 bud;
+#endif
 varying vec3 colour;
 float pick(vec2 p){return h1(p);}
 void main(){
+ #ifdef FOOTPATH
+ int cols=int(patchInfo.z);
+ #else
  int cols=int(patchInfo.x);
- ivec2 key=ivec2(gl_InstanceID%cols,gl_InstanceID/cols)-ivec2(cols/2)+ivec2(floor(cameraPosition.xz/patchInfo.y));
+ #endif
+ ivec2 slot=ivec2(gl_InstanceID%cols,gl_InstanceID/cols)-ivec2(cols/2);
+ #ifndef FOOTPATH
+ if(max(abs(slot.x),abs(slot.y))<int(patchInfo.z+1.)/2){
+    gl_Position=vec4(2.,2.,1.,1.);colour=vec3(0.);return;
+ }
+ #endif
+ ivec2 key=slot+ivec2(floor(cameraPosition.xz/patchInfo.y));
  vec2 id=vec2(key);
  vec2 centre=(id+vec2(pick(id),pick(id+17.61)))*patchInfo.y;
  float dist=length(centre-cameraPosition.xz);
  vec2 uv=(centre-bed.xy+.5)*bed.z;
  vec2 elev=texture2D(lawn,uv).rg;
- float grow=s01(.18,.91,elev.g)*s01(float(cols)*.5*patchInfo.y,float(cols)*.302*patchInfo.y,dist);
+ float grow=s01(.18,.91,elev.g)*s01(patchInfo.x*.5*patchInfo.y,patchInfo.x*.302*patchInfo.y,dist);
  float unit=pick(id.yx+3.63);
  float windField=.5+.5*sin(centre.x*.37+centre.y*.41-.771*wavePhase);
  float breeze=(sin(centre.x*.236+centre.y*.343-wavePhase*1.628)*.7+.3*sin(centre.x*.654+centre.y*.546-wavePhase*2.8+.2))*wind;
@@ -121,6 +162,41 @@ void main(){
  vec3 P=vec3(centre.x+offset.x,h,centre.y+offset.y);
  vec3 s=mix(vec3(.073,.168,.044),vec3(.257,.341,.074),.651*unit+.349*windField)*(.489+.756*position.y);
  if(position.z>1.)s=mix(vec3(.81,.462,.189),vec3(.768,.659,.453),unit);
+ #ifdef FOOTPATH
+ float fine=s01(patchInfo.z*.479*patchInfo.y,patchInfo.z*.29*patchInfo.y,dist)*patchInfo.w;
+ if(position.z<1.){
+    float lane=position.z;
+    float rate=fract(17.31*lane+3.142*unit);
+    float phase=lane*12.+unit*38.;
+    float b=position.y;
+    vec2 normal=vec2(-bend.y,bend.x);
+    vec2 base=bend*(.024+.051*lane);
+    vec2 curl=bend*(.019*b+.119*b*b*rate);
+    curl+=normal*(.011*sin(phase)*b+.017*position.x*(1.+1.14*b));
+    vec2 point=centre+base+curl+b*b*vec2(.021,.008)*breeze;
+    P.xz=mix(P.xz,point,fine);
+    P.y-=fine*b*height*(.32*rate-.175*cos(phase)-.056);
+    s*=1.+fine*(.27*sin(phase)+.134*b);
+ }else{
+    float a0=unit*13.21+1.859*6.28318;
+    vec2 dir=vec2(cos(a0),sin(a0)),side=vec2(-dir.y,dir.x);
+    vec2 root=centre+dir*.119;
+    vec2 lean=dir*.067+vec2(.0171,.005)*breeze;
+    vec3 centreHead=vec3(root+lean,elev.x*3.24+height-.047).xzy;
+    if(position.z<2.){
+       P=mix(P,centreHead,fine);
+    }else if(position.z<2.15){
+       P=vec3(root+position.y*lean+side*bud.x*fine,elev.x*3.24-.046+position.y*height).xzy;
+       s=vec3(.165,.241,.055)*(.7+.5*position.y);
+    }else{
+       float turn=pick(id+4.8)*6.28318;
+       vec2 axis=vec2(cos(turn),sin(turn));
+       vec2 shift=axis*bud.x+vec2(-axis.y,axis.x)*bud.z;
+       P=centreHead+fine*vec3(shift,bud.y+.36*bud.x-.26*bud.z).xzy;
+       s=position.z>2.25?vec3(.93,.46,.038):mix(vec3(.993,.712,.193),vec3(1.,.975,.87),s01(.948,.973,unit));
+    }
+ }
+ #endif
  vec3 light=ambient*.274+sunlight*(.082+.214*max(0.,ray.y))+.37*airFlash;
  colour=s*light;
  gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
@@ -145,12 +221,18 @@ export function pasture(p){
  let garden,meadow,orchard;
  const m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...p.io,lawn,patchInfo,bed},vertexShader:vertex,fragmentShader:frag});
  const o=new T.Mesh(g,m);o.frustumCulled=false;o.name='Meadow and garden · bentgrass';p.scene.add(o);
+ const tufts=tuftGeometry();
+ const near=new T.Mesh(tufts,new T.ShaderMaterial({defines:{FOOTPATH:1},side:T.DoubleSide,uniforms:m.uniforms,vertexShader:vertex,fragmentShader:frag}));
+ near.frustumCulled=false;near.name='Mirror lake · oxeyes';p.scene.add(near);
  p.ticks.push((q,t,quality)=>{
     const {x,z,y}=p.camera.position;
     const willow=x>17&&x<277&&z>61&&z<264;
     const sunny=x< -857&&x> -1182&&z> -390&&z< 11;
     o.visible=y<36.8&&(willow||sunny||x< -57&&x> -962&&z<169&&z> -901&&x<banks(z)[0]+23.9);
+    near.visible=o.visible&&!willow&&!sunny&&x< -205&&x> -749&&z> -462&&z<20&&y<12;
     if(!o.visible)return;
+    const k=near.visible?(quality>1?61:quality?53:41):0;
+    patchInfo.value.z=k;patchInfo.value.w=min(1,(12-y)*.29);tufts.instanceCount=k*k;
     if(willow){
        lawn.value=garden??=willowGrass(p);
        bed.value.set(east.x,east.z,1/east.n,.523)
