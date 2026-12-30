@@ -1,0 +1,15 @@
+bridge=blue 分钟 1169 绘制 775 三角面 7.18M
+lake-pier=fair 分钟 2174 绘制 681 三角面 6.16M
+south-window=fair 分钟 2174 绘制 311 三角面 4.10M
+north-window=fair 分钟 2174 绘制 430 三角面 6.19M
+meadow-back=gold 分钟 1116 绘制 762 三角面 6.46M
+steps-descent=fair 分钟 2174 绘制 948 三角面 6.91M
+steps-down=blue 分钟 1169 绘制 799 三角面 6.40M
+dune-tea=fair 分钟 2174 绘制 555 三角面 4.92M
+dune-promenade=blue 分钟 1169 绘制 508 三角面 4.92M
+home27-lemon=fair 分钟 2174 绘制 440 三角面 3.43M
+inn-tea=blue 分钟 1169 绘制 619 三角面 6.16M
+inn-room=fair 分钟 2174 绘制 600 三角面 5.31M
+east-homeward=fair 分钟 2174 绘制 435 三角面 4.62M
+glass-office-seat=blue 分钟 1169 绘制 439 三角面 3.92M
+portside-rim=fair 分钟 2174 绘制 392 三角面 3.11M

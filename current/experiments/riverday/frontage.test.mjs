@@ -35,6 +35,7 @@ try{
     start(...S.F.at(0,7.16));walk(...S.F.at(0,-5.57));
     check(ground.probe(...S.F.at(0,-6.53))==null,'through rear lift');
     walk(...S.F.at(0,-2.473));walk(...S.F.at(-1.726,-2.473));interact('研究所');
+    check(events.at(-1).includes('小卫星'),'observatory directions missing');
     walk(...S.F.at(0,-2.473));walk(...S.F.at(0,4.488));
     const counts=[2174,1169,1380].map(m=>{
        draw(aim(-296,4.91,-876,-272,6.5,-889,66,.8),m,12);

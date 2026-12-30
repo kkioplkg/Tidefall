@@ -129,6 +129,9 @@ export function street(g){
        }
        if(abs(height-H.y)<.6){
           kind='home';
+          // The little void behind the reading chair is sealed on all
+          // sides by the desk and the wall. Never resume inside it.
+          if(u>5.19&&u<5.87&&v>1.24&&v<1.63)return barrier('书桌');
           if(g.willow.allowed(u,v,.276))return H.y;
           return barrier('家具')
        }

@@ -8,8 +8,10 @@ import {floorOf} from './walk.js';
 import {reachStudy} from './wind/edition.js';
 import {travelLines} from './reach/path.js';
 import {paths as farmTracks} from './farm-plan.js';
+import {lots} from './seam-plan.js';
 import {shore,launch} from './slipway.js';
 import {marks} from './resident.js';
+import {bankGates,riverDeck,quayStairs} from './bank-plan.js';
 const {abs,min,max,hypot,ceil,round,floor,sqrt,atan2}=Math;
 const dist=(a,b)=>hypot(a.x-b.x,a.z-b.z);
 const pt=v=>[v.x,v.z];
@@ -92,6 +94,32 @@ function make(g,G,level){
  }
  if(street){
     line(route,spacing,.94);
+    // Doorways, landings and the far side of furniture need their own
+    // graph points. Use the real floor and keep close turns distinct.
+    const corners=(h,points)=>{for(const [x,z] of points)insert(x,z,h,1,true)};
+    // FOGLIGHT, the apartment terrace, bedroom and kitchen.
+    corners(Y,[[75.13,11.44],[75.13,27.97],[72.66,28.2],[72.66,30.95],
+      [74.02,30.95],[74.02,32.99],[71.66,32.99]]);
+    corners(H.y,[[82.31,24.8],[85.3,24.8],[87.416,24.8],[85.3,27.37],
+      [81.956,27.655],[81.705,28.174],[80.235,28.174],[80.235,31.662],
+      [79.65,32.01],[79.65,34.22],[81.94,31.74],[81.94,35.156],[85.626,35.156]]);
+    // Margot: the two stair runs overlap at the street entrance.
+    if(g.inn?.F&&g.inn.levels){
+      const {x:X,z:Z}=g.inn.F;
+      const room=(level,points)=>corners(g.inn.levels[level],points.map(([x,z])=>[X+x,Z+z]));
+      room(0,[[-1.5,-1.666],[1.13,-1.666],[1.13,-5.767],[7.953,-1.24],
+        [5.961,-.06],[5.961,3.14],[2.944,-.06],[2.944,3.14]]);
+      room(1,[[9.57,-5.767],[9.57,-4.146],[9.57,-1.23],[5.66,-.348],[5.66,3.06],
+        [2.9,3.06],[2.9,-1.13],[1.46,-.38],[1.46,1.72],[7.99,-.3],[7.99,4.46]]);
+      room(2,[[1.42,-4.146],[1.42,-2.81],[2.12,-2.81],[2.12,-.648],[3.87,-2.81]])
+    }
+    // Lake pier end, riverside terraces and Meridian's eastern colonnade.
+    corners(Y,[[-392,-128.36],[100.76,-53.2],[100.84,-57.05],[99.97,-109.88],[99.52,-301.96]]);
+    line([[62.4,9],[62.4,44.2]],7.2);
+    line([[-271,-1101],[-271,-1228.06]],10.68);
+    for(const z of [-1138.04,-1150.43,-1162.92,-1175.3,-1187.78,-1212.62,-1225.04])
+      corners(Y,[[-272.53,z],[-274.94,z]]);
+    corners(Y,[[-274.27,-1229.04],[-275.85,-1229.04],[-275.85,-1225.04]]);
     line([[-102,9],[0,9],[67,9],[97.65,9]]);
     line([[97.65,9],[97.65,38.32],[88.56,38.32],[88.56,33.23],[85.301,33.05]],2.498);
     line([[85.301,33.05],[85.3,25.097]],1.12);
@@ -124,11 +152,52 @@ function make(g,G,level){
     for(let {path} of g.boulevard.links)ribbon(path,1.24);
     for(let i=-7;i<=3;i++)for(let j=-4;j<=4;j++)insert(7.813+i*6.283,-622.74+j*6.116);
     line([[-27,-604],[-46,-598],[-66,-606]],5.264);
-    line([[-40,-625],[-55,-627],[-72,-626]],4.218)
+    line([[-40,-625],[-55,-627],[-72,-626]],4.218);
+    // Reach the lower landings through the real gaps in the iron.
+    // The first turn is close to the old bridge; give it a landside point.
+    for(const {F,lo,hi,top,index} of bankGates){
+      if(top){
+        corners(Y,[F.at(0,-8.05)]);
+        for(const u of [-riverDeck.at,riverDeck.at])
+          corners(Y,[F.at(u,-2.65),F.at(u,-12.1)])
+      }else{
+        const mid=(lo+hi)*.5,v=-quayStairs.wide*.5;
+        corners(Y,[F.at(mid,v),F.at(hi+quayStairs.run+1.14,v)]);
+        if(index===0)corners(Y,[F.at(mid,1.38)])
+      }
+    }
+    // A path through Willow Gardens links the lawn and the bandstand.
+    line([[62.4,44.2],[75.4,61.8],[114.8,149.8],[119.5,163.3],[129,169]],10.21);
+    line([[75.4,61.8],[90,135],[128,123]],11.19);
+    corners(Y,[[96.96,162.13],[110.6,164.14],[96.48,159.25],[93.24,147.13],
+      [129.24,180.67],[129.74,181.67],[124.4,172.48]]);
+    // Landings at the shared front gate, and a way around the porch post.
+    if(g.seam)for(const {F,d,front} of lots){
+       const at=(u,v)=>F.at(u,d*.5+v);
+       corners(Y,[at(0,front+1.4),at(0,2.1),at(-1.02,1.91),at(-2.48,2.33),
+         at(-3.36,1.45),at(-3.23,2.14)])
+    }
+    // Edges of the seating bays, not the chairs themselves.
+    if(g.inn?.levels)corners(g.inn.levels[1],[[105.92,-59.14],[106.21,-60.46]]);
+    corners(Y,[[105.91,-60.06],[71.96,26.76],[104.05,-51.32],[101.13,-49.28],
+      [103.15,-45.74],[102.54,-34.19],[101.58,-34.19],[101.1,-34.67],
+      [101,-43.93],[99.41,-305.04],[12.33,-581.03],[3.79,-589.65],
+      [-158.745,-727.197],[-154.47,-723.2],[-151.59,-723.14],[-152.07,-723.62],
+      [-152.43,-724.4],[-153.03,-724.1],[-153.99,-723.14],[-277.82,-876.14],[-278.34,-873.44]]);
+    corners(Y,[[-360.08,-1100.28],[-371.17,-1082.12],[-371.17,-1053.7],
+      [-558.37,-1163.41],[-810.26,-1712.02],[-818.58,-1718.82],
+      [-310.51,-1762.71],[-298.39,-1766.02],[-223.24,-2046.21]]);
+    corners(Y,[[-336.19,-440.26],[-325.1,-442.5],[-293.67,-455.38],
+      [-294.15,-455.86],[-304.08,-450.3]]);
+    // Sonnet shelves, station bench, linen line, bicycle stand.
+    corners(Y,[[124.19,-150.68],[-225.18,-2041.82],[-128.18,-1928.69],[-162.19,-728.87]]);
  }else{
     // Different footprints, stair cores and furniture on these two decks.
     const half=level==='glass'?29:30;
     for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++)insert(M.x+i*half/8,M.z+j*half/8);
+    // Stand-up space behind the last chair at the northern table.
+    if(level==='glass')insert(-349.08,-1204.1,Y,1,true);
+    if(level==='glass')insert(-347.55,-1204.43,Y,1,true);
     if(level==='glass')line([[-350,-1152.767],[-350,-1177.28],[-352.18,-1177.28],[-352.18,-1182.913]],2.17);
     else line([[-352.18,-1182.913],[-344,-1162],[-339.74,-1149.26]])
  }
@@ -158,7 +227,13 @@ function make(g,G,level){
  function course(p,id){
     if(!aim(id))return null;
     const d=dist(p,end);
-    const open=(a,b)=>clearLine(G,a,b,level,.292);
+    // A quarter-metre stride can skip over a railing corner when the
+    // walker starts flush against it. Check a short step with body padding.
+    const open=(a,b)=>{
+      const d=dist(a,b);
+      if(d>.127&&G.probe(a.x+(b.x-a.x)*.047/d,a.z+(b.z-a.z)*.047/d,level,a.h,.263)==null)return false;
+      return clearLine(G,a,b,level,.292)
+    };
     let head;
     if(d<bin*2.7&&open(p,end))head=end;
     for(let r of [1,3,7,16]){
@@ -168,7 +243,10 @@ function make(g,G,level){
           return {a,gap,score:a.cost+gap*(r===1?1.045:1.27)}
        });
        opts.sort((a,b)=>a.score-b.score);
-       for(let {a,gap} of opts.slice(0,r<7?45:84)){
+       // Extra terrace nodes must not hide the only usable landing on
+       // this floor. Keep the distance cap for the wider search rings.
+       const checks=r===1?opts.filter(({a},i)=>i<45||abs(p.h-a.h)<.36):opts.slice(0,r<7?45:84);
+       for(const {a} of checks){
           if(open(p,a)){head=a;break}
        }
     }
