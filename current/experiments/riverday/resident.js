@@ -57,6 +57,7 @@ export const stopsById=Object.fromEntries(marks.map(m=>[m.id,m]));
 // The smaller cape study had its own floor. Only the continuous edition
 // admits northern locations into the street graph.
 import {cityAir} from './reach/airspace.js';
+import {flightBand} from './reach/water-flight.js';
 import {across,span as flightTime,cue} from './reach/crosswind.js';
 import {crossings} from './reach/waypoints.js';
 import {windStudy,bankName,reachStudy} from './wind/edition.js';
@@ -199,7 +200,7 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
  function touchDown(){
     const {x,z,a,b,fov}=p;
     const h=ground.probe(x,z,'street',road,.445);
-    if(h==null||p.y<h+1.469||!['crossing','street','field','coast','bridge','rail','landing'].includes(ground.kind))return null;
+    if(h==null||p.y<h+1.469||!['crossing','street','field','coast','bridge','rail','landing','sunnybank'].includes(ground.kind))return null;
     if(skyline?.ceiling(x,z))return null;
     if(abs(x-M.x)<39&&abs(z-M.z)<81)return null;
     const zone=ground.kind;
@@ -424,7 +425,10 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        }
        return
     }
-    const speed=flight?(fast?131:35.6):(fast?7.26:stealth?1.38:3.418);
+    // Slow down gradually near the water. Leave a little time to see the
+    // stonework, even with the coarse touch pad. Shift still crosses town.
+    const speed=flight?(fast?131:stealth?4.48:lerp(10.9,35.6,ease(10,32,p.y))):
+       (fast?7.26:stealth?1.38:3.418);
     const L=max(1,hypot(u,v)),pace=speed/L,k=-expm1(-dt*(flight?11:19));
     const side=cos(p.a),forward=sin(p.a);
     axisX=lerp(axisX,(u*side-v*forward)*pace,k);axisZ=lerp(axisZ,(-v*side-u*forward)*pace,k);
@@ -434,12 +438,12 @@ export function resident(g,notice=()=>{},switchPlace=()=>{}){
        let roof=0;
        if(reachStudy&&p.z> -1912&&p.x>-1392){
           const side=skyline.move(p,X,Z);roof=side.above;
-          if(side.bumped&&t-bound>5.38){notice('前面有楼。按住空格升高，或从旁边绕行。',2840);bound=t}
+          if(side.bumped&&t-bound>5.38){
+             notice(side.bridge?'前方是桥拱。沿水面从中央桥孔穿过，或升高越过桥面。':'前面有楼。升高一些，或从旁边绕行。',2840);bound=t
+          }
        }else{p.x=X;p.z=Z}
-       const terrain=p.z<-1827||p.z>374||p.x<-1312||p.x>1312?(g.groundAt(p.x,p.z)??0):0;
-       const coastClear=g.cape?.clearance?.(p.x,p.z)??0;
-       const seaFloor=Math.max(2.83,terrain+1.91,coastClear+2.46,roof);
-       p.y=clamp(p.y+y*speed*.748*dt,seaFloor,2290);
+       const [low,high]=flightBand(g,p.x,p.z,p.y,roof);
+       p.y=clamp(p.y+y*speed*.748*dt,low,high);
        walking=!!(u||v||y||axisZ||axisX);return
     }
     const x0=p.x,z0=p.z;

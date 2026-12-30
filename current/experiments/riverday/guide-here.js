@@ -62,7 +62,7 @@ const localWalk={
 function nearby(who,t,name,q){
  const m=t%1440;
  if(who.mode==='air'&&byTouch())return who.cruise?'点「接管飞行」就能自己飞。点「返回」回到出发处。':'用左侧摇杆移动，按住右侧箭头升降。点「返回」回到起飞处，也可以在开阔处点「在这里落地步行」。';
- if(who.mode==='air')return who.cruise?'按 J 暂停或继续飞览，按 E 接管。想回到出发处，按 F。':'在开阔处按 E 落地，或按 F 回到起飞处。落地后可以导出书签。';
+ if(who.mode==='air')return who.cruise?'按 J 暂停或继续飞览，按 E 接管。想回到出发处，按 F。':'按住 X 慢飞，Shift 加速。开阔处按 E 落地，或按 F 回到起飞处。落地后可以导出书签。';
  if(who.mode==='rowing'){
     const s=who.rowing;
     if(s?.home)return s.safe||s.phase==='berth'?

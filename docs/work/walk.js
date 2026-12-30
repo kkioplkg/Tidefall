@@ -50,6 +50,9 @@ const route = [
  ['dryseat','13a/pier-close-1026','pier-close','After the shower','先把椅背擦干','桌边又多了一瓶花。店员手里的布有一道红条，刚擦过的椅背还湿着。','看完后沿着绿色的窗框往前走，走近空位按 E 坐下。'],
  ['tarts','13c/margot-pear-fair','margot-pear','Two pear tarts','梨挞还热着','浅盘里的梨挞刚端上来。一个人伸手比划，另一个人收回了端杯的手，等他说完。','留在这里，按 T 把时间拨到晚饭时分，看看桌上换了什么。'],
  ['candle','13c/margot-supper-blue','margot-supper','At seven','河边第一盏桌灯','站在街口，只看得见绿篷底下一圈小小的暖光。走到桌边才发现，灯下还摆着两盘热菜。','等到夜里十点三十五分，露台的最后几盏桌灯也熄了。'],
+ ['firstarch','04d/span-approach-blue','bridge','Under the white elms','水面上有一个金环','每晚从柳岸回来，总能看见白榆长桥在水上画了半个圈。风小的时候，河水会替它补完另一半。','按 W 从中间的桥孔穿过去。想看仔细一点，按住 X 慢飞。按 F 回桥上。'],
+ ['underelm','04d/span-view-gold','bridge','Light on brick','砖缝间的夕阳','河面还亮着，石拱下先入了夜。一条一条的水光从拱脚往上爬。','拖动抬头看砖券，按住 S 慢慢退出桥孔，或按 F 返回桥面。'],
+ ['reversebank','04d/span-old-blue','bridge','Back towards Linn','回望来时的岸','换一头望过去，对岸三层高的老屋挤在树影中。这边的灯刚亮，那边已经有人拉上窗帘。','按 A、D 横移，穿出桥洞再升高。回到桥上可以沿路步行。'],
  ['chessnight','13c/clock-lamp-blue','clock-lamp','At the chess table','还差一步棋','街灯刚亮，有人摊开棋谱。那匹马已经被捏在手里好一会儿了。','走到棋桌旁按 E，再往里走，树丛后面是报时池。'],
  ['twominutes','13a/clock-etch-fair','clock-etch','By bridge time','两根分针','报时池旁边有一张普通的木长椅。扶手内侧嵌着一块小铜牌，日子久了，刻字几乎看不清了。','按两次 E 读铜牌，略微退后就能坐下。'],
  ['wren','13c/clock-wren-blue','clock-wren','Bridge time','晚两分钟的橱窗','黄铜摆锤荡回来，楼上和楼下的分针始终隔着两小格。玻璃后的便条上沾了一滴钟油。','面前按 E 对一次表。再按一次，看看修表师的便条。'],
@@ -178,7 +181,8 @@ function display(q,title,heading,copy,hint,arrival){
  $('kicker').textContent=title;$('page').textContent=current<0?'':pad(current+1)+' / '+pad(route.length);
  $('full').href=q.url;$('read').href=q.name+'/notes.md';
  $('shotTime').textContent=timeText(q)+'　·　'+q.name;
- const fly=q.view.startsWith('brass-')&&arrival==='plaza';
+ const fly=(q.view.startsWith('brass-')&&arrival==='plaza')||
+    (q.view.startsWith('span-')&&arrival==='bridge');
  $('play').href='../../play/current.html?seed=331&at='+q.minute+(fly?'&perch='+q.view:'')+'#'+(arrival||'willow-quay');
  $('play').firstChild.nodeValue=fly?'从这里起飞  ':arrival?'进入游戏散步  ':'去柳岸看看  ';
  $('strip').querySelectorAll('button').forEach((node,i)=>node.setAttribute('aria-current',String(i===current)));
@@ -215,6 +219,7 @@ const placeLabels={
 };
 Object.assign(names,placeLabels);
 Object.assign(arrivals,{
+ 'span-approach':'bridge','span-center':'bridge','span-view':'bridge','span-wrap':'bridge','span-out':'bridge','span-side':'bridge','span-old':'bridge','span-rail':'bridge','span-rise':'bridge','span-low':'bridge','span-west':'bridge',
  'brass-sill':'plaza','brass-canopy':'plaza','brass-corner':'plaza','brass-house':'plaza','brass-window':'plaza','brass-tram':'plaza','brass-pass':'plaza','brass-reading':'plaza','brass-peel':'plaza','brass-silk':'plaza','brass-table':'plaza','brass-shadow':'plaza','brass-north':'plaza','brass-descent':'plaza',
  'meridian-stoop':'meridian-door','meridian-view':'meridian-door','meridian-walk':'meridian-post',
  'east-flank':'east-length','lake-west':'lake-drawing','lake-sw':'lake-birds','seam-hearth':'seam-jam','seed-home':'field-approach'

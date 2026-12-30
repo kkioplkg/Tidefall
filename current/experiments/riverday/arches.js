@@ -1,11 +1,11 @@
 import {Draw,oct,solid,edgeLoop,bronze,slate,brick,satin,wood,glow,linear,rng,frame} from './mesh.js';
-import {link as f,road} from './layout.js';
-const {sin,cos,max,min,abs,PI,hypot,floor,round}=Math;
+import {link as f} from './layout.js';
+import {cutwaters as position,vaults} from './bridge-profile.js';
+const {sin,cos,abs,PI}=Math;
 const sandstone=0x998271,dark=0x4a4b49,cap=0xb69d78,trim=0xd6c49e,iron=0x263942,gilt=0xb7945f;
 const flame=linear(0xffb354,2.753);
 export function arches(ctx){
  const {add,streetLights}=ctx,W=f.half,g=new Draw('Seven narrows · cutwaters'),detail=new Draw('Seven narrows · instruments'),deck=new Draw('Seven narrows · promenade');
- const position=[0,.177,.387,.613,.823,1].map(v=>f.len*v);
  function octagon(u,w,d,r,y,Y,c,k=0,offset=0){
    const [X,Z]=f.at(u,offset);
    const foot=oct(X,Z,w,d,r,f.a);
@@ -40,29 +40,46 @@ export function arches(ctx){
        }
     }
     if(j===0)continue;
-    const a=position[j-1],b=u;
-    const A=f.level(a),B=Y,top=f.level((a+b)*.5);
-    const lo=a+1.833,hi=b-1.833;
-    const span=hi-lo;
-    const xAt=t=>lo+span*t;
-    const at=t=>{
-       const x=xAt(t);
-       const y0=min(1.12,(A-1.656)*.68),y1=min(1.12,(B-1.656)*.68);
-       const arc=1.-(2*t-1)**2;
-       return min(f.level(x)-1.461,y0+(y1-y0)*t+Math.pow(arc,.682)*(top-2.302-(y0+y1)*.5))
-    };
-    const N=round(span/1.219);
+    const {xAt,at,N}=vaults[j-1];
     for(let i=0;i<N;i++){
        let t=i/N,r=(i+1)/N;
        const u=xAt(t),U=xAt(r),y=at(t),Y=at(r),a=f.level(u)-.853,b=f.level(U)-.853;
        const w=W-.447;
-       g.polygon([f.p(u,y,-w),f.p(U,Y,-w),f.p(U,Y,w),f.p(u,y,w)],0x56514b,brick);
+       // Lay the courses in bridge coordinates. The five ribs are shallow
+       // enough to stay inside the camera's reserved stone margin.
+       g.polygon([f.p(u,y,-w),f.p(U,Y,-w),f.p(U,Y,w),f.p(u,y,w)],0x8f7263,73,w,
+          [[u,-w],[U,-w],[U,w],[u,w]]);
+       for(let r of [-1,-.52,0,.52,1]){
+          const v=r*(w-.328),outer=abs(r)===1;
+          const h=outer?.142:.097,side=outer?.314:.177;
+          const l=u+.013,L=U-.013;
+          const tint=i===Math.floor(N/2)?0xd0b388:i%5===0?0x947563:0xb39a7a;
+          g.polygon([f.p(l,y-h,v-side),f.p(L,Y-h,v-side),f.p(L,Y-h,v+side),f.p(l,y-h,v+side)],tint,74,w,
+             [[l,v-side],[L,v-side],[L,v+side],[l,v+side]]);
+          for(let k of [-1,1]){
+             const q=v+k*side;
+             g.polygon([f.p(l,y+.015,q),f.p(l,y-h,q),f.p(L,Y-h,q),f.p(L,Y+.015,q)],0x65493c,74,w,
+                [[l,q],[l,q],[L,q],[L,q]])
+          }
+       }
+       // Two recessed bronze sconces on either wall, paired across the span.
+       // Keep the middle of the navigation channel dark, with a view through.
+       if(j>1&&j<5&&(i===2||i===N-3)){
+          for(let side of [-1,1]){
+             const x=(u+U)*.5,v=side*6.042,y0=(y+Y)*.5;
+             g.box(...f.p(x,y0-.046,v),.51,.147,.842,iron,49,f.a);
+             g.box(...f.p(x,y0-.114,v),.416,.093,.769,gilt,bronze,f.a);
+             g.box(...f.p(x,y0-.168,v),.346,.076,.682,linear(0xffc985,.911),glow,f.a);
+             for(let k of [-1,0,1])g.box(...f.p(x,y0-.223,v+k*.19),.347,.03,.027,iron,49,f.a)
+          }
+       }
        for(let s of [-1,1]){
           const v=w*s;
           g.polygon([f.p(u,y,v),f.p(u,a,v),f.p(U,b,v),f.p(U,Y,v)],0x8c7467,brick);
           const color=i%4===0?0xba9d7b:0xab8866;
-          g.truss(f.p(u,y+.312,v),f.p(U,Y+.312,v),.173,.721,color,slate);
-          g.truss(f.p(u,y+.101,v+s*.109),f.p(U,Y+.101,v+s*.109),.047,.094,flame,glow)
+          const corner=i===Math.floor(N/2);
+          g.truss(f.p(u+.015,y+.396,v),f.p(U-.015,Y+.396,v),.42,corner?.871:.738,corner?0xc9a982:color,slate);
+          g.truss(f.p(u,y+.096,v+s*.242),f.p(U,Y+.096,v+s*.242),.061,.079,linear(0xffc06e,1.218),glow)
        }
     }
  }

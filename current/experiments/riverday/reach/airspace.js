@@ -1,6 +1,7 @@
 // The camera can skim low along streets or rise over them. Use the actual
 // storey profiles, avoiding sudden forced climbs near Meridian's setbacks.
 import {meridian as M} from '../layout.js';
+import {arch} from './water-flight.js';
 import {towerClearance} from './tower-clearance.js';
 import {rooftop} from '../meridian.js';
 const {sin,cos,min,max,abs,hypot,floor,ceil}=Math,cell=79;
@@ -48,18 +49,23 @@ export function cityAir(g){
  }
  function move(p,X,Z){
     const dx=X-p.x,dz=Z-p.z,n=max(1,ceil(hypot(dx,dz)/1.43)),x=dx/n,z=dz/n;
-    let bumped=false,roof=ceiling(p.x,p.z);
+    let bumped=false,bridge=false,roof=ceiling(p.x,p.z);
     for(let j=0;j<n;j++){
        const a=p.x+x,b=p.z+z;
-       const can=h=>h<=p.y||roof>p.y&&h<=roof;
+       const can=(h,X,Z)=>{
+          if(h>p.y&&!(roof>p.y&&h<=roof))return false;
+          if(arch(X,Z,p.y)!==Infinity)return true;
+          bridge=true;return false
+       };
        const h=ceiling(a,b);
-       if(can(h)){p.x=a;p.z=b;roof=h;continue}
+       if(can(h,a,b)){p.x=a;p.z=b;roof=h;continue}
        bumped=true;
        const h1=ceiling(a,p.z),h2=ceiling(p.x,b);
-       if(can(h1)&&(abs(x)>abs(z)||!can(h2))){p.x=a;roof=h1}
-       else if(can(h2)){p.z=b;roof=h2}
+       const left=can(h1,a,p.z),front=can(h2,p.x,b);
+       if(left&&(abs(x)>abs(z)||!front)){p.x=a;roof=h1}
+       else if(front){p.z=b;roof=h2}
     }
-    return {bumped,above:roof>p.y?0:roof}
+    return {bumped,bridge,above:roof>p.y?0:roof}
  }
  return {ceiling,move}
 }

@@ -275,8 +275,8 @@ void main(){
   }else{
      #ifndef LINN_SMALL
      float light=1.;
-     if(m==17.||m==25.||m==4.||m==24.||m==27.||m==16.){
-       bool brick=m==17.;
+     if(m==17.||m==73.||m==25.||m==4.||m==24.||m==27.||m==16.){
+       bool brick=m==17.||m==73.;
        bool plaster=m==25.;
        bool clad=m==27.||m==16.;
        vec2 spans=brick?vec2(.301,.11):clad?vec2(.319,.167):plaster?vec2(.93,.433):m==24.?vec2(1.044,.656):vec2(.747,.534);
@@ -297,6 +297,20 @@ void main(){
           float n=stonenoise(uv*17.15);
           a*=.898+.209*n-.074*abs(sin(uv.y*7.+.0442*uv.x+n));
        }
+     }
+     if(m==73.||m==74.){
+        // Daylight enters through the two arches. A broad amber return
+        // comes from the cornice, and moving glints from the river below.
+        float edge=max(0.,seed-abs(uv.y));
+        float reach=exp(-edge*.346);
+        float drift=.47*wavePhase;
+        float wash=riverNoise(vec2(uv.x*.28+drift*.19,uv.y*1.78-.16*drift));
+        float glint=riverNoise(vec2(uv.x*.49+.38*wash,uv.y*3.11+.41*drift+wash));
+        float flicker=.25+.63*wash+.69*smoothstep(.57,.86,glint);
+        vec3 sunwash=ambient*.225+sunlight*vec3(.227,.192,.123);
+        shade+=sunwash*(.14+.93*reach)*(.58+.46*flicker);
+        shade+=vec3(1.,.542,.207)*lamps*(.034+.721*reach+.105*flicker);
+        if(m==74.)a*=.8+.2*riverNoise(uv*18.);
      }
      if(m>=64.&&m<=69.||m==71.){
        // Address each brick in the frame of its street. This keeps the

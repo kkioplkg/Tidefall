@@ -10,6 +10,12 @@
 
 ![借阅处里的灯](WO-04/foglight-room-blue.jpg)
 
+## 白榆长桥的另一面
+
+从[灯影接成圆的地方](index.html#firstarch)沿水面按 W 穿桥。按住 X 可以慢一点。桥下的漂光在[日落之前](index.html#underelm)更明显。穿过去[回头看](index.html#reversebank)，就能望向旧港。按 F 回到桥面。[桥孔与落脚测试](WO-04d/notes.md)
+
+![在白榆长桥下看新城](WO-04d/span-view-blue.jpg)
+
 ## 新城
 
 [雨后的人行道](WO-02/sapphire-wet.jpg) → [街角咖啡馆](WO-02/sapphire-cafe-blue.jpg) → [研究所](WO-02/sapphire-door-blue.jpg) → [金塔前庭](WO-06b/plaza-blue.jpg)

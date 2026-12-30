@@ -6,6 +6,8 @@ import {arrival,blueHour,calendar,area,drift,clock,stamp,label,clamp} from './we
 import {strolls} from './strolls.js';
 import {rail,aim} from './lens.js';
 import {balconies} from './reach/tower-views.js';
+import {arches} from './reach/span-views.js';
+import {flightBand} from './reach/water-flight.js';
 import {studio} from './render.js';
 import {resident,marks,commute,stopsById} from './resident.js';
 import {neighbourhood} from './walk.js';
@@ -382,7 +384,7 @@ function begin(){
  function hudUpdate(now,q){
     buttons.draw();
     const c=who.cruise;
-    const [a,b]=c?[c.name,(c.hold?'已暂停':'飞览')+'　·　'+floor(c.t/60)+'∶'+String(floor(c.t)%60).padStart(2,'0')+' / 2∶48']:who.rowing?['镜湖 · MINNOW',who.rowing.home?'正在返航':who.rowing.bow?'船头视角　/　V 跟船':'自由划船　/　V 船头']:who.voyage?['河湾渡船',who.voyage.out?'LINN  /  DUNE':'LINN  /  WILLOW']:who.airborne?(reachStudy?['飞行相机',byTouch()?'按住箭头升降　·　右下角返回':'空格 ↑　CTRL ↓　·　F 返回起飞处']:['飞行相机','FREE CAMERA']):who.ride?['观光梯','MERIDIAN  /  '+round(p.y-1.604)+' M']:neighbourhood(p);
+    const [a,b]=c?[c.name,(c.hold?'已暂停':'飞览')+'　·　'+floor(c.t/60)+'∶'+String(floor(c.t)%60).padStart(2,'0')+' / 2∶48']:who.rowing?['镜湖 · MINNOW',who.rowing.home?'正在返航':who.rowing.bow?'船头视角　/　V 跟船':'自由划船　/　V 船头']:who.voyage?['河湾渡船',who.voyage.out?'LINN  /  DUNE':'LINN  /  WILLOW']:who.airborne?(reachStudy?['飞行相机',byTouch()?'按住箭头升降　·　右下角返回':'空格 ↑　CTRL ↓　·　X 慢飞　·　F 返回']:['飞行相机','FREE CAMERA']):who.ride?['观光梯','MERIDIAN  /  '+round(p.y-1.604)+' M']:neighbourhood(p);
     const title=a+b;
     if(title!==prevRegion){prevRegion=title;$('area').textContent=a;$('locality').textContent=b}
     wx.header(q);map.tick();
@@ -515,9 +517,11 @@ function begin(){
        sceneTime=5
     }
     const perch=query.get('perch');
-    if(placed&&reachStudy&&jump==='plaza'&&p.level==='street'&&Object.hasOwn(balconies,perch)){
-       const v=aim(...balconies[perch]);
-       if(v.y>=who.skyline.ceiling(v.x,v.z)){
+    const stops=jump==='plaza'?balconies:jump==='bridge'?arches:null;
+    if(placed&&reachStudy&&stops&&p.level==='street'&&Object.hasOwn(stops,perch)){
+       const v=aim(...stops[perch]),roof=who.skyline.ceiling(v.x,v.z);
+       const [minEye,maxEye]=flightBand(g,v.x,v.z,v.y,roof);
+       if(v.y>=minEye&&v.y<=maxEye){
           who.fly();
           if(who.airborne){Object.assign(p,v);hint=0}
        }

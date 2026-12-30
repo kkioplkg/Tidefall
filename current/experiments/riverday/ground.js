@@ -108,7 +108,8 @@ export function streets(p){
     q.polygon([p(a,-W,-1.27),p(b,-W,-1.27),p(b,W,-1.27),p(a,W,-1.27)],0x544e53);
     for(let sign of [-1,1]){
        q.polygon([p(a,W*sign),p(a,W*sign,-1.27),p(b,W*sign,-1.27),p(b,W*sign)],0x796457);
-       q.truss(p(a,W*sign,-.336),p(b,W*sign,-.336),.252,.118,linear(0xffc474,2.099),2)
+       q.truss(p(a,W*sign,-.44),p(b,W*sign,-.44),.286,.237,0x725545,0);
+       q.truss(p(a,(W+.153)*sign,-.338),p(b,(W+.153)*sign,-.338),.07,.08,linear(0xffce82,.803),2)
     }
  }
  add(q,{role:'bridge'});
