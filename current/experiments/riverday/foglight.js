@@ -1,6 +1,7 @@
 // Willow No. 27. The book room faces north, with a long reading window
 // returning west to the river. The tea counter lies behind its back wall.
 import {Draw,frame,linear,wood,bronze,slate,brick,cloth,porcelain,plant,lime,street} from './mesh.js';
+import {loanHours,lendingTable,returnHours,loanRegister} from './circulation.js';
 import {home,road} from './layout.js';
 import {word} from '../highline/garden/sign.js';
 import {building,part,neighbour,passer,ink,oak,paper,brass} from './streetkit.js';
@@ -9,7 +10,7 @@ import {bench,treeGrate,lamp,pot,books,desk,windowThings,streetLamp,fitting} fro
 import {counter,table,sofa,chair,cafeTable,cafeInterior} from './furnish.js';
 const {sin,cos,PI,round,min,max,abs}=Math;
 const green=0x224c43,navy=0x214763,iron=0x293333,red=0x96382a,teak=0x6a3d25,ivory=0xe0c79e;
-const stone=0xbd9e79,brickRed=0x965443,warm=[6.5,22],late=[0,24],tea=[7,22.5];
+const stone=0xbd9e79,brickRed=0x965443,warm=loanHours,late=[0,24],tea=[7,22.5];
 const west=home.x-13.908,north=home.z+.045,W=6.5,CX=west+W/2;
 const shopFrame=frame(CX,north,PI);
 const inside=(x,z)=>x>west-.046&&x<west+W+.017&&z>north-.049&&z<north+9.035;
@@ -68,30 +69,20 @@ function readingRoom(q){
  // Public counter, open ledger, recommendations and an old return address.
  counter(q.sub(-1.614,-3.894),1.862,1.082,.712);
  const page=q.sub(-1.518,-3.821,.031,1.084);
- for(let t of [-1,1]){
-    page.trim(t*.151,.016,0,.3,.033,.393,paper,porcelain);
-    for(let i=0;i<8;i++)page.bit(t*.146,.034,-.132+i*.039,.196+.038*sin(i),.002,.006,0x8b6a48)
- }
  lamp(q,-2.263,1.083,-3.924,warm);
  type(-1.614,.683,-3.517,'FOGLIGHT',.136,1.36,{hours:warm,color:paper});
  const add=(x,z,label,visit,r=1.341)=>{
     const item=q.story(x,z,label,visit,r);item.zone='books';return item
  };
- add(-1.573,-3.323,'翻一页借书登记簿',(k,say)=>{
-    const entries=['最早一页，住址一栏只填了「桥下第二个花箱」。','借阅人写着「我还没分到门牌，等灯亮起来就能找到我」。','下一页多了一行铅笔字。「书收到了，花也开了。」'];
-    const j=(k.ledger||0)%entries.length;k.ledger=j+1;say(entries[j],5630)
- },1.173);
+ loanRegister(page,add);
  table(q.sub(.508,-5.722),1.27,.816,.644,oak);
  for(let i of [-1,1]){
     const x=.508+i*.319;
-    desk(q.sub(x,-5.716,.063*i,.647),'book',i===1?0x285555:0x995038);
+    if(i<0)desk(q.sub(x,-5.716,.063*i,.647),'book',0x995038);
     B(x,.792,-5.976,.537,.216,.035,ink,slate);
     type(x,.758,-5.954,i===1?'NEW':'PICKS',.067,.463,{metal:true,color:paper})
  }
- add(.478,-5.036,k=>k.borrowed?'读一读书签上的留言':'借一本《河上来信》',(k,say)=>{
-    if(k.borrowed){say('有人把压平的柳叶夹在第十七页。叶柄刚好指向旧港桥。',5020);return}
-    k.borrowed=true;say('《河上来信》夹着一张手写的书签。看完可以放在门口的还书箱里。',5530)
- },1.45);
+ lendingTable(q,add);
  // Writing desk against the former back wall.
  table(q.sub(.165,-8.376),3.431,.853,.749,teak);
  chair(q.sub(-.381,-7.619,PI),0x546348,true);
@@ -106,7 +97,7 @@ function readingRoom(q){
  p.bookshop.sill={F:q.sub(2.655,-5.417,1.874).F,Y:q.Y+.75};
  light(-.021,2.658,-3.108,3.064,5.13,0xffd69b,warm);
  light(-.735,2.449,-6.582,2.655,5.166,0xffd797,warm);
- neighbour(q,-1.667,-4.628,.092,'elder',{hours:[8,21.5],shelter:true,focus:.476,fill:1.772})
+ neighbour(q,-1.667,-4.628,.092,'elder',{hours:loanHours,shelter:true,focus:.476,fill:1.772})
 }
 
 function bulletin(q){
@@ -362,7 +353,7 @@ function teaAndPorch(set,q){
  bulletin(q.sub(2.173,.846,-.254));
  const drop=q.sub(-.299,.387,.03);
  q.p.bookshop.drop=drop.F;
- fitting(drop,'return','RETURN');
+ fitting(drop,'return','RETURN');returnHours(drop);
  drop.story(0,.426,k=>k.borrowed?'归还《河上来信》':'看看还书箱',(k,say)=>{
     if(!k.borrowed){say('书脊朝上。哪怕天还没亮，也可以把书从这里送回来。',4360);return}
     k.borrowed=false;k.shelved=false;k.returned=true;say('箱子里传来很轻的一声。柳叶还夹在第十七页，等下一个人翻到。',5510)

@@ -132,6 +132,12 @@
 
 ![南窗的两条鳐](WO-14b/glass-pair-fair.jpg)
 
+## 借阅处的第一个地址
+
+[翻开柜台上的登记簿](index.html#inkbook) · [开门前一分钟](index.html#loanhours) · [借书回家](index.html#onebook) · [还书箱](index.html#returnbox) · [翻页与灯下的桌子](WO-04b/notes.md)
+
+![有人把回音写在下一页](WO-04b/page-p0.jpg)
+
 ## 施工与复核
 
 - [03　夜灯](WO-03/notes.md)　[01　两段样街](WO-01/notes.md)　[02　Sapphire](WO-02/notes.md)　[04　柳岸](WO-04/notes.md)
