@@ -7,10 +7,10 @@ export function meadowShell(html,cover){
     .replace('<button id="atlasBtn"',tool+'<button id="atlasBtn"')
     .replace('<b>M</b> 地图　 <b>T</b> 天气','<b>M</b> 地图　 <b>L</b> 切换天光')
     .replace('<dt>8</dt><dd>白崖湾　·　城外观海台</dd>','<dt>8　·　9　·　0</dt><dd>坡顶　·　水边　·　回望金塔</dd><dt>L</dt><dd>留在原位，切换六种天光</dd>')
-    .replace('入住指南','散步指南')
+    .replaceAll('入住指南','散步指南')
     .replace('欢迎搬来潮落城。向右过桥，街角的柳岸公寓给你留了一把钥匙。沿右岸穿过旧书店旁的拱廊，顺着河湾走过钟楼，就能看见通向金塔南门的大道。','从坡顶迎着水面走，脚下的草会渐渐变成细沙。身后有两张长椅，一张朝向浅滩，一张朝向金塔。')
     .replace('观光梯停在 148 层。穿过悬挂的星仪，另一部电梯通往露天星台。绕到北窗，那片草原一直铺到天边。','按 L 可以停在同一处看天气变化。按 1 去旧港，按 4 上金塔。草甸和城区之间可以用地图切换。')
-    .replace('进度自动保存在本机。','本次散步不读写存档。')
+    .replace('进度自动保存在本机。','不会自动存档。书签需使用相同的世界版本和天气种子。')
     .replace('</head>',()=>`<style>
     #waiting{background:#244770 linear-gradient(0deg,rgba(7,22,37,.85),rgba(8,19,38,.44) 26%,rgba(6,24,39,.04) 68%) center/cover;align-content:end;padding:0 5vw min(8vh,100px);gap:12px;justify-content:start;justify-items:start;text-shadow:0 2px 22px #06152075}
     #waiting:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(7,22,37,.84),rgba(8,19,38,.35) 31%,rgba(6,24,39,.037) 78%),url(data:image/jpeg;base64,${cover}) center center / cover}

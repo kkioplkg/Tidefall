@@ -1,3 +1,6 @@
+import {keepsake} from './keepsake.js';
+import {guideHere} from './guide-here.js';
+import {bookmarkPanel} from './bookmark-panel.js';
 import {arrival,blueHour,calendar,area,drift,clock,stamp,label,clamp} from './weather.js';
 import {strolls} from './strolls.js';
 import {rail,aim} from './lens.js';
@@ -48,7 +51,8 @@ function begin(){
  function draw(v,m,t=12,o={}){
     const q=sample(v,m);return model.paint(v,q,t,{flash:pulse(q,t),...o})
  }
- const debug={who,marks,guide:()=>pathfinder(g,who),commute,ground:who.ground,gauge,route,model,draw,aim,cal,rail,time,ready:false};
+ const book=keepsake(g);
+ const debug={who,book,marks,guide:()=>pathfinder(g,who),commute,ground:who.ground,gauge,route,model,draw,aim,cal,rail,time,ready:false};
  globalThis.river=debug;
  if(still){
     model.resize(innerWidth,innerHeight,2);
@@ -65,6 +69,13 @@ function begin(){
  let pointer=null,pinch=null,stick={x:0,y:0,run:false},held=new Set();
  const map=atlas(g,who,travel,close,notice),wx=almanac({cal,time,zone,notice,onJump(){sceneTime+=.076;freezeUntil=performance.now()+460;change=2},onDismiss:close});
  let titleBase=0,where=0,hint=0,hotkey='',lastMode='';
+ const shelf=windStudy?bookmarkPanel(book,label=>{
+    sound.stopTake();wx.r.stop();map.cancel();
+    if(g.iris.book.state().focus)g.iris.book.release();
+    time.rate=1;prevRegion='';lastAction=null;hint=0;close();
+    change=2;lastFrame=performance.now();freezeUntil=lastFrame+520;
+    notice(label+'　·　已回到书签处',3340)
+ }):null;
  function refresh(){
     if(windStudy){
        $('startLabel').textContent='去草甸';
@@ -125,6 +136,7 @@ function begin(){
     hint=performance.now()+ms;$('intro').textContent=line;$('intro').hidden=false
  }
  function close(){
+    shelf?.clear();
     const onTitle=state==='title';
     release();menu.hidden=true;body.classList.remove('modal','clean');
     map.hide();wx.hide();$('guide').hidden=true;$('start').hidden=!onTitle;hud.hidden=onTitle;
@@ -132,6 +144,7 @@ function begin(){
  }
  function open(id){
     if(active===id){close();return}
+    shelf?.clear();
     if(state==='title')start('resume',false);
     release();hud.hidden=true;body.classList.add('modal');body.classList.remove('clean');
     menu.hidden=false;active=id;
@@ -142,7 +155,10 @@ function begin(){
        map.open();
        if(reachStudy)$('flyAlong').textContent=who.cruise?(who.cruise.hold?'继续飞览':'暂停飞览'):'全境飞览'
     }
-    if(id==='guide')setQuality(quality);
+    if(id==='guide'){
+       setQuality(quality);
+       if(windStudy)guideHere(who,time.t,sample(p,time.t))
+    }
     $(id).scrollTop=0;
     $(id).querySelector('button.close').focus({preventScroll:true})
  }
@@ -211,6 +227,7 @@ function begin(){
     hint=0;change=1;persist()
  }
  function escape(){
+    if(active==='guide'&&shelf?.back())return;
     if(active){close();return}
     if(body.classList.contains('clean')){body.classList.remove('clean');return}
     if(state==='title')return;

@@ -166,3 +166,37 @@ dd{margin:0;color:#d3dcdb}dt{color:#f9d195;letter-spacing:.042em}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+
+/* The guide is also the only place that reads or writes a walk file. */
+#bookmark{margin:14px 0 16px;padding:11px 0 13px;border-block:1px solid var(--line)}
+.bookmarkBar,.bookmarkBar span{display:flex;align-items:center}
+.bookmarkBar{gap:8px}
+.bookmarkBar span{gap:9px;flex:1;color:var(--iv);font-size:15px;letter-spacing:.04em}
+.bookmarkBar svg{color:var(--gold)}
+.bookmarkBar button{padding:7px 10px;color:var(--ice);border-radius:4px;border:1px solid #a5d9d442;background:#b4d6db09;min-height:36px}
+#bookmark p{font-size:13px;line-height:1.64;margin:7px 0 0;color:#bfd0d4}
+#bookmark #walkStatus[data-error]{color:#ffbe9d}
+#walkPreview{margin-top:13px;background:#0d1f29a8;border-radius:5px;padding:13px}
+#walkPreview strong{display:block;font-size:15px;font-weight:500;color:var(--gold);line-height:1.55}
+#walkPreview .buttons{margin-top:13px}
+@media(max-width:440px){
+ .bookmarkBar,.bookmarkBar span{gap:6px}
+ .bookmarkBar span{font-size:14px;letter-spacing:0}
+ .bookmarkBar button{font-size:13px;padding-inline:7px;min-height:39px}
+ #walkPreview{padding:10px}
+}
+@media(max-width:340px){.bookmarkBar{flex-wrap:wrap}.bookmarkBar span{min-width:100%}.bookmarkBar button{flex:1}}
+
+#guideWhere{display:block;line-height:1.4;letter-spacing:.154em}
+#walkKeys{border-block:1px solid var(--line);margin:17px 0 12px}
+#walkKeys summary{display:flex;align-items:center;padding-block:14px;cursor:pointer;font-size:14px;gap:15px}
+#walkKeys summary::-webkit-details-marker{display:none}
+#walkKeys summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#walkKeys summary span{font-size:12px;color:var(--sub)}
+#walkKeys summary::after{content:'';width:7px;height:7px;display:block;margin-left:auto;margin-right:6px;border:solid var(--gold);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#walkKeys[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+#walkKeys dl{border-bottom:none;margin:0}
+
+#guide[data-review] #bookmark~*,#guide[data-review] .bookmarkBar button{display:none}
+#guide[data-review] #bookmark{margin-bottom:0;padding:14px 0 0;border-bottom:none}
+#walkFilename{display:block;font:13px/1.5 Barlow,sans-serif;color:var(--ice);overflow-wrap:anywhere;margin-top:4px}

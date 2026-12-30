@@ -50,7 +50,7 @@
    <button id="air" title="河岸电台  R" aria-label="河岸电台"><svg class="ico"><use href="#radioIcon"/></svg></button>
    <button id="volume" aria-label="环境声" title="环境声　O"><svg class="ico"><use id="soundState" href="#muteIcon"/></svg></button>
    <button id="photo" title="保存无界面照片  P" aria-label="拍照"><svg class="ico"><use href="#shutter"/></svg></button>
-   <button id="guideBtn" title="操作与设置  ?" aria-label="操作与设置"><svg class="ico"><use href="#infoIcon"/></svg></button>
+   <button id="guideBtn" title="散步指南与书签  /" aria-label="散步指南与书签"><svg class="ico"><use href="#infoIcon"/></svg></button>
  </div>
  <div id="cross"></div>
  <div id="info"><div id="intro" hidden></div>
@@ -94,10 +94,27 @@
    <span id="radioRegion" hidden></span>
  </section>
  <section id="guide" hidden class="sheet" aria-label="入住指南">
-   <header><div><small class="tiny">WILLOW　 /　 NO. 27</small><h2>入住指南</h2></div>
+   <header><div><small id="guideWhere" class="tiny">WILLOW　 /　 NO. 27</small><h2>入住指南</h2></div>
     <button class="close" data-close aria-label="关闭指南"><svg class="ico"><use href="#cancel"/></svg></button></header>
-   <p>欢迎搬来潮落城。向右过桥，街角的柳岸公寓给你留了一把钥匙。沿右岸穿过旧书店旁的拱廊，顺着河湾走过钟楼，就能看见通向金塔南门的大道。</p>
+   <aside id="bookmark" aria-label="散步书签" hidden>
+    <div class="bookmarkBar">
+     <span><svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.4" d="M2 1.5h10v15L7 13l-5 3.5z"/><path stroke="currentColor" d="M5 5.5h4"/></svg>散步书签</span>
+     <button id="saveWalk" aria-label="导出书签">导出书签</button>
+     <button id="loadWalk" aria-label="打开书签">打开书签</button>
+    </div>
+    <input type="file" id="walkFile" accept=".json,application/json" hidden>
+    <p id="walkStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="walkPreview" hidden>
+      <strong id="walkPlace"></strong>
+      <bdi id="walkFilename" dir="auto"></bdi>
+      <p>载入会替换当前散步进度。你会站在书签记录的位置，时间恢复常速。</p>
+      <div class="buttons"><button id="leaveWalk" class="line">取消</button><button id="resumeWalk" class="primary">载入书签</button></div>
+    </div>
+   </aside>
+   <p id="nearby">欢迎搬来潮落城。向右过桥，街角的柳岸公寓给你留了一把钥匙。沿右岸穿过旧书店旁的拱廊，顺着河湾走过钟楼，就能看见通向金塔南门的大道。</p>
    <p>观光梯停在 148 层。穿过悬挂的星仪，另一部电梯通往露天星台。绕到北窗，那片草原一直铺到天边。</p>
+   <details id="walkKeys">
+    <summary>操作一览 <span>移动　视角　快捷键</span></summary>
    <dl>
     <dt>WASD　·　Shift</dt><dd>移动　·　按住奔跑</dd><dt>拖动 / 方向键</dt><dd>环顾　·　滚轮变焦</dd>
     <dt>E　·　空格</dt><dd>互动或起身　·　跳跃</dd><dt>M　·　T</dt><dd>地图　·　跳转时间和预报</dd>
@@ -106,6 +123,7 @@
     <dt>1　·　2　·　3</dt><dd>旧港桥　·　家　·　金塔前庭</dd>
     <dt>4　·　5　·　6</dt><dd>环景厅　·　镜湖　·　星航展厅</dd><dt>7　·　E</dt><dd>柳岸渡口　·　上船或直接靠岸</dd><dt>8</dt><dd>白崖湾　·　城外观海台</dd><dt>Esc　·　N</dt><dd>返回　·　指路开关</dd>
    </dl>
+   </details>
    <div class="flex pace"><label>画质</label><div id="qual"><button data-quality="0">轻盈</button><button data-quality="1">均衡</button><button data-quality="2">精细</button></div></div>
    <p class="note" id="saving">正常流速下，现实两小时为城中一天。进度自动保存在本机。</p>
    <div class="buttons"><button id="titles" class="line">回到标题</button><button class="primary" data-close>继续散步</button></div>

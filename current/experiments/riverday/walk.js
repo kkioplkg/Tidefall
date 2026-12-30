@@ -263,6 +263,7 @@ export function neighbourhood(p){
  if(place==='innstairs')return ['旅店 · 木楼梯','AURORA   /   INN'];
  if(place==='aurora')return ['河畔旅店 · 茶室','AURORA   /   II'];
  if(place==='guestriver')return ['河畔旅店 · 03 室','AURORA   /   III'];
+ if(place==='books')return ['柳岸 · 借阅处','FOGLIGHT   /   WILLOW'];
  if(place==='home')return ['柳岸公寓','WILLOW   /   2F'];
  if(place==='meridian')return ['金塔 · 滨河门厅','MERIDIAN   /   G'];
  if(place==='boatshed')return ['镜湖 · 船木长廊','THE BOAT SHED'];

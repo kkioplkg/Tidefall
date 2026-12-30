@@ -240,6 +240,10 @@ function teaService(q,shade,seats){
  const atTap=q.pt(0,base,spout);
  tap.position.set(...q.pt(0,bench+.319,spout));
  let time=0,started=0,state='empty',last=0;
+ p.northTea={rest(){
+    state='empty';started=time;
+    flow.visible=tea.visible=cup.visible=false
+ }};
  const labels={empty:'接一杯晴棚薄荷茶',pour:'等茶接满',full:'端去北窗坐一会儿',carry:'看看杯底'};
  const [x,z]=q.F.at(0,.329);
  p.stories.push({id:'glass.tea',x,z,y:q.Y+1.67,local:true,r:1.639,label:()=>labels[state],visit(k,say){

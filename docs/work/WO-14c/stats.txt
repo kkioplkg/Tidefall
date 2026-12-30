@@ -1,0 +1,5 @@
+bridge=blue 分钟 1169 绘制 775 三角面 7.18M
+lake-pier=fair 分钟 2174 绘制 681 三角面 6.16M
+south-window=fair 分钟 2174 绘制 311 三角面 4.10M
+north-window=fair 分钟 2174 绘制 430 三角面 6.19M
+meadow-back=gold 分钟 1116 绘制 762 三角面 6.46M

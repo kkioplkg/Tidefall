@@ -19,6 +19,8 @@
 
 **试玩**　下载[两岸初灯分支 ZIP](https://github.com/kkioplkg/Tidefall/archive/refs/heads/codex/riverfront-life.zip)并解压，双击 `play/` 下任一 HTML。也可以单独下载任一 HTML，用支持 WebGL 2 的桌面浏览器打开。GitHub 的文件预览不会运行游戏。WASD 移动，M 地图，E 互动。两版都能离线打开。
 
+**下次接着走**　在两岸初灯里按 `/` 打开指南，手动导出或载入[散步书签](docs/work/bookmarks/)。导出前先落地或靠岸。默认不会自动存档。
+
 **从源码重建**　安装 Node.js 20 或更新版本，在根目录运行 `npm ci`，再运行 `npm run build`。单独重建用 `npm run build:current` 或 `npm run build:legacy`，输出写回对应的 `play/` 页面。本轮用 Node.js 24 以及 Chrome 验证。安装了桌面 Chrome 后可用 `npm run test:walk` 检查新版连续步行、升降、河口与控制。
 
 两版并存，供选取场景和故事。当前版保留完整河口路线。旧版使用游戏内的星见湖画面与三首地区配乐，保留河畔旅店和街区互动。私人参考图、个人音乐和语音素材未收录。素材范围见[署名与许可](NOTICE.md)。

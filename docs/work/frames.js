@@ -13930,5 +13930,65 @@ const captures = [
   "tris": "3.69M",
   "url": "WO-14b/summit-lens-rain.jpg",
   "base": ""
+ },
+ {
+  "id": "14c/bridge-blue",
+  "name": "WO-14c",
+  "title": "让散步跨过今天",
+  "view": "bridge",
+  "light": "blue",
+  "minute": 1169,
+  "draws": 775,
+  "tris": "7.18M",
+  "url": "WO-14c/bridge-blue.jpg",
+  "base": "../../design/evidence/baseline/bridge-blue.jpg"
+ },
+ {
+  "id": "14c/lake-pier-fair",
+  "name": "WO-14c",
+  "title": "让散步跨过今天",
+  "view": "lake-pier",
+  "light": "fair",
+  "minute": 2174,
+  "draws": 681,
+  "tris": "6.16M",
+  "url": "WO-14c/lake-pier-fair.jpg",
+  "base": "../../design/evidence/baseline/lake-pier-fair.jpg"
+ },
+ {
+  "id": "14c/south-window-fair",
+  "name": "WO-14c",
+  "title": "让散步跨过今天",
+  "view": "south-window",
+  "light": "fair",
+  "minute": 2174,
+  "draws": 311,
+  "tris": "4.10M",
+  "url": "WO-14c/south-window-fair.jpg",
+  "base": "../../design/evidence/baseline/south-window-fair.jpg"
+ },
+ {
+  "id": "14c/north-window-fair",
+  "name": "WO-14c",
+  "title": "让散步跨过今天",
+  "view": "north-window",
+  "light": "fair",
+  "minute": 2174,
+  "draws": 430,
+  "tris": "6.19M",
+  "url": "WO-14c/north-window-fair.jpg",
+  "base": "../../design/evidence/baseline/north-window-fair.jpg"
+ },
+ {
+  "id": "14c/meadow-back-gold",
+  "name": "WO-14c",
+  "title": "让散步跨过今天",
+  "view": "meadow-back",
+  "light": "gold",
+  "minute": 1116,
+  "draws": 762,
+  "tris": "6.46M",
+  "url": "WO-14c/meadow-back-gold.jpg",
+  "base": "../../design/evidence/baseline/meadow-back-gold.jpg"
  }
 ];

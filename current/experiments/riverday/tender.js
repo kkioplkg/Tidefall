@@ -133,7 +133,17 @@ export function drawing(p,G,Y){
     if(time>=due)seen=true;
     o.visible=o.visible&&seen
  });
- return {o,leave(){due=time+15},get ready(){return seen}}
+ return {
+    o,leave(){due=time+15},get ready(){return seen},
+    // The drawing stays up if the player turns the town clock back.
+    // A second visit must not restart the original fifteen-minute wait.
+    snapshot(){return seen?'posted':Number.isFinite(due)?due:null},
+    restore(note,minute){
+       time=minute;seen=note==='posted';
+       due=typeof note==='number'?note:Infinity;
+       o.visible=false
+    }
+ }
 }
 
 export function rinseCan(q,c=0x667e74){

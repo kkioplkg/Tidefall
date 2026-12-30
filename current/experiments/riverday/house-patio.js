@@ -174,6 +174,9 @@ function lemonTree({p,kit,offer,home}){
     start=now;k.lemonWatered=at;
     say(raining?'雨斜斜地落下来，刚好绕过了檐下这一盆。':'用接来的雨水浇柠檬。叶子上落了一点水，凑近能闻见一股清香。',4610)
  },1.815,(_,x,z)=>z<-.31&&z> -1.77&&x>2.79);
- p.linnPour={can,run,water,wet,hover}
+ p.linnPour={can,run,water,wet,hover,rest(){
+    start=-Infinity;run.visible=hover.visible=wet.visible=false;
+    can.position.set(x,.139,z);can.rotation.z=0
+ }}
 }
 export function patio27(flat){rope(flat);lemonTree(flat)}
